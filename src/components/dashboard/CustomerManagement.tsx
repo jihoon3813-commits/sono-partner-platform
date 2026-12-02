@@ -10,11 +10,18 @@ import {
     getCachedGoogleContactPhones,
     normalizeKoreanPhone,
 } from "@/utils/googleContacts";
+import {
+    getStoredGoogleSheetsToken,
+    requestGoogleSheetsToken,
+} from "@/utils/googleSheetsAuth";
 import { DEFAULT_SMS_TEMPLATES, SmsTemplate } from "@/constants/smsTemplates";
 import CustomerDetailModal from "./CustomerDetailModal";
 import CustomerRegistrationModal from "./CustomerRegistrationModal";
 import BulkUploadModal from "./BulkUploadModal";
-import LifeJoyExportModal from "./LifeJoyExportModal";
+import GoogleSheetRegisterModal from "./GoogleSheetRegisterModal";
+import SheetSyncNotificationModal, {
+    SheetSyncNotificationItem,
+} from "./SheetSyncNotificationModal";
 import SonoRegisterModal from "./SonoRegisterModal";
 import RecordingModal from "./RecordingModal";
 import { AdminIcon } from "./AdminIcons";
@@ -28,6 +35,7 @@ import {
 import { formatBytes } from "@/lib/downloadUtils";
 import { formatPhoneNumber } from "@/lib/phoneUtils";
 import { generateFilledContractPdf, triggerPdfDownload, ContractFieldDef } from "@/lib/maeumPdf";
+import { isHappy450ForSheet } from "@/lib/googleSheetsUtils";
 
 interface CustomerManagementProps {
     applications: Application[];
@@ -114,7 +122,66 @@ export default function CustomerManagement({
     const [selectedApp, setSelectedApp] = useState<Application | null>(null);
     const [isRegistrationModalOpen, setIsRegistrationModalOpen] = useState(false);
     const [isBulkUploadModalOpen, setIsBulkUploadModalOpen] = useState(false);
-    const [isLifeJoyExportModalOpen, setIsLifeJoyExportModalOpen] = useState(false);
+    const isGoogleSheetEnabled = isAdmin && mode !== "maeum";
+    const [isGoogleSheetModalOpen, setIsGoogleSheetModalOpen] = useState(false);
+    const [googleSheetTargetApp, setGoogleSheetTargetApp] = useState<Application | null>(null);
+    const [isSyncingGoogleSheet, setIsSyncingGoogleSheet] = useState(false);
+    const [isSheetNotifModalOpen, setIsSheetNotifModalOpen] = useState(false);
+    const sheetConfig = useQuery(api.googleSheets.getSheetConfig, isGoogleSheetEnabled ? {} : "skip");
+    const adminSmsSettingsForSheet = useQuery(api.sms.getSmsSettings, isGoogleSheetEnabled ? {} : "skip");
+    const unreadSheetNotifications = (useQuery(
+        api.googleSheets.getUnreadSheetNotifications,
+        isGoogleSheetEnabled ? {} : "skip"
+    ) ?? []) as SheetSyncNotificationItem[];
+    const recentSheetNotifications = (useQuery(
+        api.googleSheets.getRecentSheetNotifications,
+        isGoogleSheetEnabled ? { limit: 50 } : "skip"
+    ) ?? []) as SheetSyncNotificationItem[];
+    const applySheetSyncBatch = useMutation(api.googleSheets.applySheetSyncBatch);
+
+    const handleSyncGoogleSheet = async () => {
+        if (isSyncingGoogleSheet) return;
+        setIsSyncingGoogleSheet(true);
+        try {
+            const clientId = (
+                sheetConfig?.oauthClientId ||
+                adminSmsSettingsForSheet?.googleContacts?.clientId ||
+                ""
+            ).trim();
+            const targetEmail = sheetConfig?.targetEmail || "lifenjoy0296@gmail.com";
+
+            let accessToken = getStoredGoogleSheetsToken(clientId || undefined)?.accessToken;
+            if (!accessToken && clientId) {
+                const tokenData = await requestGoogleSheetsToken(clientId, {
+                    loginHint: targetEmail,
+                });
+                accessToken = tokenData.accessToken;
+            }
+
+            const res = await fetch("/api/admin/sheets/sync", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(accessToken ? { "x-google-access-token": accessToken } : {}),
+                },
+                body: JSON.stringify({
+                    spreadsheetId: sheetConfig?.spreadsheetId || undefined,
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                throw new Error(data.error || "구글 시트 동기화 조회에 실패했습니다.");
+            }
+            const syncRes = await applySheetSyncBatch({ rows: data.rows || [] });
+            alert(
+                `구글 시트 동기화 완료!\n- 확인 시트: ${(data.scannedSheets || []).join(", ")}\n- 매칭 고객: ${syncRes.matchedCount}건\n- 변경 반영: ${syncRes.updatedCount}건`
+            );
+        } catch (err: any) {
+            alert(`구글 시트 동기화 실패: ${err?.message || "알 수 없는 오류"}`);
+        } finally {
+            setIsSyncingGoogleSheet(false);
+        }
+    };
     const [isDownloading, setIsDownloading] = useState(false);
     const [selectedAppIds, setSelectedAppIds] = useState<string[]>([]);
     const [isDeleting, setIsDeleting] = useState(false);
@@ -128,10 +195,10 @@ export default function CustomerManagement({
         api.applications.updateMultipleApplicationStatuses
     );
 
-    // 문자(SMS) & 구글 주소록 (총괄어드민 · 마음든든 고객관리 전용)
+    // 문자(SMS) & 구글 주소록 (총괄어드민 · 마음든든 고객관리 전용, 미확인 답장 조회는 전체 어드민 지원)
     const isSmsEnabled = isAdmin && mode === "maeum";
     const smsSettingsData = useQuery(api.sms.getSmsSettings, isSmsEnabled ? {} : "skip");
-    const unreadSmsCounts = (useQuery(api.sms.getUnreadInboundCounts, isSmsEnabled ? {} : "skip") ??
+    const unreadSmsCounts = (useQuery(api.sms.getUnreadInboundCounts, isAdmin ? {} : "skip") ??
         {}) as Record<string, number>;
     const latestSmsMap = (useQuery(api.sms.getLatestSmsByApplication, isSmsEnabled ? {} : "skip") ??
         {}) as Record<string, LatestSmsSummary>;
@@ -174,13 +241,22 @@ export default function CustomerManagement({
         }
     };
 
-    const totalUnreadSms = useMemo(
-        () =>
-            isSmsEnabled
-                ? Object.values(unreadSmsCounts).reduce((sum, n) => sum + (n || 0), 0)
-                : 0,
-        [isSmsEnabled, unreadSmsCounts]
-    );
+    const totalUnreadSms = useMemo(() => {
+        if (!isAdmin) return 0;
+        return applications.reduce((sum, app) => {
+            const pt = (app.productType || "").toLowerCase();
+            const isMaeumApp = pt.includes("maeum") || pt.includes("마음든든");
+            if (mode === "maeum" && !isMaeumApp) return sum;
+            if (mode !== "maeum" && isMaeumApp) return sum;
+            const c = app._id ? unreadSmsCounts[String(app._id)] || 0 : 0;
+            return sum + c;
+        }, 0);
+    }, [isAdmin, mode, applications, unreadSmsCounts]);
+
+    const globalUnreadSms = useMemo(() => {
+        if (!isAdmin) return 0;
+        return Object.values(unreadSmsCounts).reduce((sum, n) => sum + (n || 0), 0);
+    }, [isAdmin, unreadSmsCounts]);
 
     const [googleCacheVersion, setGoogleCacheVersion] = useState(0);
     const cachedContactPhones = useMemo(
@@ -574,7 +650,7 @@ export default function CustomerManagement({
 
     // 2. Status & Product Filter
     const filteredApplications = initialFiltered.filter((app) => {
-        if (isSmsEnabled && unreadSmsOnly) {
+        if (isAdmin && unreadSmsOnly) {
             const unread = app._id ? unreadSmsCounts[String(app._id)] || 0 : 0;
             if (unread === 0) return false;
         }
@@ -867,6 +943,7 @@ export default function CustomerManagement({
                         <th className="text-center">녹취</th>
                         {isSmsEnabled && <th className="w-[190px]">최근 문자</th>}
                         {isAdmin && <th className="text-center">소노 접수</th>}
+                        {isGoogleSheetEnabled && <th className="text-center">구글 시트</th>}
                     </tr>
                 </thead>
                 <tbody>
@@ -897,7 +974,7 @@ export default function CustomerManagement({
                                     ? formatBytes(stat.totalSize)
                                     : "";
                             const unreadCount =
-                                isSmsEnabled && app._id ? unreadSmsCounts[String(app._id)] || 0 : 0;
+                                isAdmin && app._id ? unreadSmsCounts[String(app._id)] || 0 : 0;
                             const isGoogleSynced = isCustomerGoogleSynced({
                                 isAdmin: isSmsEnabled,
                                 customerPhone: app.customerPhone,
@@ -1260,13 +1337,56 @@ export default function CustomerManagement({
                                             </div>
                                         </td>
                                     )}
+                                    {isGoogleSheetEnabled && (
+                                        <td
+                                            className="text-center"
+                                            onClick={(e) => e.stopPropagation()}
+                                        >
+                                            {isHappy450ForSheet(app.productType) ? (
+                                                <div className="inline-flex items-center justify-center gap-1.5">
+                                                    {app.googleSheetName ? (
+                                                        <span
+                                                            className="adm-pill green"
+                                                            title={`${app.googleSheetName}${
+                                                                app.googleSheetRowIndex
+                                                                    ? ` (${app.googleSheetRowIndex}행)`
+                                                                    : ""
+                                                            }`}
+                                                        >
+                                                            등록됨
+                                                        </span>
+                                                    ) : (
+                                                        <span className="adm-pill gray">
+                                                            미등록
+                                                        </span>
+                                                    )}
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setGoogleSheetTargetApp(app);
+                                                            setIsGoogleSheetModalOpen(true);
+                                                        }}
+                                                        className="adm-btn small !py-1 !px-2 !min-h-[26px]"
+                                                        title="본사 구글 시트에 마스킹 전화번호와 노란 음영으로 등록/재등록"
+                                                    >
+                                                        {app.googleSheetName ? "재등록" : "시트등록"}
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <span className="text-[11px] text-[#94a08f]">
+                                                    대상아님
+                                                </span>
+                                            )}
+                                        </td>
+                                    )}
                                 </tr>
                             );
                         })
                     ) : (
                         <tr>
                             <td
-                                colSpan={isAdmin ? (isSmsEnabled ? 14 : 13) : 12}
+                                colSpan={isAdmin ? (isSmsEnabled ? 14 : 14) : 12}
                                 className="py-16 text-center text-xs text-[#788699]"
                             >
                                 검색 조건에 해당하는 고객 내역이 없습니다.
@@ -1335,15 +1455,85 @@ export default function CustomerManagement({
                                 </button>
                             )}
 
-                            {isAdmin && (
+                            {isAdmin && totalUnreadSms > 0 && (
                                 <button
                                     type="button"
-                                    onClick={() => setIsLifeJoyExportModalOpen(true)}
-                                    className="adm-btn sage"
-                                    title="hoon 폴더의 가입요청 엑셀 파일에 신규 고객을 자동 추가하고 다운로드합니다."
+                                    onClick={() => {
+                                        if (!unreadSmsOnly) {
+                                            setStatusFilter("all");
+                                            setProductFilter("all");
+                                            setSearchTerm("");
+                                            setUnreadSmsOnly(true);
+                                        } else {
+                                            setUnreadSmsOnly(false);
+                                        }
+                                    }}
+                                    className={`adm-btn ${
+                                        unreadSmsOnly
+                                            ? "primary"
+                                            : "!bg-[#faeae5] !border-[#e11d48]/40 !text-[#be123c] font-bold"
+                                    }`}
+                                    title="미확인 수신 문자가 있는 고객만 바로 필터링하여 확인합니다."
                                 >
-                                    <AdminIcon name="file" />
-                                    <span>가입요청 엑셀 업데이트</span>
+                                    <AdminIcon name="phone" />
+                                    <span>
+                                        {unreadSmsOnly
+                                            ? `전체 고객 보기 (미확인 ${totalUnreadSms}건)`
+                                            : `미확인 문자 확인 (${totalUnreadSms})`}
+                                    </span>
+                                </button>
+                            )}
+
+                            {isGoogleSheetEnabled && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setGoogleSheetTargetApp(null);
+                                        setIsGoogleSheetModalOpen(true);
+                                    }}
+                                    className="adm-btn primary"
+                                    title="선택한 고객 또는 접수대기 고객을 본사 구글 시트에 마스킹·노란 음영으로 일괄 등록합니다."
+                                >
+                                    <AdminIcon name="upload" />
+                                    <span>
+                                        {selectedAppIds.length > 0
+                                            ? `구글 시트 등록 (${selectedAppIds.length})`
+                                            : "구글 시트 등록"}
+                                    </span>
+                                </button>
+                            )}
+
+                            {isGoogleSheetEnabled && (
+                                <button
+                                    type="button"
+                                    onClick={handleSyncGoogleSheet}
+                                    disabled={isSyncingGoogleSheet}
+                                    className="adm-btn"
+                                    title="본사 구글 시트(26.10월~ 월별 시트 및 ~26.09 해약건)의 변경 사항을 어드민에 반영합니다."
+                                >
+                                    <AdminIcon name="refresh" />
+                                    <span>
+                                        {isSyncingGoogleSheet ? "시트 동기화 중..." : "시트 동기화"}
+                                    </span>
+                                </button>
+                            )}
+
+                            {isGoogleSheetEnabled && (
+                                <button
+                                    type="button"
+                                    onClick={() => setIsSheetNotifModalOpen(true)}
+                                    className={`adm-btn ${
+                                        unreadSheetNotifications.length > 0 ? "sage" : ""
+                                    }`}
+                                    title="구글 시트에서 수정·등록·해약 처리된 변동사항 이력을 수시로 확인합니다."
+                                >
+                                    <AdminIcon name="bell" />
+                                    <span>
+                                        변동사항 확인
+                                        {unreadSheetNotifications.length > 0
+                                            ? ` (${unreadSheetNotifications.length})`
+                                            : ""}
+                                    </span>
                                 </button>
                             )}
 
@@ -1852,16 +2042,30 @@ export default function CustomerManagement({
                             )}
 
                             <div className="adm-filter-end flex items-center gap-2">
-                                {isSmsEnabled && totalUnreadSms > 0 && (
+                                {isAdmin && totalUnreadSms > 0 && (
                                     <button
                                         type="button"
-                                        onClick={() => setUnreadSmsOnly((prev) => !prev)}
+                                        onClick={() => {
+                                            if (!unreadSmsOnly) {
+                                                setStatusFilter("all");
+                                                setProductFilter("all");
+                                                setSearchTerm("");
+                                                setUnreadSmsOnly(true);
+                                            } else {
+                                                setUnreadSmsOnly(false);
+                                            }
+                                        }}
                                         className={`adm-btn small ${
                                             unreadSmsOnly ? "primary" : "!bg-[#faeae5] !border-[#ead5cf] !text-[#a85042]"
                                         }`}
                                     >
                                         <span>미확인 답장 ({totalUnreadSms})</span>
                                     </button>
+                                )}
+                                {isAdmin && totalUnreadSms === 0 && globalUnreadSms > 0 && (
+                                    <span className="adm-pill red !py-1 !px-2.5" title="마음든든 고객 관리 탭에 미확인 문자가 있습니다.">
+                                        마음든든 미확인 문자 {globalUnreadSms}건
+                                    </span>
                                 )}
                                 <span className="adm-pill green !py-1 !px-2.5">
                                     <AdminIcon name="phone" className="!w-3 !h-3" />
@@ -2032,12 +2236,45 @@ export default function CustomerManagement({
                 />
             )}
 
-            {isLifeJoyExportModalOpen && (
-                <LifeJoyExportModal
-                    isOpen={isLifeJoyExportModalOpen}
-                    onClose={() => setIsLifeJoyExportModalOpen(false)}
-                    applications={applications}
-                    onSuccess={onRefresh}
+            {isGoogleSheetEnabled && isGoogleSheetModalOpen && (
+                <GoogleSheetRegisterModal
+                    isOpen={isGoogleSheetModalOpen}
+                    onClose={() => {
+                        setIsGoogleSheetModalOpen(false);
+                        setGoogleSheetTargetApp(null);
+                    }}
+                    defaultTargetApp={googleSheetTargetApp}
+                    applications={
+                        selectedAppIds.length > 0
+                            ? applications.filter(
+                                  (a) =>
+                                      selectedAppIds.includes(a.applicationNo) &&
+                                      isHappy450ForSheet(a.productType)
+                              )
+                            : applications
+                                  .filter(
+                                      (a) =>
+                                          isHappy450ForSheet(a.productType) &&
+                                          a.status === "접수대기"
+                                  )
+                                  .slice(0, 50)
+                    }
+                />
+            )}
+
+            {isGoogleSheetEnabled && isSheetNotifModalOpen && (
+                <SheetSyncNotificationModal
+                    isOpen={isSheetNotifModalOpen}
+                    onClose={() => setIsSheetNotifModalOpen(false)}
+                    unreadNotifications={unreadSheetNotifications}
+                    recentNotifications={recentSheetNotifications}
+                    onManualSync={handleSyncGoogleSheet}
+                    isSyncing={isSyncingGoogleSheet}
+                    adminName={
+                        currentUser?.managerName ||
+                        currentUser?.companyName ||
+                        "총괄관리자"
+                    }
                 />
             )}
 

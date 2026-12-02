@@ -76,7 +76,7 @@ export default function ChannelMappingManagement() {
             return;
         }
         if (!inputChannelName.trim()) {
-            alert("엑셀에 표기할 판매채널명을 입력해주세요.");
+            alert("시트에 표기할 판매채널명을 입력해주세요.");
             return;
         }
 
@@ -148,11 +148,13 @@ export default function ChannelMappingManagement() {
 
         const today = new Date().toISOString().slice(0, 10);
         const newMappings: ChannelMappingItem[] = partners.map(p => {
+            const pid = p.partnerId || p.customUrl;
+            const prev = mappings.find(m => m.partnerId === pid);
             return {
-                partnerId: p.partnerId || p.customUrl,
+                partnerId: pid,
                 partnerName: p.companyName,
                 excelChannelName: getSuggestedName(p),
-                memo: `자동 생성 (${p.customUrl})`,
+                memo: prev?.memo || "",
                 updatedAt: today,
             };
         });
@@ -168,7 +170,7 @@ export default function ChannelMappingManagement() {
                 key: "lifejoy_channel_mappings",
                 value: JSON.stringify(mappings),
             });
-            alert("판매채널 매핑 설정이 성공적으로 저장되었습니다!\n이제 가입요청 엑셀 업데이트 시 설정된 채널명이 자동으로 적용됩니다.");
+            alert("판매채널 매핑 설정이 성공적으로 저장되었습니다!\n이제 구글 시트 등록 시 설정된 채널명(C열)과 영업인(R열)이 자동으로 적용됩니다.");
         } catch (err: any) {
             console.error("Failed to save mappings:", err);
             alert(`저장 중 오류가 발생했습니다: ${err.message}`);
@@ -195,11 +197,11 @@ export default function ChannelMappingManagement() {
                 <div className="adm-panel-head">
                     <div>
                         <div className="flex items-center gap-2 mb-1">
-                            <span className="adm-pill green">가입요청 엑셀 업데이트 연동</span>
+                            <span className="adm-pill green">구글 시트 연동</span>
                         </div>
-                        <h2 className="adm-panel-title">판매채널(엑셀 표기명) 매핑 설정</h2>
+                        <h2 className="adm-panel-title">판매채널(시트 표기명) 매핑 설정</h2>
                         <p className="adm-panel-sub">
-                            신규 고객이 등록될 때 해당 파트너가 가입요청 엑셀의 [판매채널] 컬럼(D열)에 어떤 명칭(예: 라이프앤조이_직영)으로 기재될지 기준을 설정합니다.
+                            신규 고객이 구글 시트에 등록될 때 해당 파트너가 [채널명] 컬럼(C열)과 [영업인] 컬럼(R열)에 어떤 명칭으로 기재될지 기준을 설정합니다.
                         </p>
                     </div>
 
@@ -230,7 +232,7 @@ export default function ChannelMappingManagement() {
                             새 판매채널 매핑 추가 / 수정
                         </span>
                         <span className="text-[11px] text-[#788699]">
-                            등록된 파트너를 선택하면 추천 엑셀 표기명이 자동으로 채워집니다.
+                            등록된 파트너를 선택하면 추천 시트 표기명이 자동으로 채워집니다.
                         </span>
                     </div>
 
@@ -255,7 +257,7 @@ export default function ChannelMappingManagement() {
                         </div>
 
                         <div className="sm:col-span-4 adm-field">
-                            <label>엑셀 표기 판매채널명 (D열) *</label>
+                            <label>시트 표기 판매채널명 (C열) *</label>
                             <input
                                 type="text"
                                 value={inputChannelName}
@@ -266,12 +268,12 @@ export default function ChannelMappingManagement() {
                         </div>
 
                         <div className="sm:col-span-3 adm-field">
-                            <label>메모 / 설명 (선택)</label>
+                            <label>영업인 (R열 · 선택)</label>
                             <input
                                 type="text"
                                 value={inputMemo}
                                 onChange={(e) => setInputMemo(e.target.value)}
-                                placeholder="예: 본사 직영 채널"
+                                placeholder="예: 오영진"
                                 className="adm-input"
                             />
                         </div>
@@ -312,8 +314,8 @@ export default function ChannelMappingManagement() {
                                 <th className="w-16 text-center">NO.</th>
                                 <th className="w-48">판매채널 (파트너사명)</th>
                                 <th className="w-36">파트너 ID / URL</th>
-                                <th>엑셀 표기 판매채널명 (D열)</th>
-                                <th>메모</th>
+                                <th>시트 표기 판매채널명 (C열)</th>
+                                <th>영업인 (R열)</th>
                                 <th className="w-24 text-center">수정일</th>
                                 <th className="w-20 text-center">관리</th>
                             </tr>
@@ -368,7 +370,7 @@ export default function ChannelMappingManagement() {
                                                 onChange={(e) =>
                                                     handleInlineChange(m.partnerId, "memo", e.target.value)
                                                 }
-                                                placeholder="비고"
+                                                placeholder="영업인 입력"
                                                 className="adm-input !h-8 !py-1 max-w-xs"
                                             />
                                         </td>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import PartnerManagement from "@/components/dashboard/PartnerManagement";
@@ -22,6 +22,10 @@ import MaeumGiftManagement from "@/components/dashboard/MaeumGiftManagement";
 import TMManagement from "@/components/dashboard/TMManagement";
 import AccountManagement from "@/components/dashboard/AccountManagement";
 import ChannelMappingManagement from "@/components/dashboard/ChannelMappingManagement";
+import GoogleSheetSettingsPanel from "@/components/dashboard/GoogleSheetSettingsPanel";
+import SheetSyncNotificationModal, {
+    SheetSyncNotificationItem,
+} from "@/components/dashboard/SheetSyncNotificationModal";
 import DataResetManagement from "@/components/dashboard/DataResetManagement";
 import SmsManagement from "@/components/dashboard/SmsManagement";
 import PartnerAutoSmsSettings from "@/components/dashboard/PartnerAutoSmsSettings";
@@ -32,6 +36,10 @@ import { PartnerRequest } from "@/lib/types";
 import { getStatusBadgeProps } from "@/lib/statusUtils";
 import { getKSTDateString } from "@/lib/dateUtils";
 import { updateFaviconBadge, BASE_TITLE } from "@/lib/notificationBadge";
+import {
+    getStoredGoogleSheetsToken,
+    requestGoogleSheetsToken,
+} from "@/utils/googleSheetsAuth";
 
 type Tab =
     | "overview"
@@ -139,7 +147,7 @@ export default function PartnerDashboard() {
     const [selectedOverviewStatus, setSelectedOverviewStatus] = useState("all");
     const [selectedRequest, setSelectedRequest] = useState<PartnerRequest | null>(null);
     const [settingsSubTab, setSettingsSubTab] = useState<
-        "status" | "individual" | "account" | "channel" | "sms" | "partnerSms" | "reset"
+        "status" | "individual" | "account" | "channel" | "sheets" | "sms" | "partnerSms" | "reset"
     >("status");
     const [hqAdminSession, setHqAdminSession] = useState<any>(null);
 
@@ -266,6 +274,150 @@ export default function PartnerDashboard() {
     );
     const unreadSmsCounts =
         useQuery(api.sms.getUnreadInboundCounts, isAdminForSms ? {} : "skip") ?? {};
+
+    // 구글 시트 자동 동기화 & 총괄관리자 알림 팝업
+    const googleSheetConfig = useQuery(
+        api.googleSheets.getSheetConfig,
+        isAdminForSms ? {} : "skip"
+    );
+    const adminSmsSettingsForSheet = useQuery(
+        api.sms.getSmsSettings,
+        isAdminForSms ? {} : "skip"
+    );
+    const unreadSheetNotifications = (useQuery(
+        api.googleSheets.getUnreadSheetNotifications,
+        isAdminForSms ? {} : "skip"
+    ) ?? []) as SheetSyncNotificationItem[];
+    const recentSheetNotifications = (useQuery(
+        api.googleSheets.getRecentSheetNotifications,
+        isAdminForSms ? { limit: 50 } : "skip"
+    ) ?? []) as SheetSyncNotificationItem[];
+    const applySheetSyncBatch = useMutation(api.googleSheets.applySheetSyncBatch);
+
+    const [isSheetNotifModalOpen, setIsSheetNotifModalOpen] = useState(false);
+    const [isSyncingGoogleSheet, setIsSyncingGoogleSheet] = useState(false);
+    const [dismissedSheetNotifIds, setDismissedSheetNotifIds] = useState<string[]>([]);
+    const isSyncingSheetRef = useRef(false);
+    const hasInitialSheetSyncRef = useRef(false);
+
+    const runGoogleSheetSync = useCallback(
+        async (silent: boolean = true) => {
+            if (!isAdminForSms || isSyncingSheetRef.current) return;
+            const clientId = (
+                googleSheetConfig?.oauthClientId ||
+                adminSmsSettingsForSheet?.googleContacts?.clientId ||
+                ""
+            ).trim();
+            const targetEmail = googleSheetConfig?.targetEmail || "lifenjoy0296@gmail.com";
+
+            let accessToken = getStoredGoogleSheetsToken(
+                clientId || undefined
+            )?.accessToken;
+
+            // 수동 동기화 클릭 시 토큰이 없으면 Google 로그인 팝업 요청
+            if (!accessToken && !silent && clientId) {
+                try {
+                    const tokenData = await requestGoogleSheetsToken(clientId, {
+                        loginHint: targetEmail,
+                    });
+                    accessToken = tokenData.accessToken;
+                } catch (err: any) {
+                    alert(`Google 로그인 실패: ${err?.message || "알 수 없는 오류"}`);
+                    return;
+                }
+            }
+
+            // 자동 백그라운드 동기화에서는 로그인된 토큰이 없으면 조용히 건너뜀
+            if (!accessToken && silent) {
+                return;
+            }
+
+            isSyncingSheetRef.current = true;
+            setIsSyncingGoogleSheet(true);
+            try {
+                const res = await fetch("/api/admin/sheets/sync", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(accessToken ? { "x-google-access-token": accessToken } : {}),
+                    },
+                    body: JSON.stringify({
+                        spreadsheetId: googleSheetConfig?.spreadsheetId || undefined,
+                    }),
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    if (!silent) {
+                        alert(`구글 시트 동기화 실패: ${data.error || "연결 오류"}`);
+                    }
+                    return;
+                }
+                const syncRes = await applySheetSyncBatch({ rows: data.rows || [] });
+                if (!silent) {
+                    alert(
+                        `구글 시트 동기화 완료!\n- 매칭 고객: ${syncRes.matchedCount}건\n- 변경 반영: ${syncRes.updatedCount}건`
+                    );
+                }
+            } catch (err: any) {
+                if (!silent) {
+                    alert(`구글 시트 동기화 실패: ${err?.message || "알 수 없는 오류"}`);
+                }
+            } finally {
+                isSyncingSheetRef.current = false;
+                setIsSyncingGoogleSheet(false);
+            }
+        },
+        [
+            isAdminForSms,
+            googleSheetConfig?.spreadsheetId,
+            googleSheetConfig?.oauthClientId,
+            googleSheetConfig?.targetEmail,
+            adminSmsSettingsForSheet?.googleContacts?.clientId,
+            applySheetSyncBatch,
+        ]
+    );
+
+    // 총괄관리자 접속 시 자동 시트 동기화 (초기 1회 + 주기적 실행)
+    useEffect(() => {
+        if (!isAdminForSms) return;
+        if (googleSheetConfig && googleSheetConfig.autoSyncEnabled === false) return;
+
+        const intervalMin = Math.max(1, googleSheetConfig?.autoSyncIntervalMin || 3);
+        let initialTimer: ReturnType<typeof setTimeout> | undefined;
+        if (!hasInitialSheetSyncRef.current) {
+            initialTimer = setTimeout(() => {
+                hasInitialSheetSyncRef.current = true;
+                runGoogleSheetSync(true);
+            }, 3000);
+        }
+
+        const intervalId = setInterval(() => {
+            runGoogleSheetSync(true);
+        }, intervalMin * 60 * 1000);
+
+        return () => {
+            if (initialTimer) clearTimeout(initialTimer);
+            clearInterval(intervalId);
+        };
+    }, [
+        isAdminForSms,
+        googleSheetConfig?.autoSyncEnabled,
+        googleSheetConfig?.autoSyncIntervalMin,
+        runGoogleSheetSync,
+    ]);
+
+    // 미확인 구글 시트 변경/등록 알림이 새로 도착하면 총괄관리자에게 자동으로 팝업 표시
+    useEffect(() => {
+        if (!isAdminForSms) return;
+        if (unreadSheetNotifications.length === 0) return;
+
+        const hasNewUnseen = unreadSheetNotifications.some(
+            (n) => !dismissedSheetNotifIds.includes(String(n._id))
+        );
+        if (hasNewUnseen) {
+            setIsSheetNotifModalOpen(true);
+        }
+    }, [isAdminForSms, unreadSheetNotifications, dismissedSheetNotifIds]);
 
     const isMaeumCustomer = (c: any) => {
         const pt = (c.productType || "").toLowerCase();
@@ -721,9 +873,24 @@ export default function PartnerDashboard() {
         ? "관"
         : String(workspaceTitle).trim().charAt(0) || "파";
 
-    const totalUnreadSms = isAdmin
-        ? (Object.values(unreadSmsCounts) as number[]).reduce((sum, n) => sum + (n || 0), 0)
-        : 0;
+    const { generalUnreadSms, maeumUnreadSms, totalUnreadSms } = (() => {
+        if (!isAdmin) {
+            return { generalUnreadSms: 0, maeumUnreadSms: 0, totalUnreadSms: 0 };
+        }
+        let gen = 0;
+        let maeum = 0;
+        for (const c of dashboardData.customers || []) {
+            const cnt = c?._id ? (unreadSmsCounts as Record<string, number>)[String(c._id)] || 0 : 0;
+            if (cnt <= 0) continue;
+            if (isMaeumCustomer(c)) maeum += cnt;
+            else gen += cnt;
+        }
+        return {
+            generalUnreadSms: gen,
+            maeumUnreadSms: maeum,
+            totalUnreadSms: gen + maeum,
+        };
+    })();
 
     const hasImpersonationBanner = Boolean(hqAdminSession && !isAdmin);
     const hasNotificationAlert =
@@ -960,10 +1127,10 @@ export default function PartnerDashboard() {
                     <div className="adm-nav-group">영업 관리</div>
                     <SidebarNavButton
                         id="customers"
-                        label={isAdmin && totalUnreadSms > 0 ? `고객 관리 (답장 ${totalUnreadSms})` : "고객 관리"}
+                        label="고객 관리"
                         icon="users"
-                        count={isAdmin && totalUnreadSms > 0 ? totalUnreadSms : newCustomerCount}
-                        isAlert={newCustomerCount > 0 || (isAdmin && totalUnreadSms > 0)}
+                        count={isAdmin && generalUnreadSms > 0 ? generalUnreadSms : newCustomerCount}
+                        isAlert={newCustomerCount > 0 || (isAdmin && generalUnreadSms > 0)}
                     />
                     {isParentPartner && (
                         <SidebarNavButton
@@ -999,8 +1166,8 @@ export default function PartnerDashboard() {
                                 id="maeumCustomers"
                                 label="고객 관리 (마음든든)"
                                 icon="users"
-                                count={newMaeumCustomerCount}
-                                isAlert={newMaeumCustomerCount > 0}
+                                count={isAdmin && maeumUnreadSms > 0 ? maeumUnreadSms : newMaeumCustomerCount}
+                                isAlert={newMaeumCustomerCount > 0 || (isAdmin && maeumUnreadSms > 0)}
                             />
                             {(isAdmin || isParentPartner) && (
                                 <SidebarNavButton
@@ -1166,6 +1333,25 @@ export default function PartnerDashboard() {
                         >
                             <AdminIcon name="search" />
                         </button>
+
+                        {isAdmin && (
+                            <button
+                                type="button"
+                                onClick={() => setIsSheetNotifModalOpen(true)}
+                                className={`adm-btn small !min-h-[30px] !px-2.5 !py-1 ${
+                                    unreadSheetNotifications.length > 0 ? "primary" : ""
+                                }`}
+                                title="본사 구글 시트 변경·등록 알림 확인"
+                            >
+                                <AdminIcon name="file" />
+                                <span>
+                                    시트 알림
+                                    {unreadSheetNotifications.length > 0
+                                        ? ` (${unreadSheetNotifications.length})`
+                                        : ""}
+                                </span>
+                            </button>
+                        )}
 
                         <button
                             type="button"
@@ -2748,7 +2934,15 @@ export default function PartnerDashboard() {
                                             className={settingsSubTab === "channel" ? "active" : ""}
                                         >
                                             <AdminIcon name="file" />
-                                            <span>판매채널(엑셀) 설정</span>
+                                            <span>판매채널(시트) 설정</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setSettingsSubTab("sheets")}
+                                            className={settingsSubTab === "sheets" ? "active" : ""}
+                                        >
+                                            <AdminIcon name="upload" />
+                                            <span>구글 시트 연동</span>
                                         </button>
                                         <button
                                             type="button"
@@ -2777,6 +2971,12 @@ export default function PartnerDashboard() {
                                         )}
                                         {settingsSubTab === "channel" && (
                                             <ChannelMappingManagement />
+                                        )}
+                                        {settingsSubTab === "sheets" && (
+                                            <GoogleSheetSettingsPanel
+                                                onManualSync={() => runGoogleSheetSync(false)}
+                                                isSyncing={isSyncingGoogleSheet}
+                                            />
                                         )}
                                         {settingsSubTab === "sms" && <SmsManagement />}
                                         {settingsSubTab === "reset" && <DataResetManagement />}
@@ -2959,6 +3159,26 @@ export default function PartnerDashboard() {
                         fetchData();
                     }}
                     isAdmin={true}
+                />
+            )}
+
+            {/* 총괄관리자 전용 구글 시트 변경·등록 알림 팝업 모달 */}
+            {isAdmin && (
+                <SheetSyncNotificationModal
+                    isOpen={isSheetNotifModalOpen}
+                    onClose={() => {
+                        setIsSheetNotifModalOpen(false);
+                        setDismissedSheetNotifIds((prev) => {
+                            const next = new Set(prev);
+                            unreadSheetNotifications.forEach((n) => next.add(String(n._id)));
+                            return Array.from(next);
+                        });
+                    }}
+                    unreadNotifications={unreadSheetNotifications}
+                    recentNotifications={recentSheetNotifications}
+                    onManualSync={() => runGoogleSheetSync(false)}
+                    isSyncing={isSyncingGoogleSheet}
+                    adminName={displayUserName}
                 />
             )}
         </div>

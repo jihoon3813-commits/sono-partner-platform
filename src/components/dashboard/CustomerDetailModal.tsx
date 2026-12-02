@@ -317,7 +317,7 @@ export default function CustomerDetailModal({
     };
 
     const [status, setStatus] = useState<ApplicationStatus>(application.status);
-    const [memo, setMemo] = useState("");
+    const [memo, setMemo] = useState(application.remarks || "");
     const [isLoading, setIsLoading] = useState(false);
 
     // 결제/상담 정보

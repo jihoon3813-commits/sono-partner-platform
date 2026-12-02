@@ -9,6 +9,20 @@ import DaumPostcode from 'react-daum-postcode';
 import { useQuery } from "convex/react";
 import AdminDrawer from "./AdminDrawer";
 import { AdminIcon } from "./AdminIcons";
+import {
+    maskPhoneForSheet,
+    isValidMaskedPhone,
+    resolveTargetSheetName,
+    resolveSalesChannel,
+    resolveSalesPerson,
+    extractSlotCountNumber,
+    getKSTToday,
+    isHappy450ForSheet,
+} from "@/lib/googleSheetsUtils";
+import {
+    getStoredGoogleSheetsToken,
+    requestGoogleSheetsToken,
+} from "@/utils/googleSheetsAuth";
 
 interface CustomerRegistrationModalProps {
     onClose: () => void;
@@ -40,7 +54,14 @@ interface StagedCustomer {
 }
 
 export default function CustomerRegistrationModal({ onClose, onSuccess, partner, partners = [], isAdmin = false, mode = "default" }: CustomerRegistrationModalProps) {
+    const isGoogleSheetMode = isAdmin && mode !== "maeum";
     const createApplications = useMutation(api.applications.createApplications);
+    const sheetConfig = useQuery(api.googleSheets.getSheetConfig, isGoogleSheetMode ? {} : "skip");
+    const smsSettingsForSheet = useQuery(api.sms.getSmsSettings, isGoogleSheetMode ? {} : "skip");
+    const channelSetting = useQuery(
+        api.settings.getSetting,
+        isGoogleSheetMode ? { key: "lifejoy_channel_mappings" } : "skip"
+    );
 
     // Get template URLs from settings
     const standardTemplateUrl = useQuery(api.settings.getTemplateUrl, { key: "standard_template_url" });
@@ -507,8 +528,23 @@ export default function CustomerRegistrationModal({ onClose, onSuccess, partner,
         reader.readAsBinaryString(file);
     };
 
-    const handleSave = async () => {
+    const handleSave = async (alsoRegisterSheet: boolean = false) => {
         if (stagedCustomers.length === 0) return;
+
+        if (alsoRegisterSheet && isGoogleSheetMode) {
+            const invalidPhones = stagedCustomers.filter(
+                (c) => !isValidMaskedPhone(maskPhoneForSheet(c.customerPhone))
+            );
+            if (invalidPhones.length > 0) {
+                alert(
+                    `구글 시트 등록 시 전화번호 마스킹(010-####-0000)이 필수입니다.\n유효하지 않은 연락처가 있는 고객: ${invalidPhones
+                        .map((c) => `${c.customerName}(${c.customerPhone || "미입력"})`)
+                        .join(", ")}`
+                );
+                return;
+            }
+        }
+
         setIsSubmitting(true);
         try {
             // Transform StagedCustomer to API payload
@@ -535,7 +571,115 @@ export default function CustomerRegistrationModal({ onClose, onSuccess, partner,
             }));
 
             await createApplications({ applications: payload });
-            alert(`${stagedCustomers.length}명의 고객이 등록되었습니다!`);
+
+            if (alsoRegisterSheet && isGoogleSheetMode) {
+                let channelMappings: any[] = [];
+                if (channelSetting?.value) {
+                    try {
+                        const parsed = JSON.parse(channelSetting.value);
+                        if (Array.isArray(parsed)) channelMappings = parsed;
+                    } catch {
+                        // ignore
+                    }
+                }
+                const today = getKSTToday();
+                const happy450Customers = stagedCustomers.filter((c) =>
+                    isHappy450ForSheet(c.productType)
+                );
+
+                if (happy450Customers.length === 0) {
+                    alert(
+                        `${stagedCustomers.length}명의 고객이 저장되었습니다.\n(구글 시트는 '더 해피 450 ONE' 상품만 등록되므로 시트 등록은 건너뛰었습니다.)`
+                    );
+                    onSuccess();
+                    return;
+                }
+
+                const items = happy450Customers.map((c) => {
+                    const pId =
+                        c.selectedPartnerLoginId ||
+                        c.selectedPartnerId ||
+                        partner?.loginId ||
+                        partner?.partnerId ||
+                        "";
+                    const pName =
+                        c.selectedPartnerName ||
+                        partner?.companyName ||
+                        partner?.name ||
+                        "";
+                    const resolvedSheet = resolveTargetSheetName({
+                        productType: c.productType,
+                        products: c.products,
+                        applicationDate: today,
+                    });
+                    return {
+                        sheetName: resolvedSheet.sheetName,
+                        applicationDate: today,
+                        channelName: resolveSalesChannel(
+                            { partnerId: pId, partnerName: pName },
+                            channelMappings
+                        ),
+                        recruiterName: sheetConfig?.defaultRecruiter || "김지훈",
+                        customerName: c.customerName,
+                        customerPhone: maskPhoneForSheet(c.customerPhone),
+                        appliedSlots: extractSlotCountNumber(c.planType),
+                        salesPerson: resolveSalesPerson(
+                            { partnerId: pId, partnerName: pName },
+                            channelMappings
+                        ),
+                        appliance: c.products || "",
+                        preferredTime: c.preferredContactTime || "",
+                        remarks: c.inquiry || "",
+                    };
+                });
+
+                const clientId = (
+                    sheetConfig?.oauthClientId ||
+                    smsSettingsForSheet?.googleContacts?.clientId ||
+                    ""
+                ).trim();
+                const targetEmail = sheetConfig?.targetEmail || "lifenjoy0296@gmail.com";
+                let accessToken = getStoredGoogleSheetsToken(
+                    clientId || undefined
+                )?.accessToken;
+                if (!accessToken && clientId) {
+                    const tokenData = await requestGoogleSheetsToken(clientId, {
+                        loginHint: targetEmail,
+                    });
+                    accessToken = tokenData.accessToken;
+                }
+
+                const sheetRes = await fetch("/api/admin/sheets/register", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(accessToken ? { "x-google-access-token": accessToken } : {}),
+                    },
+                    body: JSON.stringify({
+                        spreadsheetId: sheetConfig?.spreadsheetId || undefined,
+                        items,
+                    }),
+                });
+                const sheetData = await sheetRes.json();
+                if (!sheetRes.ok || !sheetData.success) {
+                    alert(
+                        `${stagedCustomers.length}명의 고객은 어드민에 저장되었으나, 구글 시트 등록에 실패했습니다.\n사유: ${
+                            sheetData.error ||
+                            (sheetData.results || [])
+                                .filter((r: any) => !r.success)
+                                .map((r: any) => `${r.customerName}: ${r.error}`)
+                                .join(", ") ||
+                            "알 수 없는 오류"
+                        }`
+                    );
+                } else {
+                    alert(
+                        `${stagedCustomers.length}명의 고객이 저장되었고, 구글 시트에 자동 등록되었습니다!\n(등록: ${sheetData.successCount}건 · 중복건너뜀: ${sheetData.duplicateCount}건 · 전화번호 마스킹 및 노란 음영 적용 완료)\n담당자에게 카카오톡으로 접수 완료 사실을 전달해 주세요.`
+                    );
+                }
+            } else {
+                alert(`${stagedCustomers.length}명의 고객이 등록되었습니다!`);
+            }
             onSuccess();
         } catch (error) {
             console.error(error);
@@ -564,9 +708,25 @@ export default function CustomerRegistrationModal({ onClose, onSuccess, partner,
                     >
                         취소
                     </button>
+                    {isGoogleSheetMode && (
+                        <button
+                            type="button"
+                            onClick={() => handleSave(true)}
+                            disabled={stagedCustomers.length === 0 || isSubmitting}
+                            className="adm-btn sage"
+                            title="어드민 저장과 동시에 본사 구글 시트에 마스킹 전화번호 및 노란 음영으로 자동 등록합니다."
+                        >
+                            <AdminIcon name="upload" />
+                            <span>
+                                {isSubmitting
+                                    ? "등록 중..."
+                                    : `${stagedCustomers.length}명 저장 + 시트등록`}
+                            </span>
+                        </button>
+                    )}
                     <button
                         type="button"
-                        onClick={handleSave}
+                        onClick={() => handleSave(false)}
                         disabled={stagedCustomers.length === 0 || isSubmitting}
                         className="adm-btn primary"
                     >

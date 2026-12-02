@@ -95,6 +95,14 @@ export interface Application {
     contractSignedAt?: string;
     selectedGift?: string;
     selectedGiftId?: string;
+    googleSheetRegisteredAt?: string;
+    googleSheetName?: string;
+    googleSheetRowIndex?: number;
+    googleSheetSyncedAt?: string;
+    googleSheetCallResult?: string;
+    googleSheetSalesPerson?: string;
+    googleSheetJoinedSlots?: string;
+    googleSheetTransferDate?: string;
     googleContactsSyncedAt?: number;
 }
 

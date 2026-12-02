@@ -105,6 +105,15 @@ export default defineSchema({
         // 마음든든 사은품 선택 필드
         selectedGift: v.optional(v.string()), // 선택한 사은품 제품명
         selectedGiftId: v.optional(v.string()), // 선택한 사은품 ID
+        // 구글 시트(라이프앤조이_비즈이노 현황표) 연동 관련 필드
+        googleSheetRegisteredAt: v.optional(v.string()), // 구글 시트 등록 일시
+        googleSheetName: v.optional(v.string()), // 등록/동기화된 시트 탭명 (예: 26.12월 일반상조)
+        googleSheetRowIndex: v.optional(v.number()), // 시트 행 번호 (1-based)
+        googleSheetSyncedAt: v.optional(v.string()), // 최근 시트 동기화 일시
+        googleSheetCallResult: v.optional(v.string()), // 통화결과
+        googleSheetSalesPerson: v.optional(v.string()), // 영업인
+        googleSheetJoinedSlots: v.optional(v.string()), // 가입구좌
+        googleSheetTransferDate: v.optional(v.string()), // 이체일자
         googleContactsSyncedAt: v.optional(v.number()), // 구글 주소록 동기화 일시
     })
         .index("by_applicationNo", ["applicationNo"])
@@ -666,5 +675,32 @@ export default defineSchema({
         expiresAt: v.number(),
         createdAt: v.number(),
     }).index("by_phone_and_createdAt", ["phone", "createdAt"]),
+
+    // 구글 시트 연동 변경/등록 알림 테이블 (총괄관리자 팝업 알림용)
+    sheetSyncNotifications: defineTable({
+        eventType: v.string(), // 'sheet_updated' | 'sheet_cancelled' | 'sheet_pre_sep_cancelled' | 'sheet_registered' | 'sheet_created'
+        sheetName: v.string(),
+        sheetRowIndex: v.optional(v.number()),
+        applicationNo: v.optional(v.string()),
+        applicationId: v.optional(v.id("applications")),
+        customerName: v.string(),
+        customerPhone: v.optional(v.string()),
+        summary: v.string(),
+        changes: v.array(
+            v.object({
+                field: v.string(),
+                label: v.string(),
+                before: v.string(),
+                after: v.string(),
+            })
+        ),
+        isRead: v.boolean(),
+        readBy: v.optional(v.string()),
+        readAt: v.optional(v.string()),
+        createdAt: v.string(),
+    })
+        .index("by_isRead", ["isRead"])
+        .index("by_createdAt", ["createdAt"])
+        .index("by_applicationNo", ["applicationNo"]),
 });
 

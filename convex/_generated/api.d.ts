@@ -16,6 +16,7 @@ import type * as careProducts from "../careProducts.js";
 import type * as crons from "../crons.js";
 import type * as dashboard from "../dashboard.js";
 import type * as dataManagement from "../dataManagement.js";
+import type * as googleSheets from "../googleSheets.js";
 import type * as http from "../http.js";
 import type * as maeumContracts from "../maeumContracts.js";
 import type * as maeumGifts from "../maeumGifts.js";
@@ -50,6 +51,7 @@ declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   dashboard: typeof dashboard;
   dataManagement: typeof dataManagement;
+  googleSheets: typeof googleSheets;
   http: typeof http;
   maeumContracts: typeof maeumContracts;
   maeumGifts: typeof maeumGifts;

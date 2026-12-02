@@ -19,4 +19,12 @@ crons.interval(
     {}
 );
 
+// 매 5분마다 본사 구글 시트(라이프앤조이_비즈이노 현황표) 변경/해약 사항을 자동 동기화
+crons.interval(
+    "sync lifejoy google sheets",
+    { minutes: 5 },
+    internal.googleSheets.syncFromGoogleSheetsCron,
+    {}
+);
+
 export default crons;
