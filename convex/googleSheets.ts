@@ -520,10 +520,8 @@ async function runSyncBatchCore(
         );
 
         if (row.sheetKind === "pre_sep_cancel") {
-            // 26.09 이전 가입건 해약 시트: 등록된 고객은 시트 내 상담결과와 무관하게 무조건 '해약' 처리 (정산예정/정산완료 제외)
-            if (!isSettlementProtected) {
-                checkField("status", "진행상태(해약건 시트)", "해약");
-            }
+            // 26.09 이전 가입건 해약 시트: 등록된 고객은 시트 내 상담결과·정산상태와 무관하게 무조건 '해약' 처리
+            checkField("status", "진행상태(해약건 시트)", "해약");
             checkField("planType", "가입 구좌", mappedPlanType);
             checkField("cancellationProcessing", "해약처리", sheetCancel);
             checkField("withdrawalProcessing", "청약철회", sheetWithdraw);
@@ -534,7 +532,7 @@ async function runSyncBatchCore(
             }
         } else if (row.sheetKind === "combined") {
             // 결합품목 가입요청 시트
-            if (derivedStatus && !isSettlementProtected) {
+            if (derivedStatus && (!isSettlementProtected || derivedStatus === "해약")) {
                 checkField("status", "진행상태", derivedStatus);
             }
             checkField("cancellationProcessing", "해약처리", sheetCancel);
@@ -542,7 +540,7 @@ async function runSyncBatchCore(
             checkField("remarks", "비고", row.remarks);
         } else {
             // 26.10월~ 월별 일반상조 시트
-            if (derivedStatus && !isSettlementProtected) {
+            if (derivedStatus && (!isSettlementProtected || derivedStatus === "해약")) {
                 checkField("status", "상담결과(상태)", derivedStatus);
             }
             checkField("planType", "가입 구좌", mappedPlanType);
