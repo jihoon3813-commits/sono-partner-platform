@@ -257,10 +257,10 @@ export default function GoogleSheetRegisterModal({
         setSubmitResults(null);
 
         try {
-            let accessToken = getStoredGoogleSheetsToken(
-                effectiveClientId || undefined
-            )?.accessToken;
-            if (!accessToken && effectiveClientId) {
+            let accessToken = sheetConfig?.hasRefreshToken
+                ? undefined
+                : getStoredGoogleSheetsToken(effectiveClientId || undefined)?.accessToken;
+            if (!sheetConfig?.hasRefreshToken && !accessToken && effectiveClientId) {
                 const tokenData = await requestGoogleSheetsToken(effectiveClientId, {
                     loginHint: targetEmail,
                 });

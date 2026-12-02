@@ -310,12 +310,13 @@ export default function PartnerDashboard() {
             ).trim();
             const targetEmail = googleSheetConfig?.targetEmail || "lifenjoy0296@gmail.com";
 
-            let accessToken = getStoredGoogleSheetsToken(
-                clientId || undefined
-            )?.accessToken;
+            const hasRefreshToken = Boolean(googleSheetConfig?.hasRefreshToken);
+            let accessToken = hasRefreshToken
+                ? undefined
+                : getStoredGoogleSheetsToken(clientId || undefined)?.accessToken;
 
             // 수동 동기화 클릭 시 토큰이 없으면 Google 로그인 팝업 요청
-            if (!accessToken && !silent && clientId) {
+            if (!hasRefreshToken && !accessToken && !silent && clientId) {
                 try {
                     const tokenData = await requestGoogleSheetsToken(clientId, {
                         loginHint: targetEmail,
@@ -327,8 +328,8 @@ export default function PartnerDashboard() {
                 }
             }
 
-            // 자동 백그라운드 동기화에서는 로그인된 토큰이 없으면 조용히 건너뜀
-            if (!accessToken && silent) {
+            // 자동 백그라운드 동기화에서는 로그인된 토큰(또는 Refresh Token)이 없으면 조용히 건너뜀
+            if (!hasRefreshToken && !accessToken && silent) {
                 return;
             }
 
@@ -372,6 +373,7 @@ export default function PartnerDashboard() {
             googleSheetConfig?.spreadsheetId,
             googleSheetConfig?.oauthClientId,
             googleSheetConfig?.targetEmail,
+            googleSheetConfig?.hasRefreshToken,
             adminSmsSettingsForSheet?.googleContacts?.clientId,
             applySheetSyncBatch,
         ]

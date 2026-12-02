@@ -192,3 +192,74 @@ export async function requestGoogleSheetsToken(
         });
     });
 }
+
+/**
+ * 서버 OAuth(Refresh Token 발급) 팝업 실행 — 1시간 만료 없이 DB에 장기 연결 저장
+ */
+export function openServerOAuthPopup(
+    clientId: string,
+    loginHint?: string
+): Promise<{ email: string }> {
+    if (typeof window === "undefined") {
+        return Promise.reject(new Error("브라우저 환경에서만 실행할 수 있습니다."));
+    }
+    const trimmedClientId = clientId.trim();
+    if (!trimmedClientId) {
+        return Promise.reject(
+            new Error(
+                "Google OAuth 클라이언트 ID가 설정되지 않았습니다. 환경설정 > 구글 시트 연동에서 클라이언트 ID를 먼저 입력해 주세요."
+            )
+        );
+    }
+
+    const params = new URLSearchParams({
+        clientId: trimmedClientId,
+        ...(loginHint ? { loginHint: loginHint.trim() } : {}),
+    });
+    const url = `/api/admin/sheets/oauth/start?${params.toString()}`;
+    const width = 520;
+    const height = 640;
+    const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - width) / 2));
+    const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - height) / 2));
+
+    const popup = window.open(
+        url,
+        "google_sheets_oauth",
+        `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
+    );
+    if (!popup) {
+        return Promise.reject(
+            new Error("팝업 차단이 활성화되어 있습니다. 브라우저 팝업을 허용한 뒤 다시 시도해 주세요.")
+        );
+    }
+
+    return new Promise<{ email: string }>((resolve, reject) => {
+        let settled = false;
+        const cleanup = () => {
+            window.removeEventListener("message", onMessage);
+            clearInterval(closeTimer);
+        };
+        const onMessage = (event: MessageEvent) => {
+            if (event.origin !== window.location.origin) return;
+            const data = event.data;
+            if (!data || typeof data !== "object") return;
+            if (data.type === "SHEETS_OAUTH_SUCCESS") {
+                settled = true;
+                cleanup();
+                resolve({ email: String(data.email || "") });
+            } else if (data.type === "SHEETS_OAUTH_ERROR") {
+                settled = true;
+                cleanup();
+                reject(new Error(String(data.error || "Google 로그인에 실패했습니다.")));
+            }
+        };
+        const closeTimer = setInterval(() => {
+            if (popup.closed && !settled) {
+                settled = true;
+                cleanup();
+                reject(new Error("Google 로그인 창이 닫혔습니다."));
+            }
+        }, 400);
+        window.addEventListener("message", onMessage);
+    });
+}

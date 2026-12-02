@@ -150,8 +150,10 @@ export default function CustomerManagement({
             ).trim();
             const targetEmail = sheetConfig?.targetEmail || "lifenjoy0296@gmail.com";
 
-            let accessToken = getStoredGoogleSheetsToken(clientId || undefined)?.accessToken;
-            if (!accessToken && clientId) {
+            let accessToken = sheetConfig?.hasRefreshToken
+                ? undefined
+                : getStoredGoogleSheetsToken(clientId || undefined)?.accessToken;
+            if (!sheetConfig?.hasRefreshToken && !accessToken && clientId) {
                 const tokenData = await requestGoogleSheetsToken(clientId, {
                     loginHint: targetEmail,
                 });

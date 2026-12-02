@@ -166,6 +166,9 @@ export const getSheetConfig = query({
             autoSyncIntervalMin: 3,
             lastSyncedAt: "",
             lastSyncSummary: "",
+            hasRefreshToken: false,
+            oauthConnectedEmail: "",
+            oauthConnectedAt: "",
         };
 
         if (!setting?.value) return defaults;
@@ -175,6 +178,10 @@ export const getSheetConfig = query({
                 ...defaults,
                 ...parsed,
                 spreadsheetId: parsed.spreadsheetId || DEFAULT_SPREADSHEET_ID,
+                hasRefreshToken: Boolean(parsed.oauthRefreshToken),
+                oauthConnectedEmail: parsed.oauthConnectedEmail || "",
+                oauthConnectedAt: parsed.oauthConnectedAt || "",
+                oauthRefreshToken: undefined, // 클라이언트에 민감 토큰 미노출
             };
         } catch {
             return defaults;
@@ -279,6 +286,106 @@ export const saveSheetConfig = mutation({
         }
 
         return updated;
+    },
+});
+
+export const getOAuthRefreshToken = query({
+    args: {},
+    handler: async (ctx) => {
+        const setting = await ctx.db
+            .query("settings")
+            .withIndex("by_key", (q) => q.eq("key", CONFIG_KEY))
+            .unique();
+        if (!setting?.value) {
+            return { refreshToken: "", connectedEmail: "", oauthClientId: "" };
+        }
+        try {
+            const parsed = JSON.parse(setting.value);
+            return {
+                refreshToken: String(parsed.oauthRefreshToken || ""),
+                connectedEmail: String(parsed.oauthConnectedEmail || ""),
+                oauthClientId: String(parsed.oauthClientId || ""),
+            };
+        } catch {
+            return { refreshToken: "", connectedEmail: "", oauthClientId: "" };
+        }
+    },
+});
+
+export const saveOAuthRefreshToken = mutation({
+    args: {
+        refreshToken: v.string(),
+        connectedEmail: v.optional(v.string()),
+        oauthClientId: v.optional(v.string()),
+    },
+    handler: async (ctx, args) => {
+        const existing = await ctx.db
+            .query("settings")
+            .withIndex("by_key", (q) => q.eq("key", CONFIG_KEY))
+            .unique();
+
+        let current: Record<string, any> = {
+            spreadsheetId: DEFAULT_SPREADSHEET_ID,
+            defaultRecruiter: DEFAULT_RECRUITER,
+            oauthClientId: "",
+            targetEmail: "lifenjoy0296@gmail.com",
+            autoSyncEnabled: true,
+            autoSyncIntervalMin: 3,
+        };
+        if (existing?.value) {
+            try {
+                current = { ...current, ...JSON.parse(existing.value) };
+            } catch {
+                // ignore
+            }
+        }
+
+        const now = nowKST();
+        const updated = {
+            ...current,
+            oauthRefreshToken: args.refreshToken,
+            oauthConnectedEmail: args.connectedEmail || current.targetEmail || "",
+            oauthConnectedAt: now,
+            ...(args.oauthClientId ? { oauthClientId: args.oauthClientId } : {}),
+        };
+
+        if (existing) {
+            await ctx.db.patch(existing._id, {
+                value: JSON.stringify(updated),
+                updatedAt: now,
+            });
+        } else {
+            await ctx.db.insert("settings", {
+                key: CONFIG_KEY,
+                value: JSON.stringify(updated),
+                updatedAt: now,
+            });
+        }
+        return { success: true, connectedEmail: updated.oauthConnectedEmail };
+    },
+});
+
+export const clearOAuthRefreshToken = mutation({
+    args: {},
+    handler: async (ctx) => {
+        const existing = await ctx.db
+            .query("settings")
+            .withIndex("by_key", (q) => q.eq("key", CONFIG_KEY))
+            .unique();
+        if (!existing?.value) return { success: true };
+        try {
+            const current = JSON.parse(existing.value);
+            delete current.oauthRefreshToken;
+            delete current.oauthConnectedEmail;
+            delete current.oauthConnectedAt;
+            await ctx.db.patch(existing._id, {
+                value: JSON.stringify(current),
+                updatedAt: nowKST(),
+            });
+        } catch {
+            // ignore
+        }
+        return { success: true };
     },
 });
 

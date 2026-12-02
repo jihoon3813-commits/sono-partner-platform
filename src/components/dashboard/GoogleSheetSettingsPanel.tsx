@@ -8,6 +8,7 @@ import { formatDateTime } from "@/lib/dateUtils";
 import {
     getStoredGoogleSheetsToken,
     requestGoogleSheetsToken,
+    openServerOAuthPopup,
     clearGoogleSheetsToken,
     StoredSheetsOAuthToken,
 } from "@/utils/googleSheetsAuth";
@@ -24,6 +25,7 @@ export default function GoogleSheetSettingsPanel({
     const config = useQuery(api.googleSheets.getSheetConfig);
     const smsSettings = useQuery(api.sms.getSmsSettings, {});
     const saveConfig = useMutation(api.googleSheets.saveSheetConfig);
+    const clearRefreshToken = useMutation(api.googleSheets.clearOAuthRefreshToken);
 
     const [spreadsheetId, setSpreadsheetId] = useState(DEFAULT_SPREADSHEET_ID);
     const [defaultRecruiter, setDefaultRecruiter] = useState("김지훈");
@@ -89,7 +91,7 @@ export default function GoogleSheetSettingsPanel({
         }
     }, [config?.spreadsheetId, handleTestConnection]);
 
-    const handleGoogleLogin = async (forceAccountSelect: boolean = true) => {
+    const handleGoogleLogin = async () => {
         if (!effectiveClientId) {
             alert(
                 "Google OAuth 클라이언트 ID를 먼저 입력해 주세요.\n(문자(SMS) 관리 > 구글 주소록에 이미 등록된 클라이언트 ID가 있으면 자동으로 불러옵니다.)"
@@ -99,12 +101,20 @@ export default function GoogleSheetSettingsPanel({
         setLoggingIn(true);
         try {
             clearGoogleSheetsToken();
-            const token = await requestGoogleSheetsToken(effectiveClientId, {
-                loginHint: targetEmail || "lifenjoy0296@gmail.com",
-                forceAccountSelect,
-            });
-            setOauthToken(token);
-            await handleTestConnection(spreadsheetId, token.accessToken);
+            if (statusInfo?.hasClientSecret === false) {
+                const token = await requestGoogleSheetsToken(effectiveClientId, {
+                    loginHint: targetEmail || "lifenjoy0296@gmail.com",
+                    forceAccountSelect: true,
+                });
+                setOauthToken(token);
+                await handleTestConnection(spreadsheetId, token.accessToken);
+            } else {
+                await openServerOAuthPopup(
+                    effectiveClientId,
+                    targetEmail || "lifenjoy0296@gmail.com"
+                );
+                await handleTestConnection(spreadsheetId);
+            }
         } catch (err: any) {
             alert(`Google 로그인 실패: ${err?.message || "알 수 없는 오류"}`);
         } finally {
@@ -112,9 +122,10 @@ export default function GoogleSheetSettingsPanel({
         }
     };
 
-    const handleGoogleLogout = () => {
+    const handleGoogleLogout = async () => {
         clearGoogleSheetsToken();
         setOauthToken(null);
+        await clearRefreshToken({}).catch(() => {});
         setStatusInfo(null);
     };
 
@@ -183,8 +194,14 @@ export default function GoogleSheetSettingsPanel({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <div className="font-bold text-sm">
-                                {oauthToken
-                                    ? `Google 계정 연결됨: ${oauthToken.email || targetEmail}`
+                                {config?.hasRefreshToken
+                                    ? `Google 계정 장기 연결됨 (자동 갱신): ${
+                                          config.oauthConnectedEmail || targetEmail
+                                      }`
+                                    : oauthToken
+                                    ? `Google 계정 연결됨 (임시 1시간): ${
+                                          oauthToken.email || targetEmail
+                                      }`
                                     : "Google 계정 로그인이 필요합니다"}
                             </div>
                             <div className="text-[11px] opacity-80 mt-0.5">
@@ -198,17 +215,17 @@ export default function GoogleSheetSettingsPanel({
                         <div className="flex flex-wrap items-center gap-2">
                             <button
                                 type="button"
-                                onClick={() => handleGoogleLogin(Boolean(oauthToken))}
+                                onClick={handleGoogleLogin}
                                 disabled={loggingIn}
                                 className="adm-btn primary small"
                             >
                                 {loggingIn
                                     ? "로그인 중..."
-                                    : oauthToken
+                                    : config?.hasRefreshToken || oauthToken
                                     ? "계정 변경 / 재로그인"
                                     : "구글 계정 로그인"}
                             </button>
-                            {oauthToken && (
+                            {(config?.hasRefreshToken || oauthToken) && (
                                 <button
                                     type="button"
                                     onClick={handleGoogleLogout}

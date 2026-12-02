@@ -1,6 +1,8 @@
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
+import { ConvexHttpClient } from "convex/browser";
+import { api } from "../../convex/_generated/api";
 import {
     DEFAULT_SPREADSHEET_ID,
     DEFAULT_RECRUITER_NAME,
@@ -28,6 +30,91 @@ interface CachedAccessToken {
 }
 
 let cachedToken: CachedAccessToken | null = null;
+let cachedOAuthToken: {
+    token: string;
+    expiresAt: number;
+    email: string;
+    refreshToken: string;
+} | null = null;
+
+export function clearServerOAuthAccessCache(): void {
+    cachedOAuthToken = null;
+}
+
+async function getAccessTokenFromRefreshToken(): Promise<{
+    accessToken: string;
+    clientEmail: string;
+} | null> {
+    const clientSecret = process.env.GOOGLE_OAUTH_CLIENT_SECRET?.trim();
+    const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL?.trim();
+    if (!clientSecret || !convexUrl) return null;
+
+    const convex = new ConvexHttpClient(convexUrl);
+    const saved = await convex
+        .query(api.googleSheets.getOAuthRefreshToken, {})
+        .catch(() => null);
+
+    const refreshToken = saved?.refreshToken?.trim();
+    const clientId = (
+        saved?.oauthClientId ||
+        process.env.GOOGLE_OAUTH_CLIENT_ID ||
+        ""
+    ).trim();
+
+    if (!refreshToken || !clientId) return null;
+
+    if (
+        cachedOAuthToken &&
+        cachedOAuthToken.refreshToken === refreshToken &&
+        cachedOAuthToken.expiresAt > Date.now() + 60_000
+    ) {
+        return {
+            accessToken: cachedOAuthToken.token,
+            clientEmail: cachedOAuthToken.email || "OAuth 사용자 계정",
+        };
+    }
+
+    const res = await fetch(TOKEN_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+            client_id: clientId,
+            client_secret: clientSecret,
+            refresh_token: refreshToken,
+            grant_type: "refresh_token",
+        }).toString(),
+        cache: "no-store",
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) {
+        const errCode = data?.error || "";
+        if (errCode === "invalid_grant") {
+            cachedOAuthToken = null;
+            throw new Error(
+                "Google OAuth 장기 연결(Refresh Token)이 만료되었거나 취소되었습니다. 환경설정 > 구글 시트 연동에서 다시 로그인해 주세요."
+            );
+        }
+        throw new Error(
+            `Google OAuth 토큰 자동 갱신 실패 (${res.status}): ${
+                data?.error_description || errCode || "unknown"
+            }`
+        );
+    }
+
+    const email = saved?.connectedEmail || "OAuth 사용자 계정";
+    cachedOAuthToken = {
+        token: data.access_token,
+        expiresAt: Date.now() + Number(data.expires_in || 3500) * 1000,
+        email,
+        refreshToken,
+    };
+
+    return {
+        accessToken: data.access_token,
+        clientEmail: email,
+    };
+}
 
 /**
  * 서비스 계정 인증 정보 로드 (환경변수 우선, 로컬 JSON 파일 fallback)
@@ -82,19 +169,29 @@ function base64UrlEncode(input: Buffer | string): string {
 
 /**
  * Google Sheets API용 Access Token 반환
- * 1순위: 브라우저에서 전달된 사용자 OAuth Access Token (lifenjoy0296@gmail.com 등 시트 공유받은 계정)
- * 2순위: 서비스 계정 JWT 인증 (시트에 서비스 계정이 공유된 경우)
+ * 1순위: 브라우저에서 전달된 사용자 OAuth Access Token
+ * 2순위: DB에 저장된 OAuth Refresh Token으로 자동 갱신 (1시간 만료 없이 장기 유지)
+ * 3순위: 서비스 계정 JWT 인증 (시트에 서비스 계정이 공유된 경우)
  */
 export async function getGoogleSheetsAccessToken(overrideAccessToken?: string): Promise<{
     accessToken: string;
     clientEmail: string;
-    authMode: "oauth" | "service_account";
+    authMode: "oauth" | "oauth_refresh" | "service_account";
 }> {
     if (overrideAccessToken && overrideAccessToken.trim().length > 10) {
         return {
             accessToken: overrideAccessToken.trim(),
             clientEmail: "OAuth 사용자 계정",
             authMode: "oauth",
+        };
+    }
+
+    const refreshed = await getAccessTokenFromRefreshToken();
+    if (refreshed) {
+        return {
+            accessToken: refreshed.accessToken,
+            clientEmail: refreshed.clientEmail,
+            authMode: "oauth_refresh",
         };
     }
 
@@ -209,7 +306,7 @@ export async function getSpreadsheetMeta(
             );
         }
         if (res.status === 403) {
-            if (authMode === "oauth") {
+            if (authMode === "oauth" || authMode === "oauth_refresh") {
                 throw new Error(
                     `현재 로그인된 Google 계정에 해당 시트 접근 권한이 없습니다. 시트를 공유받은 계정(예: lifenjoy0296@gmail.com)으로 다시 로그인해 주세요. (${msg})`
                 );
@@ -267,7 +364,7 @@ export async function readSheetValues(
         }
         if (res.status === 403) {
             throw new Error(
-                authMode === "oauth"
+                authMode === "oauth" || authMode === "oauth_refresh"
                     ? "현재 로그인된 Google 계정에 시트 읽기 권한이 없습니다. lifenjoy0296@gmail.com 등 권한이 있는 계정으로 로그인해 주세요."
                     : "구글 시트 접근 권한이 없습니다. [구글 계정 로그인] 버튼으로 시트를 공유받은 계정을 연결해 주세요."
             );
