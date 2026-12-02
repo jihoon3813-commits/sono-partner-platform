@@ -110,6 +110,7 @@ export const createPartner = mutation({
                 smartcareAd: v.optional(v.boolean()),
                 maeumNew: v.optional(v.boolean()),
                 maeumMili: v.optional(v.boolean()),
+                happy450Mili: v.optional(v.boolean()),
             })
         ),
         role: v.optional(v.string()),
@@ -288,6 +289,7 @@ export const updatePartner = mutation({
                 smartcareAd: lv.smartcareAd === true || lv.smartcareAd === "true",
                 maeumNew: lv.maeumNew === true || lv.maeumNew === "true",
                 maeumMili: lv.maeumMili === true || lv.maeumMili === "true",
+                happy450Mili: lv.happy450Mili === true || lv.happy450Mili === "true",
             };
             const hasAny =
                 patchData.landingVisibility.smartcare ||
@@ -296,7 +298,8 @@ export const updatePartner = mutation({
                 patchData.landingVisibility.maeumAd ||
                 patchData.landingVisibility.smartcareAd ||
                 patchData.landingVisibility.maeumNew ||
-                patchData.landingVisibility.maeumMili;
+                patchData.landingVisibility.maeumMili ||
+                patchData.landingVisibility.happy450Mili;
             if (patchData.showLandingUrl === undefined) {
                 patchData.showLandingUrl = hasAny;
             }

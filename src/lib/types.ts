@@ -24,6 +24,7 @@ export interface Partner {
         smartcareAd?: boolean;
         maeumNew?: boolean;
         maeumMili?: boolean;
+        happy450Mili?: boolean;
     };
     customUrl: string;
     logoUrl: string;

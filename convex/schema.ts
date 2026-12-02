@@ -26,6 +26,7 @@ export default defineSchema({
                 smartcareAd: v.optional(v.boolean()),
                 maeumNew: v.optional(v.boolean()),
                 maeumMili: v.optional(v.boolean()),
+                happy450Mili: v.optional(v.boolean()),
             })
         ),
         customUrl: v.string(), // 도메인/p/뒤에 붙는 url

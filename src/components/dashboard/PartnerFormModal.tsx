@@ -72,6 +72,7 @@ export default function PartnerFormModal({
             smartcareAd: false,
             maeumNew: false,
             maeumMili: false,
+            happy450Mili: false,
         },
         customUrl: "",
         logoUrl: "",
@@ -127,6 +128,7 @@ export default function PartnerFormModal({
                     smartcareAd: partner.landingVisibility?.smartcareAd === true,
                     maeumNew: partner.landingVisibility?.maeumNew === true,
                     maeumMili: partner.landingVisibility?.maeumMili === true,
+                    happy450Mili: partner.landingVisibility?.happy450Mili === true,
                 },
                 customUrl: partner.customUrl || "",
                 logoUrl: partner.logoUrl || "",
@@ -169,6 +171,7 @@ export default function PartnerFormModal({
                     smartcareAd: initialData.landingVisibility?.smartcareAd === true,
                     maeumNew: initialData.landingVisibility?.maeumNew === true,
                     maeumMili: initialData.landingVisibility?.maeumMili === true,
+                    happy450Mili: initialData.landingVisibility?.happy450Mili === true,
                 },
                 status: "active",
                 role: (initialData.role || "master") as "master" | "tm",
@@ -264,6 +267,7 @@ export default function PartnerFormModal({
             | "smartcareAd"
             | "maeumNew"
             | "maeumMili"
+            | "happy450Mili"
     ) => {
         setFormData((prev) => {
             const currentLv = prev.landingVisibility || {
@@ -274,6 +278,7 @@ export default function PartnerFormModal({
                 smartcareAd: false,
                 maeumNew: false,
                 maeumMili: false,
+                happy450Mili: false,
             };
             const nextLv = {
                 ...currentLv,
@@ -286,7 +291,8 @@ export default function PartnerFormModal({
                 nextLv.maeumAd ||
                 nextLv.smartcareAd ||
                 nextLv.maeumNew ||
-                nextLv.maeumMili
+                nextLv.maeumMili ||
+                nextLv.happy450Mili
             );
             return {
                 ...prev,
@@ -308,6 +314,7 @@ export default function PartnerFormModal({
                 smartcareAd: visible,
                 maeumNew: visible,
                 maeumMili: visible,
+                happy450Mili: visible,
             },
         }));
     };
@@ -400,6 +407,7 @@ export default function PartnerFormModal({
                     smartcareAd: partner.landingVisibility?.smartcareAd === true,
                     maeumNew: partner.landingVisibility?.maeumNew === true,
                     maeumMili: partner.landingVisibility?.maeumMili === true,
+                    happy450Mili: partner.landingVisibility?.happy450Mili === true,
                 };
             }
 
@@ -453,6 +461,7 @@ export default function PartnerFormModal({
         smartcareAd: false,
         maeumNew: false,
         maeumMili: false,
+        happy450Mili: false,
     };
     const visibleCount =
         (lv.smartcare ? 1 : 0) +
@@ -461,7 +470,8 @@ export default function PartnerFormModal({
         (lv.maeumAd ? 1 : 0) +
         (lv.smartcareAd ? 1 : 0) +
         (lv.maeumNew ? 1 : 0) +
-        (lv.maeumMili ? 1 : 0);
+        (lv.maeumMili ? 1 : 0) +
+        (lv.happy450Mili ? 1 : 0);
     const landingOptions = [
         {
             key: "smartcare" as const,
@@ -532,6 +542,16 @@ export default function PartnerFormModal({
                 ? `/${formData.customUrl}/maeum-mili`
                 : "/products/maeum-mili",
             isVisible: !!lv.maeumMili,
+        },
+        {
+            key: "happy450Mili" as const,
+            name: "더 해피 450 ONE(밀리)",
+            badge: "군장병·GC케어",
+            price: "월 6,000원~",
+            path: formData.customUrl
+                ? `/${formData.customUrl}/happy450-mili`
+                : "/products/happy450-mili",
+            isVisible: !!lv.happy450Mili,
         },
     ];
 

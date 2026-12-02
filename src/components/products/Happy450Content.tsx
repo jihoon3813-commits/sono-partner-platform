@@ -26,7 +26,7 @@ interface HybridItem {
     link?: string;
 }
 
-interface HybridServiceDetail {
+export interface HybridServiceDetail {
     title: string;
     subtitle: string;
     desc: string;
@@ -42,7 +42,7 @@ interface HybridServiceDetail {
     items?: HybridItem[];
 }
 
-const hybridDetails: Record<string, HybridServiceDetail> = {
+export const hybridDetails: Record<string, HybridServiceDetail> = {
     "여행": {
         title: "여유롭고 편안한 세계 여행",
         subtitle: "전 세계 휴양지와 관광지를 내 멤버십 혜택으로 스마트하게 전환",

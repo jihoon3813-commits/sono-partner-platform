@@ -54,6 +54,7 @@ const LANDING_OPTIONS = [
     { key: "smartcare-ad", label: "스마트케어 (광고)", url: "/products/smartcare-ad" },
     { key: "smartcare", label: "스마트케어 (기본/파트너)", url: "/products/smartcare" },
     { key: "happy450", label: "더해피450 ONE", url: "/products/happy450" },
+    { key: "happy450-mili", label: "더해피450 ONE (밀리)", url: "/products/happy450-mili" },
 ] as const;
 
 type LandingKey = (typeof LANDING_OPTIONS)[number]["key"];
