@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import {
     getDefaultSpreadsheetId,
     registerCustomerToSheet,
-    clearYellowExceptRows,
     RegisterCustomerToSheetInput,
 } from "@/lib/googleSheets";
 import { isValidMaskedPhone, maskPhoneForSheet } from "@/lib/googleSheetsUtils";
@@ -44,8 +43,6 @@ export async function POST(req: NextRequest) {
             yellowHighlighted?: boolean;
             error?: string;
         }> = [];
-
-        const newYellowRowsBySheet = new Map<string, number[]>();
 
         for (const raw of rawItems) {
             const customerName = String(raw.customerName || "").trim();
@@ -99,13 +96,6 @@ export async function POST(req: NextRequest) {
 
             try {
                 const res = await registerCustomerToSheet(input);
-                if (!res.skippedDuplicate && !res.updatedExisting && res.rowIndex) {
-                    const list = newYellowRowsBySheet.get(res.sheetName) || [];
-                    list.push(res.rowIndex);
-                    newYellowRowsBySheet.set(res.sheetName, list);
-                } else if (!newYellowRowsBySheet.has(res.sheetName) && res.updatedExisting) {
-                    newYellowRowsBySheet.set(res.sheetName, []);
-                }
                 results.push({
                     applicationNo: raw.applicationNo,
                     customerName,
@@ -121,18 +111,6 @@ export async function POST(req: NextRequest) {
                     error: itemErr?.message || "시트 등록 실패",
                 });
             }
-        }
-
-        // 신규 등록된 행을 제외한 기존 고객 행들의 노란 음영을 흰색으로 자동 정리
-        for (const [sheetName, keepRows] of newYellowRowsBySheet.entries()) {
-            await clearYellowExceptRows(
-                spreadsheetId,
-                sheetName,
-                keepRows,
-                accessToken
-            ).catch((err) => {
-                console.warn(`Failed to clear yellow on ${sheetName}:`, err);
-            });
         }
 
         const successCount = results.filter((r) => r.success && !r.skippedDuplicate).length;

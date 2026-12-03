@@ -727,46 +727,49 @@ export async function registerCustomerToSheet(
         );
     }
 
-    // 2. 등록된 행 전체에 노란색 음영 적용 (담당자 안내 규칙: 신규 등록 행 노란색 배경)
-    const batchRes = await fetch(
-        `${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}:batchUpdate`,
-        {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${accessToken}`,
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                requests: [
-                    {
-                        repeatCell: {
-                            range: {
-                                sheetId: targetTab.sheetId,
-                                startRowIndex: targetRowIndex1 - 1,
-                                endRowIndex: targetRowIndex1,
-                                startColumnIndex: 0,
-                                endColumnIndex: totalCols,
-                            },
-                            cell: {
-                                userEnteredFormat: {
-                                    backgroundColor: {
-                                        red: 1,
-                                        green: 0.949,
-                                        blue: 0.4,
+    // 2. 신규 등록된 행 전체에만 노란색 음영 적용 (기존 행 덮어쓰기는 제외, 기존 음영도 유지)
+    let yellowHighlighted = false;
+    if (!isOverwrite) {
+        const batchRes = await fetch(
+            `${SHEETS_API_BASE}/${encodeURIComponent(spreadsheetId)}:batchUpdate`,
+            {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${accessToken}`,
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    requests: [
+                        {
+                            repeatCell: {
+                                range: {
+                                    sheetId: targetTab.sheetId,
+                                    startRowIndex: targetRowIndex1 - 1,
+                                    endRowIndex: targetRowIndex1,
+                                    startColumnIndex: 0,
+                                    endColumnIndex: totalCols,
+                                },
+                                cell: {
+                                    userEnteredFormat: {
+                                        backgroundColor: {
+                                            red: 1,
+                                            green: 0.949,
+                                            blue: 0.4,
+                                        },
                                     },
                                 },
+                                fields: "userEnteredFormat.backgroundColor",
                             },
-                            fields: "userEnteredFormat.backgroundColor",
                         },
-                    },
-                ],
-            }),
-        }
-    );
+                    ],
+                }),
+            }
+        );
 
-    const yellowHighlighted = batchRes.ok;
-    if (!batchRes.ok) {
-        console.warn("Failed to apply yellow highlight:", await batchRes.text().catch(() => ""));
+        yellowHighlighted = batchRes.ok;
+        if (!batchRes.ok) {
+            console.warn("Failed to apply yellow highlight:", await batchRes.text().catch(() => ""));
+        }
     }
 
     return {
