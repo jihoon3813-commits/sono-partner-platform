@@ -950,21 +950,57 @@ function normalizeDateCron(raw?: string): string {
 export const syncFromGoogleSheetsCron = internalAction({
     args: {},
     handler: async (ctx): Promise<{ skipped?: boolean; updatedCount?: number; error?: string }> => {
-        const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL?.trim();
-        const privateKey = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n").trim();
-        if (!clientEmail || !privateKey) {
+        const cfg: any = await ctx.runQuery(internal.googleSheets.getSheetConfigInternal, {});
+        if (cfg && cfg.autoSyncEnabled === false) {
             return { skipped: true };
         }
 
-        const cfg: any = await ctx.runQuery(internal.googleSheets.getSheetConfigInternal, {});
-        if (cfg && cfg.autoSyncEnabled === false) {
+        const refreshToken = String(cfg?.oauthRefreshToken || "").trim();
+        const oauthClientId = String(cfg?.oauthClientId || "").trim();
+        const oauthClientSecret = process.env.GOOGLE_OAUTH_CLIENT_SECRET?.trim();
+
+        const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL?.trim();
+        const privateKey = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n").trim();
+
+        const canUseOAuthRefresh = Boolean(refreshToken && oauthClientId && oauthClientSecret);
+        const canUseServiceAccount = Boolean(clientEmail && privateKey);
+
+        if (!canUseOAuthRefresh && !canUseServiceAccount) {
             return { skipped: true };
         }
 
         const spreadsheetId = cfg?.spreadsheetId || DEFAULT_SPREADSHEET_ID;
 
         try {
-            const accessToken = await getAccessTokenWebCrypto(clientEmail, privateKey);
+            let accessToken = "";
+            if (canUseOAuthRefresh) {
+                const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: new URLSearchParams({
+                        client_id: oauthClientId,
+                        client_secret: oauthClientSecret!,
+                        refresh_token: refreshToken,
+                        grant_type: "refresh_token",
+                    }).toString(),
+                });
+                const tokenData: any = await tokenRes.json().catch(() => ({}));
+                if (tokenRes.ok && tokenData.access_token) {
+                    accessToken = tokenData.access_token;
+                } else if (!canUseServiceAccount) {
+                    return {
+                        error: `OAuth refresh error ${tokenRes.status}: ${tokenData?.error || ""}`,
+                    };
+                }
+            }
+
+            if (!accessToken && canUseServiceAccount) {
+                accessToken = await getAccessTokenWebCrypto(clientEmail!, privateKey!);
+            }
+
+            if (!accessToken) {
+                return { skipped: true };
+            }
             const metaRes = await fetch(
                 `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(
                     spreadsheetId
