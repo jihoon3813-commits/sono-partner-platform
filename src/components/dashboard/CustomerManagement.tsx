@@ -36,6 +36,7 @@ import { formatBytes } from "@/lib/downloadUtils";
 import { formatPhoneNumber } from "@/lib/phoneUtils";
 import { generateFilledContractPdf, triggerPdfDownload, ContractFieldDef } from "@/lib/maeumPdf";
 import { isHappy450ForSheet } from "@/lib/googleSheetsUtils";
+import { getSonoBusinessHoursStatus } from "@/lib/callTimeUtils";
 
 interface CustomerManagementProps {
     applications: Application[];
@@ -698,6 +699,13 @@ export default function CustomerManagement({
 
     const handleBulkRegisterSono = async () => {
         if (selectedAppIds.length === 0) return;
+
+        const businessHours = getSonoBusinessHoursStatus();
+        if (!businessHours.isOpen) {
+            alert(businessHours.reason);
+            return;
+        }
+
         if (
             !confirm(
                 `선택한 ${selectedAppIds.length}명의 고객을 소노아임레디로 일괄 접수하시겠습니까?`
@@ -710,6 +718,7 @@ export default function CustomerManagement({
         let successCount = 0;
         let duplicateCount = 0;
         let failCount = 0;
+        let blockedMessage = "";
 
         try {
             for (const appNo of selectedAppIds) {
@@ -722,15 +731,25 @@ export default function CustomerManagement({
                     const data = await res.json();
                     if (data.status === "SUCCESS") successCount++;
                     else if (data.status === "DUPLICATE") duplicateCount++;
-                    else failCount++;
+                    else {
+                        failCount++;
+                        if (data.code === -403) {
+                            blockedMessage = data.message || "소노아임레디 접수 가능 시간(평일 09:00~18:00)이 아닙니다.";
+                            break;
+                        }
+                    }
                 } catch {
                     failCount++;
                 }
             }
 
-            alert(
-                `[소노아임레디 일괄 접수 완료]\n- 신규 성공: ${successCount}건\n- 당일 기접수: ${duplicateCount}건\n- 실패: ${failCount}건`
-            );
+            if (blockedMessage) {
+                alert(`[접수 중단]\n${blockedMessage}\n\n- 신규 성공: ${successCount}건\n- 당일 기접수: ${duplicateCount}건\n- 실패: ${failCount}건`);
+            } else {
+                alert(
+                    `[소노아임레디 일괄 접수 완료]\n- 신규 성공: ${successCount}건\n- 당일 기접수: ${duplicateCount}건\n- 실패: ${failCount}건`
+                );
+            }
             setSelectedAppIds([]);
             onRefresh();
         } catch (err: any) {

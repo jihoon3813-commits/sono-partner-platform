@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { Application } from "@/lib/types";
-import { getDefaultCallDateTime } from "@/lib/callTimeUtils";
+import { getDefaultCallDateTime, getSonoBusinessHoursStatus } from "@/lib/callTimeUtils";
 import AdminDrawer from "./AdminDrawer";
 import { AdminIcon } from "./AdminIcons";
 
@@ -33,6 +33,8 @@ export default function SonoRegisterModal({
     const [allowDuplicate, setAllowDuplicate] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [resultBanner, setResultBanner] = useState<{ type: 'success' | 'duplicate' | 'error'; message: string } | null>(null);
+
+    const businessHours = useMemo(() => getSonoBusinessHoursStatus(), [isOpen]);
 
     useEffect(() => {
         if (isOpen && application) {
@@ -189,13 +191,19 @@ export default function SonoRegisterModal({
                     <button
                         type="button"
                         onClick={handleSubmit}
-                        disabled={isLoading}
+                        disabled={isLoading || !businessHours.isOpen}
+                        title={!businessHours.isOpen ? businessHours.reason : undefined}
                         className="adm-btn primary"
                     >
                         {isLoading ? (
                             <>
                                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
                                 <span>소노아임레디로 전송 중...</span>
+                            </>
+                        ) : !businessHours.isOpen ? (
+                            <>
+                                <AdminIcon name="clock" />
+                                <span>접수 가능 시간 외 (평일 09:00~18:00)</span>
                             </>
                         ) : (
                             <>
@@ -208,6 +216,13 @@ export default function SonoRegisterModal({
             }
         >
             <div className="space-y-4">
+                    {/* 접수 가능 시간 외 경고 배너 */}
+                    {!businessHours.isOpen && (
+                        <div className="adm-note-card text-xs font-bold !bg-[#fbeef0] !border-[#eccfd2] text-[#a33d46]">
+                            <p className="leading-relaxed">⏰ {businessHours.reason}</p>
+                        </div>
+                    )}
+
                     {/* 결과 배너 (성공/실패 시 표시) */}
                     {resultBanner && (
                         <div className={`adm-note-card text-xs font-bold ${
@@ -225,7 +240,7 @@ export default function SonoRegisterModal({
                     <div className="adm-section-note !mb-0">
                         <AdminIcon name="info" />
                         <span>
-                            <strong>소노아임레디 상담 접수 자동 전송:</strong> 전송할 고객 정보 및 통화 요청 시간을 확인하신 후 하단의 최종 접수 버튼을 클릭하세요.
+                            <strong>소노아임레디 상담 접수 자동 전송 (평일 09:00 ~ 18:00 운영):</strong> 전송할 고객 정보 및 통화 요청 시간을 확인하신 후 하단의 최종 접수 버튼을 클릭하세요.
                         </span>
                     </div>
 

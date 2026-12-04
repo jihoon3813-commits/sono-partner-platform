@@ -104,3 +104,49 @@ export function getDefaultCallDateTime(preferredTime?: string) {
 
     return { callDate, callTime };
 }
+
+export interface SonoBusinessHoursStatus {
+    isOpen: boolean;
+    reason: string;
+    kstTimeText: string;
+}
+
+const WEEKDAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'] as const;
+
+/**
+ * 소노아임레디 접수 웹사이트 운영 시간 여부 확인 (KST 기준 평일 09:00 ~ 18:00)
+ */
+export function getSonoBusinessHoursStatus(now: Date = new Date()): SonoBusinessHoursStatus {
+    const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+    const kst = new Date(utc + (9 * 60 * 60000));
+
+    const day = kst.getDay();
+    const hour = kst.getHours();
+    const minute = kst.getMinutes();
+
+    const hh = String(hour).padStart(2, '0');
+    const mm = String(minute).padStart(2, '0');
+    const kstTimeText = `${hh}:${mm} (${WEEKDAY_NAMES[day]})`;
+
+    if (day === 0 || day === 6) {
+        return {
+            isOpen: false,
+            reason: `주말(${WEEKDAY_NAMES[day]}요일)에는 소노아임레디 접수 웹사이트가 운영되지 않습니다. (운영시간: 평일 09:00 ~ 18:00, 현재 ${kstTimeText})`,
+            kstTimeText,
+        };
+    }
+
+    if (hour < 9 || hour >= 18) {
+        return {
+            isOpen: false,
+            reason: `소노아임레디 접수 가능 시간이 아닙니다. 평일 09:00 ~ 18:00에만 접수가 가능합니다. (현재 ${kstTimeText})`,
+            kstTimeText,
+        };
+    }
+
+    return {
+        isOpen: true,
+        reason: `소노아임레디 접수 가능 시간입니다. (평일 09:00 ~ 18:00, 현재 ${kstTimeText})`,
+        kstTimeText,
+    };
+}

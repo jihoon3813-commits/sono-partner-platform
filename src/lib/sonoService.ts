@@ -4,7 +4,7 @@
  */
 
 import { formatPhoneNumber } from './phoneUtils';
-import { getDefaultCallDateTime } from './callTimeUtils';
+import { getDefaultCallDateTime, getSonoBusinessHoursStatus } from './callTimeUtils';
 
 export interface SonoRegisterInput {
     customerName: string;
@@ -70,6 +70,18 @@ export async function registerToSonoImready(input: SonoRegisterInput): Promise<S
             status: 'FAILED',
             code: -99,
             message: '고객 연락처가 올바르지 않습니다.',
+            authCodeUsed: authCode,
+            timestamp: nowIso
+        };
+    }
+
+    const businessHours = getSonoBusinessHoursStatus();
+    if (!businessHours.isOpen) {
+        return {
+            success: false,
+            status: 'FAILED',
+            code: -403,
+            message: businessHours.reason,
             authCodeUsed: authCode,
             timestamp: nowIso
         };
