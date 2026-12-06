@@ -25,6 +25,7 @@ function getLandingBadge(p: Partner) {
     const maeumNew = !isHidden && lv?.maeumNew === true;
     const maeumMili = !isHidden && lv?.maeumMili === true;
     const happy450Mili = !isHidden && lv?.happy450Mili === true;
+    const happy450MiliNew = !isHidden && lv?.happy450MiliNew === true;
 
     const count =
         (smartcare ? 1 : 0) +
@@ -34,7 +35,8 @@ function getLandingBadge(p: Partner) {
         (smartcareAd ? 1 : 0) +
         (maeumNew ? 1 : 0) +
         (maeumMili ? 1 : 0) +
-        (happy450Mili ? 1 : 0);
+        (happy450Mili ? 1 : 0) +
+        (happy450MiliNew ? 1 : 0);
 
     if (count === 0) {
         return (
@@ -44,9 +46,9 @@ function getLandingBadge(p: Partner) {
         );
     }
 
-    if (count === 8) {
+    if (count === 9) {
         return (
-            <span className="adm-pill blue" title="공식 상품 대표 URL 8종 전체 노출">
+            <span className="adm-pill blue" title="공식 상품 대표 URL 9종 전체 노출">
                 URL 전체노출
             </span>
         );
@@ -61,10 +63,11 @@ function getLandingBadge(p: Partner) {
     if (maeumNew) visibleItems.push("마음든든(new)");
     if (maeumMili) visibleItems.push("마음든든(밀리)");
     if (happy450Mili) visibleItems.push("더 해피 450(밀리)");
+    if (happy450MiliNew) visibleItems.push("더 해피 450 ONE(MILI)");
 
     return (
         <span className="adm-pill orange" title={`노출: ${visibleItems.join(", ")}`}>
-            URL 부분({count}/8)
+            URL 부분({count}/9)
         </span>
     );
 }

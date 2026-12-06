@@ -25,6 +25,7 @@ export interface Partner {
         maeumNew?: boolean;
         maeumMili?: boolean;
         happy450Mili?: boolean;
+        happy450MiliNew?: boolean;
     };
     customUrl: string;
     logoUrl: string;

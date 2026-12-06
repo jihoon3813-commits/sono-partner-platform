@@ -144,6 +144,7 @@ export default function PartnerDashboard() {
     const [copySuccessMaeumNew, setCopySuccessMaeumNew] = useState(false);
     const [copySuccessMaeumMili, setCopySuccessMaeumMili] = useState(false);
     const [copySuccessHappy450Mili, setCopySuccessHappy450Mili] = useState(false);
+    const [copySuccessHappy450MiliNew, setCopySuccessHappy450MiliNew] = useState(false);
     const [copySuccessInquiry, setCopySuccessInquiry] = useState(false);
     const [selectedOverviewStatus, setSelectedOverviewStatus] = useState("all");
     const [selectedRequest, setSelectedRequest] = useState<PartnerRequest | null>(null);
@@ -557,6 +558,7 @@ export default function PartnerDashboard() {
     const isMaeumNewVisible = !isLandingHidden && landingVisibility?.maeumNew === true;
     const isMaeumMiliVisible = !isLandingHidden && landingVisibility?.maeumMili === true;
     const isHappy450MiliVisible = !isLandingHidden && landingVisibility?.happy450Mili === true;
+    const isHappy450MiliNewVisible = !isLandingHidden && landingVisibility?.happy450MiliNew === true;
     const hasAnyMaeumLanding =
         isMaeumVisible || isMaeumAdVisible || isMaeumNewVisible || isMaeumMiliVisible;
     const hasAnyVisibleLanding =
@@ -567,7 +569,8 @@ export default function PartnerDashboard() {
         isSmartCareAdVisible ||
         isMaeumNewVisible ||
         isMaeumMiliVisible ||
-        isHappy450MiliVisible;
+        isHappy450MiliVisible ||
+        isHappy450MiliNewVisible;
     const isLandingUrlVisible = Boolean(realTimeData) && !isLandingHidden;
 
     const fetchData = useCallback(() => {
@@ -2242,6 +2245,67 @@ export default function PartnerDashboard() {
                                                     </a>
                                                 </div>
                                             </div>
+
+                                            {/* 더 해피 450 ONE(MILI) - 군장병 전용 */}
+                                            <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
+                                                <div>
+                                                    <div className="flex items-center gap-1.5 mb-3">
+                                                        <span className="adm-pill teal">군장병 전용</span>
+                                                        <span className="adm-pill green">GC헬스케어 · 리조트</span>
+                                                    </div>
+                                                    <div className="flex gap-3.5 items-start mb-4">
+                                                        <img
+                                                            src="https://res.cloudinary.com/lyjyvy54/image/upload/v1795860092/%EC%86%90%EC%9E%90%EC%99%80_%ED%95%A0%EB%A8%B8%EB%8B%88%EC%9D%98_%EB%94%B0%EB%9C%BB%ED%95%9C_%EC%98%A4%ED%9B%84_awhr9z.png"
+                                                            alt="더 해피 450 ONE(MILI)"
+                                                            className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
+                                                        />
+                                                        <div>
+                                                            <h3 className="text-base font-bold text-[#162438] mb-1">
+                                                                더 해피 450 ONE(MILI)
+                                                            </h3>
+                                                            <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
+                                                                군장병·가족 GC헬스케어 무료 + 소노 연 10박 회원가 · 만기 100% 환급
+                                                            </p>
+                                                            <p className="text-xs font-bold text-[#0f8f63] mt-1.5">
+                                                                월 18,000원 (카드 시 월 6,000원)
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
+                                                        <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
+                                                            더 해피 450 ONE(MILI) 공식 대표 URL
+                                                        </span>
+                                                        <span className="font-semibold text-[#163a6b] truncate block">
+                                                            {baseUrl.replace(/^https?:\/\//, "")}/products/happy450-mili-new
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            const url = `${baseUrl}/products/happy450-mili-new`;
+                                                            navigator.clipboard.writeText(url).then(() => {
+                                                                setCopySuccessHappy450MiliNew(true);
+                                                                setTimeout(() => setCopySuccessHappy450MiliNew(false), 2000);
+                                                            });
+                                                        }}
+                                                        className={`adm-btn ${copySuccessHappy450MiliNew ? "primary" : "sage"}`}
+                                                    >
+                                                        <AdminIcon name={copySuccessHappy450MiliNew ? "check" : "copy"} />
+                                                        <span>{copySuccessHappy450MiliNew ? "복사 완료!" : "URL 복사"}</span>
+                                                    </button>
+                                                    <a
+                                                        href="/products/happy450-mili-new"
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="adm-btn primary"
+                                                    >
+                                                        <span>페이지 이동</span>
+                                                        <AdminIcon name="external" />
+                                                    </a>
+                                                </div>
+                                            </div>
                                         </div>
                                     </>
                                 ) : isLandingUrlVisible && partner?.customUrl ? (
@@ -2746,6 +2810,68 @@ export default function PartnerDashboard() {
                                                                 </button>
                                                                 <a
                                                                     href={`/${partner.customUrl}/happy450-mili`}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="adm-btn primary"
+                                                                >
+                                                                    <span>페이지 이동</span>
+                                                                    <AdminIcon name="external" />
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                    )}
+
+                                                    {isHappy450MiliNewVisible && (
+                                                        <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
+                                                            <div>
+                                                                <div className="flex items-center gap-1.5 mb-3">
+                                                                    <span className="adm-pill teal">군장병 전용</span>
+                                                                    <span className="adm-pill green">GC헬스케어 · 리조트</span>
+                                                                </div>
+                                                                <div className="flex gap-3.5 items-start mb-4">
+                                                                    <img
+                                                                        src="https://res.cloudinary.com/lyjyvy54/image/upload/v1795860092/%EC%86%90%EC%9E%90%EC%99%80_%ED%95%A0%EB%A8%B8%EB%8B%88%EC%9D%98_%EB%94%B0%EB%9C%BB%ED%95%9C_%EC%98%A4%ED%9B%84_awhr9z.png"
+                                                                        alt="더 해피 450 ONE(MILI)"
+                                                                        className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
+                                                                    />
+                                                                    <div>
+                                                                        <h3 className="text-base font-bold text-[#162438] mb-1">
+                                                                            더 해피 450 ONE(MILI)
+                                                                        </h3>
+                                                                        <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
+                                                                            군장병·가족 GC헬스케어 무료 + 소노 연 10박 회원가 · 만기 100% 환급
+                                                                        </p>
+                                                                        <p className="text-xs font-bold text-[#0f8f63] mt-1.5">
+                                                                            월 18,000원 (카드 시 월 6,000원)
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                                <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
+                                                                    <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
+                                                                        더 해피 450 ONE(MILI) 파트너 전용 URL
+                                                                    </span>
+                                                                    <span className="font-semibold text-[#163a6b] truncate block">
+                                                                        {baseUrl.replace(/^https?:\/\//, "")}/{partner.customUrl}/happy450-mili-new
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        const url = `${baseUrl}/${partner.customUrl}/happy450-mili-new`;
+                                                                        navigator.clipboard.writeText(url).then(() => {
+                                                                            setCopySuccessHappy450MiliNew(true);
+                                                                            setTimeout(() => setCopySuccessHappy450MiliNew(false), 2000);
+                                                                        });
+                                                                    }}
+                                                                    className={`adm-btn ${copySuccessHappy450MiliNew ? "primary" : "sage"}`}
+                                                                >
+                                                                    <AdminIcon name={copySuccessHappy450MiliNew ? "check" : "copy"} />
+                                                                    <span>{copySuccessHappy450MiliNew ? "복사 완료!" : "URL 복사"}</span>
+                                                                </button>
+                                                                <a
+                                                                    href={`/${partner.customUrl}/happy450-mili-new`}
                                                                     target="_blank"
                                                                     rel="noopener noreferrer"
                                                                     className="adm-btn primary"

@@ -73,6 +73,7 @@ export default function PartnerFormModal({
             maeumNew: false,
             maeumMili: false,
             happy450Mili: false,
+            happy450MiliNew: false,
         },
         customUrl: "",
         logoUrl: "",
@@ -129,6 +130,7 @@ export default function PartnerFormModal({
                     maeumNew: partner.landingVisibility?.maeumNew === true,
                     maeumMili: partner.landingVisibility?.maeumMili === true,
                     happy450Mili: partner.landingVisibility?.happy450Mili === true,
+                    happy450MiliNew: partner.landingVisibility?.happy450MiliNew === true,
                 },
                 customUrl: partner.customUrl || "",
                 logoUrl: partner.logoUrl || "",
@@ -172,6 +174,7 @@ export default function PartnerFormModal({
                     maeumNew: initialData.landingVisibility?.maeumNew === true,
                     maeumMili: initialData.landingVisibility?.maeumMili === true,
                     happy450Mili: initialData.landingVisibility?.happy450Mili === true,
+                    happy450MiliNew: initialData.landingVisibility?.happy450MiliNew === true,
                 },
                 status: "active",
                 role: (initialData.role || "master") as "master" | "tm",
@@ -268,6 +271,7 @@ export default function PartnerFormModal({
             | "maeumNew"
             | "maeumMili"
             | "happy450Mili"
+            | "happy450MiliNew"
     ) => {
         setFormData((prev) => {
             const currentLv = prev.landingVisibility || {
@@ -279,6 +283,7 @@ export default function PartnerFormModal({
                 maeumNew: false,
                 maeumMili: false,
                 happy450Mili: false,
+                happy450MiliNew: false,
             };
             const nextLv = {
                 ...currentLv,
@@ -292,7 +297,8 @@ export default function PartnerFormModal({
                 nextLv.smartcareAd ||
                 nextLv.maeumNew ||
                 nextLv.maeumMili ||
-                nextLv.happy450Mili
+                nextLv.happy450Mili ||
+                nextLv.happy450MiliNew
             );
             return {
                 ...prev,
@@ -315,6 +321,7 @@ export default function PartnerFormModal({
                 maeumNew: visible,
                 maeumMili: visible,
                 happy450Mili: visible,
+                happy450MiliNew: visible,
             },
         }));
     };
@@ -408,6 +415,7 @@ export default function PartnerFormModal({
                     maeumNew: partner.landingVisibility?.maeumNew === true,
                     maeumMili: partner.landingVisibility?.maeumMili === true,
                     happy450Mili: partner.landingVisibility?.happy450Mili === true,
+                    happy450MiliNew: partner.landingVisibility?.happy450MiliNew === true,
                 };
             }
 
@@ -462,6 +470,7 @@ export default function PartnerFormModal({
         maeumNew: false,
         maeumMili: false,
         happy450Mili: false,
+        happy450MiliNew: false,
     };
     const visibleCount =
         (lv.smartcare ? 1 : 0) +
@@ -471,7 +480,8 @@ export default function PartnerFormModal({
         (lv.smartcareAd ? 1 : 0) +
         (lv.maeumNew ? 1 : 0) +
         (lv.maeumMili ? 1 : 0) +
-        (lv.happy450Mili ? 1 : 0);
+        (lv.happy450Mili ? 1 : 0) +
+        (lv.happy450MiliNew ? 1 : 0);
     const landingOptions = [
         {
             key: "smartcare" as const,
@@ -552,6 +562,16 @@ export default function PartnerFormModal({
                 ? `/${formData.customUrl}/happy450-mili`
                 : "/products/happy450-mili",
             isVisible: !!lv.happy450Mili,
+        },
+        {
+            key: "happy450MiliNew" as const,
+            name: "더 해피 450 ONE(MILI)",
+            badge: "군장병·GC케어",
+            price: "월 6,000원~",
+            path: formData.customUrl
+                ? `/${formData.customUrl}/happy450-mili-new`
+                : "/products/happy450-mili-new",
+            isVisible: !!lv.happy450MiliNew,
         },
     ];
 

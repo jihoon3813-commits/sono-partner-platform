@@ -24,6 +24,7 @@ const PRODUCT_SMS_ITEMS = [
     { key: "smartcare-ad", label: "스마트케어 (광고)", defaultEnabled: false, badge: "결합상품" },
     { key: "happy450", label: "더 해피 450 ONE", defaultEnabled: false, badge: "일반상조" },
     { key: "happy450-mili", label: "더 해피 450 ONE(밀리)", defaultEnabled: false, badge: "일반상조" },
+    { key: "happy450-mili-new", label: "더 해피 450 ONE(MILI)", defaultEnabled: false, badge: "일반상조" },
 ] as const;
 
 const VARIABLES = ["{고객명}", "{상품명}", "{사은품}", "{구좌}", "{접수번호}"];

@@ -10,6 +10,7 @@ interface Happy450MiliConsultDrawerProps {
     isOpen: boolean;
     onClose: () => void;
     initialUnit?: Happy450MiliUnit;
+    productType?: string;
     partnerId?: string;
     partnerUrl?: string;
     partnerName?: string;
@@ -71,6 +72,7 @@ export default function Happy450MiliConsultDrawer({
     isOpen,
     onClose,
     initialUnit = "2",
+    productType = "더 해피 450 ONE(밀리)",
     partnerId = "",
     partnerUrl = "",
     partnerName = "",
@@ -178,14 +180,14 @@ export default function Happy450MiliConsultDrawer({
                 body: JSON.stringify({
                     partnerId: effectivePartnerId,
                     partnerName: partnerName || "본사 직접 신청",
-                    productType: "더 해피 450 ONE(밀리)",
+                    productType,
                     planType: unitPlanLabel,
                     name: trimmedName,
                     phone,
                     preferredTime,
                     inquiry:
                         inquiry.trim() ||
-                        `더 해피 450 ONE(밀리) 군장병 전용 상담 신청 (${selectedUnitInfo.label} / ${target})`,
+                        `${productType} 군장병 전용 상담 신청 (${selectedUnitInfo.label} / ${target})`,
                     accessPath: "H",
                     selectedGift: activeGift?.name || "",
                     selectedGiftId: activeGift?._id || "",
