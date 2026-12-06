@@ -146,6 +146,7 @@ export default function PartnerDashboard() {
     const [copySuccessHappy450Mili, setCopySuccessHappy450Mili] = useState(false);
     const [copySuccessHappy450MiliNew, setCopySuccessHappy450MiliNew] = useState(false);
     const [copySuccessInquiry, setCopySuccessInquiry] = useState(false);
+    const [landingListCols, setLandingListCols] = useState<1 | 2>(1);
     const [selectedOverviewStatus, setSelectedOverviewStatus] = useState("all");
     const [selectedRequest, setSelectedRequest] = useState<PartnerRequest | null>(null);
     const [settingsSubTab, setSettingsSubTab] = useState<
@@ -1066,6 +1067,297 @@ export default function PartnerDashboard() {
         </button>
     );
 
+    const landingProducts = [
+        {
+            key: "smartcare",
+            title: "스마트케어 (SmartCare)",
+            desc: "삼성/LG 최신 가전 렌탈 지원금 전액 제공, 만기 100% 환급 결합 플랜",
+            price: "월 33,000원부터",
+            priceClass: "text-[#163a6b]",
+            img: "https://res.cloudinary.com/lyjyvy54/image/upload/v1785825079/2024112600085_0_vbmtin.jpg",
+            pills: [
+                { label: "BEST POPULAR", tone: "orange" },
+                { label: "가전 결합 상품", tone: "green" },
+            ],
+            adminPath: "/products/smartcare",
+            partnerSlug: "smartcare",
+            visible: isSmartCareVisible,
+            copied: copySuccessSmartCare,
+            setCopied: setCopySuccessSmartCare,
+        },
+        {
+            key: "happy450",
+            title: "더 해피 450 ONE",
+            desc: "기본 상조 서비스, 레디캐시, 만기 100% 전액 환급 스탠다드 플랜",
+            price: "월 18,000원부터",
+            priceClass: "text-[#9a7840]",
+            img: "https://res.cloudinary.com/lyjyvy54/image/upload/v1785308928/ChatGPT_Image_2026%EB%85%84_7%EC%9B%94_29%EC%9D%BC_%EC%98%A4%ED%9B%84_03_38_13_1_1_mpokg4.png",
+            pills: [
+                { label: "일반 상조 플랜", tone: "orange" },
+                { label: "인증 제휴 전용", tone: "gray" },
+            ],
+            adminPath: "/products/happy450",
+            partnerSlug: "happy450",
+            visible: isHappy450Visible,
+            copied: copySuccessHappy450,
+            setCopied: setCopySuccessHappy450,
+        },
+        {
+            key: "maeum",
+            title: "마음든든",
+            desc: "2·5·1 구조 잔금 보장 혜택, 약정 의전서비스 및 소노 멤버십 제공",
+            price: "월 32,000원부터",
+            priceClass: "text-[#163a6b]",
+            img: "/images/maeum/family-moment.png",
+            pills: [
+                { label: "NEW 안심 플랜", tone: "green" },
+                { label: "2·5·1 잔금 보장", tone: "teal" },
+            ],
+            adminPath: "/products/maeum",
+            partnerSlug: "maeum",
+            visible: isMaeumVisible,
+            copied: copySuccessMaeum,
+            setCopied: setCopySuccessMaeum,
+        },
+        {
+            key: "maeum-ad",
+            title: "마음든든(광고)",
+            desc: "마음든든 3·4·5 상세 랜딩 (고객관리 마음든든 연동 · 별도 상품 구분)",
+            price: "월 32,000원부터",
+            priceClass: "text-[#9a7840]",
+            img: "/images/maeum/family-moment.png",
+            pills: [
+                { label: "광고 전용", tone: "orange" },
+                { label: "총괄 어드민 전용", tone: "gray" },
+            ],
+            adminPath: "/products/maeum-ad",
+            partnerSlug: "maeum-ad",
+            visible: isMaeumAdVisible,
+            copied: copySuccessMaeumAd,
+            setCopied: setCopySuccessMaeumAd,
+        },
+        {
+            key: "smartcare-ad",
+            title: "스마트케어(광고)",
+            desc: "스마트케어 가전 렌탈·상조 결합 상세 랜딩 (고객관리 연동 · 별도 상품 구분)",
+            price: "월 33,000원부터",
+            priceClass: "text-[#163a6b]",
+            img: "https://res.cloudinary.com/lyjyvy54/image/upload/v1785825079/2024112600085_0_vbmtin.jpg",
+            pills: [
+                { label: "광고 전용", tone: "orange" },
+                { label: "총괄 어드민 전용", tone: "gray" },
+            ],
+            adminPath: "/products/smartcare-ad",
+            partnerSlug: "smartcare-ad",
+            visible: isSmartCareAdVisible,
+            copied: copySuccessSmartCareAd,
+            setCopied: setCopySuccessSmartCareAd,
+        },
+        {
+            key: "maeum-new",
+            title: "마음든든(new)",
+            desc: "마음든든 3·4·5 상세 랜딩 (고객관리 마음든든 연동 · 별도 상품 구분)",
+            price: "월 32,000원부터",
+            priceClass: "text-[#9a7840]",
+            img: "/images/maeum/family-moment.png",
+            pills: [
+                { label: "NEW 3·4·5", tone: "green" },
+                { label: "총괄 어드민 전용", tone: "gray" },
+            ],
+            adminPath: "/products/maeum-new",
+            partnerSlug: "maeum-new",
+            visible: isMaeumNewVisible,
+            copied: copySuccessMaeumNew,
+            setCopied: setCopySuccessMaeumNew,
+        },
+        {
+            key: "maeum-mili",
+            title: "마음든든(밀리)",
+            desc: "군장병·군인가족 맞춤 마음든든 5 랜딩 (조부모·부모 지정 · 5년 잔금 면제)",
+            price: "월 54,000원",
+            priceClass: "text-[#9a7840]",
+            img: "/images/maeum/family-moment.png",
+            pills: [
+                { label: "군장병·군인가족", tone: "teal" },
+                { label: "총괄 어드민 전용", tone: "gray" },
+            ],
+            adminPath: "/products/maeum-mili",
+            partnerSlug: "maeum-mili",
+            visible: isMaeumMiliVisible,
+            copied: copySuccessMaeumMili,
+            setCopied: setCopySuccessMaeumMili,
+        },
+        {
+            key: "happy450-mili",
+            title: "더 해피 450 ONE(밀리)",
+            desc: "군장병·가족 GC헬스케어 무료 + 소노 연 10박 회원가 · 만기 100% 환급",
+            price: "월 18,000원 (카드 시 월 6,000원)",
+            priceClass: "text-[#0f8f63]",
+            img: "https://res.cloudinary.com/lyjyvy54/image/upload/v1795860092/%EC%86%90%EC%9E%90%EC%99%80_%ED%95%A0%EB%A8%B8%EB%8B%88%EC%9D%98_%EB%94%B0%EB%9C%BB%ED%95%9C_%EC%98%A4%ED%9B%84_awhr9z.png",
+            pills: [
+                { label: "군장병 전용", tone: "teal" },
+                { label: "GC헬스케어 · 리조트", tone: "green" },
+            ],
+            adminPath: "/products/happy450-mili",
+            partnerSlug: "happy450-mili",
+            visible: isHappy450MiliVisible,
+            copied: copySuccessHappy450Mili,
+            setCopied: setCopySuccessHappy450Mili,
+        },
+        {
+            key: "happy450-mili-new",
+            title: "더 해피 450 ONE(MILI)",
+            desc: "군장병·가족 GC헬스케어 무료 + 소노 연 10박 회원가 · 만기 100% 환급",
+            price: "월 18,000원 (카드 시 월 6,000원)",
+            priceClass: "text-[#0f8f63]",
+            img: "https://res.cloudinary.com/lyjyvy54/image/upload/v1795860092/%EC%86%90%EC%9E%90%EC%99%80_%ED%95%A0%EB%A8%B8%EB%8B%88%EC%9D%98_%EB%94%B0%EB%9C%BB%ED%95%9C_%EC%98%A4%ED%9B%84_awhr9z.png",
+            pills: [
+                { label: "군장병 전용", tone: "teal" },
+                { label: "GC헬스케어 · 리조트", tone: "green" },
+            ],
+            adminPath: "/products/happy450-mili-new",
+            partnerSlug: "happy450-mili-new",
+            visible: isHappy450MiliNewVisible,
+            copied: copySuccessHappy450MiliNew,
+            setCopied: setCopySuccessHappy450MiliNew,
+        },
+    ];
+
+    const renderLandingHeaderControls = () => (
+        <div className="inline-flex items-center rounded-[9px] bg-[#f1f5fb] border border-[#dce4f0] p-0.5 shrink-0">
+            <button
+                type="button"
+                onClick={() => setLandingListCols(1)}
+                className={`px-2.5 py-1 text-xs font-bold rounded-[7px] transition-all cursor-pointer ${
+                    landingListCols === 1
+                        ? "bg-[#163a6b] text-white shadow-xs"
+                        : "text-[#68778c] hover:text-[#162438]"
+                }`}
+            >
+                1열
+            </button>
+            <button
+                type="button"
+                onClick={() => setLandingListCols(2)}
+                className={`px-2.5 py-1 text-xs font-bold rounded-[7px] transition-all cursor-pointer ${
+                    landingListCols === 2
+                        ? "bg-[#163a6b] text-white shadow-xs"
+                        : "text-[#68778c] hover:text-[#162438]"
+                }`}
+            >
+                2열
+            </button>
+        </div>
+    );
+
+    const renderLandingList = (mode: "admin" | "partner") => {
+        const items =
+            mode === "admin"
+                ? landingProducts
+                : landingProducts.filter((p) => p.visible);
+        return (
+            <div
+                className={
+                    landingListCols === 2
+                        ? "grid grid-cols-1 xl:grid-cols-2 gap-3"
+                        : "grid grid-cols-1 gap-2.5"
+                }
+            >
+                {items.map((item) => {
+                    const hrefPath =
+                        mode === "admin"
+                            ? item.adminPath
+                            : `/${partner?.customUrl}/${item.partnerSlug}`;
+                    const fullUrl = `${baseUrl}${hrefPath}`;
+                    const displayUrl = `${baseUrl.replace(/^https?:\/\//, "")}${hrefPath}`;
+                    return (
+                        <div
+                            key={item.key}
+                            className={`adm-panel px-4 py-3 flex flex-col ${
+                                landingListCols === 2
+                                    ? "sm:flex-row sm:items-center"
+                                    : "lg:flex-row lg:items-center"
+                            } justify-between gap-3 hover:border-[#9cb2cf] transition-all`}
+                        >
+                            <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                                <img
+                                    src={item.img}
+                                    alt={item.title}
+                                    className="w-12 h-12 object-cover rounded-[8px] shrink-0 border border-[#e1e7f0]"
+                                />
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                                        <h3 className="text-sm font-bold text-[#162438] truncate">
+                                            {item.title}
+                                        </h3>
+                                        {item.pills.map((pill) => (
+                                            <span
+                                                key={pill.label}
+                                                className={`adm-pill ${pill.tone}`}
+                                            >
+                                                {pill.label}
+                                            </span>
+                                        ))}
+                                        <span className={`text-xs font-bold ${item.priceClass}`}>
+                                            {item.price}
+                                        </span>
+                                    </div>
+                                    <p className="text-xs text-[#68778c] truncate">
+                                        {item.desc}
+                                    </p>
+                                </div>
+                            </div>
+                            <div
+                                className={`flex flex-col ${
+                                    landingListCols === 2
+                                        ? "sm:items-end"
+                                        : "sm:flex-row sm:items-center"
+                                } gap-2 shrink-0`}
+                            >
+                                <div
+                                    className={`bg-[#f6f8fc] border border-[#e1e7f0] px-2.5 py-1.5 rounded-[8px] font-mono text-[11px] text-[#163a6b] truncate ${
+                                        landingListCols === 2
+                                            ? "max-w-full sm:max-w-[240px]"
+                                            : "max-w-full sm:max-w-[280px]"
+                                    }`}
+                                    title={displayUrl}
+                                >
+                                    {displayUrl}
+                                </div>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            navigator.clipboard.writeText(fullUrl).then(() => {
+                                                item.setCopied(true);
+                                                setTimeout(() => item.setCopied(false), 2000);
+                                            });
+                                        }}
+                                        className={`adm-btn whitespace-nowrap ${
+                                            item.copied ? "primary" : "sage"
+                                        }`}
+                                    >
+                                        <AdminIcon name={item.copied ? "check" : "copy"} />
+                                        <span>{item.copied ? "복사 완료!" : "URL 복사"}</span>
+                                    </button>
+                                    <a
+                                        href={hrefPath}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="adm-btn primary whitespace-nowrap"
+                                    >
+                                        <span>페이지 이동</span>
+                                        <AdminIcon name="external" />
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+        );
+    };
+
     return (
         <div className="min-h-screen bg-[#f4f6fa]">
             {/* 본사 어드민 파트너 대리 접속 배너 */}
@@ -1745,7 +2037,7 @@ export default function PartnerDashboard() {
                             <div className="mb-6 space-y-4">
                                 {isAdmin || partner?.customUrl === "admin" ? (
                                     <>
-                                        <div className="flex items-center justify-between px-0.5">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
                                             <div>
                                                 <h2 className="text-base font-bold text-[#162438] flex items-center gap-2">
                                                     <span className="w-2 h-2 bg-[#163a6b] inline-block rounded-full" />
@@ -1755,564 +2047,16 @@ export default function PartnerDashboard() {
                                                     고객 및 파트너사 안내 시 활용할 수 있는 소노아임레디 공식 상품별 대표 주소입니다.
                                                 </p>
                                             </div>
+                                            {renderLandingHeaderControls()}
                                         </div>
 
-                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                            {/* 스마트케어 */}
-                                            <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                <div>
-                                                    <div className="flex items-center gap-1.5 mb-3">
-                                                        <span className="adm-pill orange">BEST POPULAR</span>
-                                                        <span className="adm-pill green">가전 결합 상품</span>
-                                                    </div>
-                                                    <div className="flex gap-3.5 items-start mb-4">
-                                                        <img
-                                                            src="https://res.cloudinary.com/lyjyvy54/image/upload/v1785825079/2024112600085_0_vbmtin.jpg"
-                                                            alt="스마트케어"
-                                                            className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                        />
-                                                        <div>
-                                                            <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                스마트케어 (SmartCare)
-                                                            </h3>
-                                                            <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                삼성/LG 최신 가전 렌탈 지원금 전액 제공, 만기 100% 환급 결합 플랜
-                                                            </p>
-                                                            <p className="text-xs font-bold text-[#163a6b] mt-1.5">
-                                                                월 33,000원부터
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                    <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                        <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                            스마트케어 공식 대표 URL
-                                                        </span>
-                                                        <span className="font-semibold text-[#163a6b] truncate block">
-                                                            {baseUrl.replace(/^https?:\/\//, "")}/products/smartcare
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            const url = `${baseUrl}/products/smartcare`;
-                                                            navigator.clipboard.writeText(url).then(() => {
-                                                                setCopySuccessSmartCare(true);
-                                                                setTimeout(() => setCopySuccessSmartCare(false), 2000);
-                                                            });
-                                                        }}
-                                                        className={`adm-btn ${copySuccessSmartCare ? "primary" : "sage"}`}
-                                                    >
-                                                        <AdminIcon name={copySuccessSmartCare ? "check" : "copy"} />
-                                                        <span>{copySuccessSmartCare ? "복사 완료!" : "URL 복사"}</span>
-                                                    </button>
-                                                    <a
-                                                        href="/products/smartcare"
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="adm-btn primary"
-                                                    >
-                                                        <span>페이지 이동</span>
-                                                        <AdminIcon name="external" />
-                                                    </a>
-                                                </div>
-                                            </div>
-
-                                            {/* 더 해피 450 ONE */}
-                                            <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                <div>
-                                                    <div className="flex items-center gap-1.5 mb-3">
-                                                        <span className="adm-pill orange">일반 상조 플랜</span>
-                                                        <span className="adm-pill gray">인증 제휴 전용</span>
-                                                    </div>
-                                                    <div className="flex gap-3.5 items-start mb-4">
-                                                        <img
-                                                            src="https://res.cloudinary.com/lyjyvy54/image/upload/v1785308928/ChatGPT_Image_2026%EB%85%84_7%EC%9B%94_29%EC%9D%BC_%EC%98%A4%ED%9B%84_03_38_13_1_1_mpokg4.png"
-                                                            alt="더 해피 450 ONE"
-                                                            className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                        />
-                                                        <div>
-                                                            <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                더 해피 450 ONE
-                                                            </h3>
-                                                            <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                기본 상조 서비스, 레디캐시, 만기 100% 전액 환급 스탠다드 플랜
-                                                            </p>
-                                                            <p className="text-xs font-bold text-[#9a7840] mt-1.5">
-                                                                월 18,000원부터
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                    <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                        <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                            더 해피 450 공식 대표 URL
-                                                        </span>
-                                                        <span className="font-semibold text-[#162438] truncate block">
-                                                            {baseUrl.replace(/^https?:\/\//, "")}/products/happy450
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            const url = `${baseUrl}/products/happy450`;
-                                                            navigator.clipboard.writeText(url).then(() => {
-                                                                setCopySuccessHappy450(true);
-                                                                setTimeout(() => setCopySuccessHappy450(false), 2000);
-                                                            });
-                                                        }}
-                                                        className={`adm-btn ${copySuccessHappy450 ? "primary" : "sage"}`}
-                                                    >
-                                                        <AdminIcon name={copySuccessHappy450 ? "check" : "copy"} />
-                                                        <span>{copySuccessHappy450 ? "복사 완료!" : "URL 복사"}</span>
-                                                    </button>
-                                                    <a
-                                                        href="/products/happy450"
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="adm-btn primary"
-                                                    >
-                                                        <span>페이지 이동</span>
-                                                        <AdminIcon name="external" />
-                                                    </a>
-                                                </div>
-                                            </div>
-
-                                            {/* 마음든든 */}
-                                            <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                <div>
-                                                    <div className="flex items-center gap-1.5 mb-3">
-                                                        <span className="adm-pill green">NEW 안심 플랜</span>
-                                                        <span className="adm-pill teal">2·5·1 잔금 보장</span>
-                                                    </div>
-                                                    <div className="flex gap-3.5 items-start mb-4">
-                                                        <img
-                                                            src="/images/maeum/family-moment.png"
-                                                            alt="마음든든"
-                                                            className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                        />
-                                                        <div>
-                                                            <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                마음든든
-                                                            </h3>
-                                                            <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                2·5·1 구조 잔금 보장 혜택, 약정 의전서비스 및 소노 멤버십 제공
-                                                            </p>
-                                                            <p className="text-xs font-bold text-[#163a6b] mt-1.5">
-                                                                월 32,000원부터
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                    <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                        <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                            마음든든 공식 대표 URL
-                                                        </span>
-                                                        <span className="font-semibold text-[#163a6b] truncate block">
-                                                            {baseUrl.replace(/^https?:\/\//, "")}/products/maeum
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            const url = `${baseUrl}/products/maeum`;
-                                                            navigator.clipboard.writeText(url).then(() => {
-                                                                setCopySuccessMaeum(true);
-                                                                setTimeout(() => setCopySuccessMaeum(false), 2000);
-                                                            });
-                                                        }}
-                                                        className={`adm-btn ${copySuccessMaeum ? "primary" : "sage"}`}
-                                                    >
-                                                        <AdminIcon name={copySuccessMaeum ? "check" : "copy"} />
-                                                        <span>{copySuccessMaeum ? "복사 완료!" : "URL 복사"}</span>
-                                                    </button>
-                                                    <a
-                                                        href="/products/maeum"
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="adm-btn primary"
-                                                    >
-                                                        <span>페이지 이동</span>
-                                                        <AdminIcon name="external" />
-                                                    </a>
-                                                </div>
-                                            </div>
-
-                                            {/* 마음든든(광고) - 총괄 어드민 전용 */}
-                                            <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                <div>
-                                                    <div className="flex items-center gap-1.5 mb-3">
-                                                        <span className="adm-pill orange">광고 전용</span>
-                                                        <span className="adm-pill gray">총괄 어드민 전용</span>
-                                                    </div>
-                                                    <div className="flex gap-3.5 items-start mb-4">
-                                                        <img
-                                                            src="/images/maeum/family-moment.png"
-                                                            alt="마음든든(광고)"
-                                                            className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                        />
-                                                        <div>
-                                                            <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                마음든든(광고)
-                                                            </h3>
-                                                            <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                마음든든 3·4·5 상세 랜딩 (고객관리 마음든든 연동 · 별도 상품 구분)
-                                                            </p>
-                                                            <p className="text-xs font-bold text-[#9a7840] mt-1.5">
-                                                                월 32,000원부터
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                    <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                        <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                            마음든든(광고) 공식 대표 URL
-                                                        </span>
-                                                        <span className="font-semibold text-[#163a6b] truncate block">
-                                                            {baseUrl.replace(/^https?:\/\//, "")}/products/maeum-ad
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            const url = `${baseUrl}/products/maeum-ad`;
-                                                            navigator.clipboard.writeText(url).then(() => {
-                                                                setCopySuccessMaeumAd(true);
-                                                                setTimeout(() => setCopySuccessMaeumAd(false), 2000);
-                                                            });
-                                                        }}
-                                                        className={`adm-btn ${copySuccessMaeumAd ? "primary" : "sage"}`}
-                                                    >
-                                                        <AdminIcon name={copySuccessMaeumAd ? "check" : "copy"} />
-                                                        <span>{copySuccessMaeumAd ? "복사 완료!" : "URL 복사"}</span>
-                                                    </button>
-                                                    <a
-                                                        href="/products/maeum-ad"
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="adm-btn primary"
-                                                    >
-                                                        <span>페이지 이동</span>
-                                                        <AdminIcon name="external" />
-                                                    </a>
-                                                </div>
-                                            </div>
-
-                                            {/* 스마트케어(광고) - 총괄 어드민 전용 */}
-                                            <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                <div>
-                                                    <div className="flex items-center gap-1.5 mb-3">
-                                                        <span className="adm-pill orange">광고 전용</span>
-                                                        <span className="adm-pill gray">총괄 어드민 전용</span>
-                                                    </div>
-                                                    <div className="flex gap-3.5 items-start mb-4">
-                                                        <img
-                                                            src="https://res.cloudinary.com/lyjyvy54/image/upload/v1785825079/2024112600085_0_vbmtin.jpg"
-                                                            alt="스마트케어(광고)"
-                                                            className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                        />
-                                                        <div>
-                                                            <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                스마트케어(광고)
-                                                            </h3>
-                                                            <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                스마트케어 가전 렌탈·상조 결합 상세 랜딩 (고객관리 연동 · 별도 상품 구분)
-                                                            </p>
-                                                            <p className="text-xs font-bold text-[#163a6b] mt-1.5">
-                                                                월 33,000원부터
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                    <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                        <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                            스마트케어(광고) 공식 대표 URL
-                                                        </span>
-                                                        <span className="font-semibold text-[#163a6b] truncate block">
-                                                            {baseUrl.replace(/^https?:\/\//, "")}/products/smartcare-ad
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            const url = `${baseUrl}/products/smartcare-ad`;
-                                                            navigator.clipboard.writeText(url).then(() => {
-                                                                setCopySuccessSmartCareAd(true);
-                                                                setTimeout(() => setCopySuccessSmartCareAd(false), 2000);
-                                                            });
-                                                        }}
-                                                        className={`adm-btn ${copySuccessSmartCareAd ? "primary" : "sage"}`}
-                                                    >
-                                                        <AdminIcon name={copySuccessSmartCareAd ? "check" : "copy"} />
-                                                        <span>{copySuccessSmartCareAd ? "복사 완료!" : "URL 복사"}</span>
-                                                    </button>
-                                                    <a
-                                                        href="/products/smartcare-ad"
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="adm-btn primary"
-                                                    >
-                                                        <span>페이지 이동</span>
-                                                        <AdminIcon name="external" />
-                                                    </a>
-                                                </div>
-                                            </div>
-
-                                            {/* 마음든든(new) - 총괄 어드민 전용 */}
-                                            <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                <div>
-                                                    <div className="flex items-center gap-1.5 mb-3">
-                                                        <span className="adm-pill green">NEW 3·4·5</span>
-                                                        <span className="adm-pill gray">총괄 어드민 전용</span>
-                                                    </div>
-                                                    <div className="flex gap-3.5 items-start mb-4">
-                                                        <img
-                                                            src="/images/maeum/family-moment.png"
-                                                            alt="마음든든(new)"
-                                                            className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                        />
-                                                        <div>
-                                                            <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                마음든든(new)
-                                                            </h3>
-                                                            <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                마음든든 3·4·5 상세 랜딩 (고객관리 마음든든 연동 · 별도 상품 구분)
-                                                            </p>
-                                                            <p className="text-xs font-bold text-[#9a7840] mt-1.5">
-                                                                월 32,000원부터
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                    <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                        <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                            마음든든(new) 공식 대표 URL
-                                                        </span>
-                                                        <span className="font-semibold text-[#163a6b] truncate block">
-                                                            {baseUrl.replace(/^https?:\/\//, "")}/products/maeum-new
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            const url = `${baseUrl}/products/maeum-new`;
-                                                            navigator.clipboard.writeText(url).then(() => {
-                                                                setCopySuccessMaeumNew(true);
-                                                                setTimeout(() => setCopySuccessMaeumNew(false), 2000);
-                                                            });
-                                                        }}
-                                                        className={`adm-btn ${copySuccessMaeumNew ? "primary" : "sage"}`}
-                                                    >
-                                                        <AdminIcon name={copySuccessMaeumNew ? "check" : "copy"} />
-                                                        <span>{copySuccessMaeumNew ? "복사 완료!" : "URL 복사"}</span>
-                                                    </button>
-                                                    <a
-                                                        href="/products/maeum-new"
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="adm-btn primary"
-                                                    >
-                                                        <span>페이지 이동</span>
-                                                        <AdminIcon name="external" />
-                                                    </a>
-                                                </div>
-                                            </div>
-
-                                            {/* 마음든든(밀리) - 군장병·군인가족 전용 */}
-                                            <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                <div>
-                                                    <div className="flex items-center gap-1.5 mb-3">
-                                                        <span className="adm-pill teal">군장병·군인가족</span>
-                                                        <span className="adm-pill gray">총괄 어드민 전용</span>
-                                                    </div>
-                                                    <div className="flex gap-3.5 items-start mb-4">
-                                                        <img
-                                                            src="/images/maeum/family-moment.png"
-                                                            alt="마음든든(밀리)"
-                                                            className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                        />
-                                                        <div>
-                                                            <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                마음든든(밀리)
-                                                            </h3>
-                                                            <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                군장병·군인가족 맞춤 마음든든 5 랜딩 (조부모·부모 지정 · 5년 잔금 면제)
-                                                            </p>
-                                                            <p className="text-xs font-bold text-[#9a7840] mt-1.5">
-                                                                월 54,000원
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                    <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                        <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                            마음든든(밀리) 공식 대표 URL
-                                                        </span>
-                                                        <span className="font-semibold text-[#163a6b] truncate block">
-                                                            {baseUrl.replace(/^https?:\/\//, "")}/products/maeum-mili
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            const url = `${baseUrl}/products/maeum-mili`;
-                                                            navigator.clipboard.writeText(url).then(() => {
-                                                                setCopySuccessMaeumMili(true);
-                                                                setTimeout(() => setCopySuccessMaeumMili(false), 2000);
-                                                            });
-                                                        }}
-                                                        className={`adm-btn ${copySuccessMaeumMili ? "primary" : "sage"}`}
-                                                    >
-                                                        <AdminIcon name={copySuccessMaeumMili ? "check" : "copy"} />
-                                                        <span>{copySuccessMaeumMili ? "복사 완료!" : "URL 복사"}</span>
-                                                    </button>
-                                                    <a
-                                                        href="/products/maeum-mili"
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="adm-btn primary"
-                                                    >
-                                                        <span>페이지 이동</span>
-                                                        <AdminIcon name="external" />
-                                                    </a>
-                                                </div>
-                                            </div>
-
-                                            {/* 더 해피 450 ONE(밀리) - 군장병 전용 */}
-                                            <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                <div>
-                                                    <div className="flex items-center gap-1.5 mb-3">
-                                                        <span className="adm-pill teal">군장병 전용</span>
-                                                        <span className="adm-pill green">GC헬스케어 · 리조트</span>
-                                                    </div>
-                                                    <div className="flex gap-3.5 items-start mb-4">
-                                                        <img
-                                                            src="https://res.cloudinary.com/lyjyvy54/image/upload/v1795860092/%EC%86%90%EC%9E%90%EC%99%80_%ED%95%A0%EB%A8%B8%EB%8B%88%EC%9D%98_%EB%94%B0%EB%9C%BB%ED%95%9C_%EC%98%A4%ED%9B%84_awhr9z.png"
-                                                            alt="더 해피 450 ONE(밀리)"
-                                                            className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                        />
-                                                        <div>
-                                                            <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                더 해피 450 ONE(밀리)
-                                                            </h3>
-                                                            <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                군장병·가족 GC헬스케어 무료 + 소노 연 10박 회원가 · 만기 100% 환급
-                                                            </p>
-                                                            <p className="text-xs font-bold text-[#0f8f63] mt-1.5">
-                                                                월 18,000원 (카드 시 월 6,000원)
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                    <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                        <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                            더 해피 450 ONE(밀리) 공식 대표 URL
-                                                        </span>
-                                                        <span className="font-semibold text-[#163a6b] truncate block">
-                                                            {baseUrl.replace(/^https?:\/\//, "")}/products/happy450-mili
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            const url = `${baseUrl}/products/happy450-mili`;
-                                                            navigator.clipboard.writeText(url).then(() => {
-                                                                setCopySuccessHappy450Mili(true);
-                                                                setTimeout(() => setCopySuccessHappy450Mili(false), 2000);
-                                                            });
-                                                        }}
-                                                        className={`adm-btn ${copySuccessHappy450Mili ? "primary" : "sage"}`}
-                                                    >
-                                                        <AdminIcon name={copySuccessHappy450Mili ? "check" : "copy"} />
-                                                        <span>{copySuccessHappy450Mili ? "복사 완료!" : "URL 복사"}</span>
-                                                    </button>
-                                                    <a
-                                                        href="/products/happy450-mili"
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="adm-btn primary"
-                                                    >
-                                                        <span>페이지 이동</span>
-                                                        <AdminIcon name="external" />
-                                                    </a>
-                                                </div>
-                                            </div>
-
-                                            {/* 더 해피 450 ONE(MILI) - 군장병 전용 */}
-                                            <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                <div>
-                                                    <div className="flex items-center gap-1.5 mb-3">
-                                                        <span className="adm-pill teal">군장병 전용</span>
-                                                        <span className="adm-pill green">GC헬스케어 · 리조트</span>
-                                                    </div>
-                                                    <div className="flex gap-3.5 items-start mb-4">
-                                                        <img
-                                                            src="https://res.cloudinary.com/lyjyvy54/image/upload/v1795860092/%EC%86%90%EC%9E%90%EC%99%80_%ED%95%A0%EB%A8%B8%EB%8B%88%EC%9D%98_%EB%94%B0%EB%9C%BB%ED%95%9C_%EC%98%A4%ED%9B%84_awhr9z.png"
-                                                            alt="더 해피 450 ONE(MILI)"
-                                                            className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                        />
-                                                        <div>
-                                                            <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                더 해피 450 ONE(MILI)
-                                                            </h3>
-                                                            <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                군장병·가족 GC헬스케어 무료 + 소노 연 10박 회원가 · 만기 100% 환급
-                                                            </p>
-                                                            <p className="text-xs font-bold text-[#0f8f63] mt-1.5">
-                                                                월 18,000원 (카드 시 월 6,000원)
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                    <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                        <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                            더 해피 450 ONE(MILI) 공식 대표 URL
-                                                        </span>
-                                                        <span className="font-semibold text-[#163a6b] truncate block">
-                                                            {baseUrl.replace(/^https?:\/\//, "")}/products/happy450-mili-new
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            const url = `${baseUrl}/products/happy450-mili-new`;
-                                                            navigator.clipboard.writeText(url).then(() => {
-                                                                setCopySuccessHappy450MiliNew(true);
-                                                                setTimeout(() => setCopySuccessHappy450MiliNew(false), 2000);
-                                                            });
-                                                        }}
-                                                        className={`adm-btn ${copySuccessHappy450MiliNew ? "primary" : "sage"}`}
-                                                    >
-                                                        <AdminIcon name={copySuccessHappy450MiliNew ? "check" : "copy"} />
-                                                        <span>{copySuccessHappy450MiliNew ? "복사 완료!" : "URL 복사"}</span>
-                                                    </button>
-                                                    <a
-                                                        href="/products/happy450-mili-new"
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="adm-btn primary"
-                                                    >
-                                                        <span>페이지 이동</span>
-                                                        <AdminIcon name="external" />
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </div>
+                                        {renderLandingList("admin")}
                                     </>
                                 ) : isLandingUrlVisible && partner?.customUrl ? (
                                     <>
                                         {hasAnyVisibleLanding && (
                                             <>
-                                                <div className="flex items-center justify-between px-0.5">
+                                                <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
                                                     <div>
                                                         <h2 className="text-base font-bold text-[#162438] flex items-center gap-2">
                                                             <span className="w-2 h-2 bg-[#163a6b] inline-block rounded-full" />
@@ -2322,567 +2066,10 @@ export default function PartnerDashboard() {
                                                             고객에게 공유할 상품별 전용 주소와 상담 신청 링크를 복사해 활용하세요. (경로: /{partner.customUrl}/...)
                                                         </p>
                                                     </div>
+                                                    {renderLandingHeaderControls()}
                                                 </div>
 
-                                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                                    {isSmartCareVisible && (
-                                                        <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                            <div>
-                                                                <div className="flex items-center gap-1.5 mb-3">
-                                                                    <span className="adm-pill orange">BEST POPULAR</span>
-                                                                    <span className="adm-pill green">가전 결합 상품</span>
-                                                                </div>
-                                                                <div className="flex gap-3.5 items-start mb-4">
-                                                                    <img
-                                                                        src="https://res.cloudinary.com/lyjyvy54/image/upload/v1785825079/2024112600085_0_vbmtin.jpg"
-                                                                        alt="스마트케어"
-                                                                        className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                                    />
-                                                                    <div>
-                                                                        <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                            스마트케어 (SmartCare)
-                                                                        </h3>
-                                                                        <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                            삼성/LG 최신 가전 렌탈 지원금 전액 제공, 만기 100% 환급 결합 플랜
-                                                                        </p>
-                                                                        <p className="text-xs font-bold text-[#163a6b] mt-1.5">
-                                                                            월 33,000원부터
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                                <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                                    <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                                        스마트케어 파트너 전용 URL
-                                                                    </span>
-                                                                    <span className="font-semibold text-[#163a6b] truncate block">
-                                                                        {baseUrl.replace(/^https?:\/\//, "")}/{partner.customUrl}/smartcare
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        const url = `${baseUrl}/${partner.customUrl}/smartcare`;
-                                                                        navigator.clipboard.writeText(url).then(() => {
-                                                                            setCopySuccessSmartCare(true);
-                                                                            setTimeout(() => setCopySuccessSmartCare(false), 2000);
-                                                                        });
-                                                                    }}
-                                                                    className={`adm-btn ${copySuccessSmartCare ? "primary" : "sage"}`}
-                                                                >
-                                                                    <AdminIcon name={copySuccessSmartCare ? "check" : "copy"} />
-                                                                    <span>{copySuccessSmartCare ? "복사 완료!" : "URL 복사"}</span>
-                                                                </button>
-                                                                <a
-                                                                    href={`/${partner.customUrl}/smartcare`}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    className="adm-btn primary"
-                                                                >
-                                                                    <span>페이지 이동</span>
-                                                                    <AdminIcon name="external" />
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                    )}
-
-                                                    {isHappy450Visible && (
-                                                        <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                            <div>
-                                                                <div className="flex items-center gap-1.5 mb-3">
-                                                                    <span className="adm-pill orange">일반 상조 플랜</span>
-                                                                    <span className="adm-pill gray">인증 제휴 전용</span>
-                                                                </div>
-                                                                <div className="flex gap-3.5 items-start mb-4">
-                                                                    <img
-                                                                        src="https://res.cloudinary.com/lyjyvy54/image/upload/v1785308928/ChatGPT_Image_2026%EB%85%84_7%EC%9B%94_29%EC%9D%BC_%EC%98%A4%ED%9B%84_03_38_13_1_1_mpokg4.png"
-                                                                        alt="더 해피 450 ONE"
-                                                                        className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                                    />
-                                                                    <div>
-                                                                        <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                            더 해피 450 ONE
-                                                                        </h3>
-                                                                        <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                            기본 상조 서비스, 레디캐시, 만기 100% 전액 환급 스탠다드 플랜
-                                                                        </p>
-                                                                        <p className="text-xs font-bold text-[#9a7840] mt-1.5">
-                                                                            월 18,000원부터
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                                <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                                    <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                                        더 해피 450 파트너 전용 URL
-                                                                    </span>
-                                                                    <span className="font-semibold text-[#162438] truncate block">
-                                                                        {baseUrl.replace(/^https?:\/\//, "")}/{partner.customUrl}/happy450
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        const url = `${baseUrl}/${partner.customUrl}/happy450`;
-                                                                        navigator.clipboard.writeText(url).then(() => {
-                                                                            setCopySuccessHappy450(true);
-                                                                            setTimeout(() => setCopySuccessHappy450(false), 2000);
-                                                                        });
-                                                                    }}
-                                                                    className={`adm-btn ${copySuccessHappy450 ? "primary" : "sage"}`}
-                                                                >
-                                                                    <AdminIcon name={copySuccessHappy450 ? "check" : "copy"} />
-                                                                    <span>{copySuccessHappy450 ? "복사 완료!" : "URL 복사"}</span>
-                                                                </button>
-                                                                <a
-                                                                    href={`/${partner.customUrl}/happy450`}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    className="adm-btn primary"
-                                                                >
-                                                                    <span>페이지 이동</span>
-                                                                    <AdminIcon name="external" />
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                    )}
-
-                                                    {isMaeumVisible && (
-                                                        <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                            <div>
-                                                                <div className="flex items-center gap-1.5 mb-3">
-                                                                    <span className="adm-pill green">NEW 안심 플랜</span>
-                                                                    <span className="adm-pill teal">2·5·1 잔금 보장</span>
-                                                                </div>
-                                                                <div className="flex gap-3.5 items-start mb-4">
-                                                                    <img
-                                                                        src="/images/maeum/family-moment.png"
-                                                                        alt="마음든든"
-                                                                        className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                                    />
-                                                                    <div>
-                                                                        <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                            마음든든
-                                                                        </h3>
-                                                                        <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                            2·5·1 구조 잔금 보장 혜택, 약정 의전서비스 및 소노 멤버십 제공
-                                                                        </p>
-                                                                        <p className="text-xs font-bold text-[#163a6b] mt-1.5">
-                                                                            월 32,000원부터
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                                <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                                    <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                                        마음든든 파트너 전용 URL
-                                                                    </span>
-                                                                    <span className="font-semibold text-[#163a6b] truncate block">
-                                                                        {baseUrl.replace(/^https?:\/\//, "")}/{partner.customUrl}/maeum
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        const url = `${baseUrl}/${partner.customUrl}/maeum`;
-                                                                        navigator.clipboard.writeText(url).then(() => {
-                                                                            setCopySuccessMaeum(true);
-                                                                            setTimeout(() => setCopySuccessMaeum(false), 2000);
-                                                                        });
-                                                                    }}
-                                                                    className={`adm-btn ${copySuccessMaeum ? "primary" : "sage"}`}
-                                                                >
-                                                                    <AdminIcon name={copySuccessMaeum ? "check" : "copy"} />
-                                                                    <span>{copySuccessMaeum ? "복사 완료!" : "URL 복사"}</span>
-                                                                </button>
-                                                                <a
-                                                                    href={`/${partner.customUrl}/maeum`}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    className="adm-btn primary"
-                                                                >
-                                                                    <span>페이지 이동</span>
-                                                                    <AdminIcon name="external" />
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                    )}
-
-                                                    {isMaeumAdVisible && (
-                                                        <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                            <div>
-                                                                <div className="flex items-center gap-1.5 mb-3">
-                                                                    <span className="adm-pill orange">광고 전용</span>
-                                                                    <span className="adm-pill teal">2·5·1 잔금 보장</span>
-                                                                </div>
-                                                                <div className="flex gap-3.5 items-start mb-4">
-                                                                    <img
-                                                                        src="/images/maeum/family-moment.png"
-                                                                        alt="마음든든(광고)"
-                                                                        className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                                    />
-                                                                    <div>
-                                                                        <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                            마음든든(광고)
-                                                                        </h3>
-                                                                        <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                            마음든든 3·4·5 상세 랜딩 (고객관리 마음든든 연동 · 별도 상품 구분)
-                                                                        </p>
-                                                                        <p className="text-xs font-bold text-[#9a7840] mt-1.5">
-                                                                            월 32,000원부터
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                                <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                                    <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                                        마음든든(광고) 파트너 전용 URL
-                                                                    </span>
-                                                                    <span className="font-semibold text-[#163a6b] truncate block">
-                                                                        {baseUrl.replace(/^https?:\/\//, "")}/{partner.customUrl}/maeum-ad
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        const url = `${baseUrl}/${partner.customUrl}/maeum-ad`;
-                                                                        navigator.clipboard.writeText(url).then(() => {
-                                                                            setCopySuccessMaeumAd(true);
-                                                                            setTimeout(() => setCopySuccessMaeumAd(false), 2000);
-                                                                        });
-                                                                    }}
-                                                                    className={`adm-btn ${copySuccessMaeumAd ? "primary" : "sage"}`}
-                                                                >
-                                                                    <AdminIcon name={copySuccessMaeumAd ? "check" : "copy"} />
-                                                                    <span>{copySuccessMaeumAd ? "복사 완료!" : "URL 복사"}</span>
-                                                                </button>
-                                                                <a
-                                                                    href={`/${partner.customUrl}/maeum-ad`}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    className="adm-btn primary"
-                                                                >
-                                                                    <span>페이지 이동</span>
-                                                                    <AdminIcon name="external" />
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                    )}
-
-                                                    {isSmartCareAdVisible && (
-                                                        <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                            <div>
-                                                                <div className="flex items-center gap-1.5 mb-3">
-                                                                    <span className="adm-pill orange">광고 전용</span>
-                                                                    <span className="adm-pill green">가전 결합 상품</span>
-                                                                </div>
-                                                                <div className="flex gap-3.5 items-start mb-4">
-                                                                    <img
-                                                                        src="https://res.cloudinary.com/lyjyvy54/image/upload/v1785825079/2024112600085_0_vbmtin.jpg"
-                                                                        alt="스마트케어(광고)"
-                                                                        className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                                    />
-                                                                    <div>
-                                                                        <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                            스마트케어(광고)
-                                                                        </h3>
-                                                                        <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                            스마트케어 가전 렌탈·상조 결합 상세 랜딩 (고객관리 연동 · 별도 상품 구분)
-                                                                        </p>
-                                                                        <p className="text-xs font-bold text-[#163a6b] mt-1.5">
-                                                                            월 33,000원부터
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                                <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                                    <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                                        스마트케어(광고) 파트너 전용 URL
-                                                                    </span>
-                                                                    <span className="font-semibold text-[#163a6b] truncate block">
-                                                                        {baseUrl.replace(/^https?:\/\//, "")}/{partner.customUrl}/smartcare-ad
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        const url = `${baseUrl}/${partner.customUrl}/smartcare-ad`;
-                                                                        navigator.clipboard.writeText(url).then(() => {
-                                                                            setCopySuccessSmartCareAd(true);
-                                                                            setTimeout(() => setCopySuccessSmartCareAd(false), 2000);
-                                                                        });
-                                                                    }}
-                                                                    className={`adm-btn ${copySuccessSmartCareAd ? "primary" : "sage"}`}
-                                                                >
-                                                                    <AdminIcon name={copySuccessSmartCareAd ? "check" : "copy"} />
-                                                                    <span>{copySuccessSmartCareAd ? "복사 완료!" : "URL 복사"}</span>
-                                                                </button>
-                                                                <a
-                                                                    href={`/${partner.customUrl}/smartcare-ad`}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    className="adm-btn primary"
-                                                                >
-                                                                    <span>페이지 이동</span>
-                                                                    <AdminIcon name="external" />
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                    )}
-
-                                                    {isMaeumNewVisible && (
-                                                        <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                            <div>
-                                                                <div className="flex items-center gap-1.5 mb-3">
-                                                                    <span className="adm-pill green">NEW 3·4·5</span>
-                                                                    <span className="adm-pill teal">2·5·1 잔금 보장</span>
-                                                                </div>
-                                                                <div className="flex gap-3.5 items-start mb-4">
-                                                                    <img
-                                                                        src="/images/maeum/family-moment.png"
-                                                                        alt="마음든든(new)"
-                                                                        className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                                    />
-                                                                    <div>
-                                                                        <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                            마음든든(new)
-                                                                        </h3>
-                                                                        <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                            마음든든 3·4·5 상세 랜딩 (고객관리 마음든든 연동 · 별도 상품 구분)
-                                                                        </p>
-                                                                        <p className="text-xs font-bold text-[#9a7840] mt-1.5">
-                                                                            월 32,000원부터
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                                <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                                    <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                                        마음든든(new) 파트너 전용 URL
-                                                                    </span>
-                                                                    <span className="font-semibold text-[#163a6b] truncate block">
-                                                                        {baseUrl.replace(/^https?:\/\//, "")}/{partner.customUrl}/maeum-new
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        const url = `${baseUrl}/${partner.customUrl}/maeum-new`;
-                                                                        navigator.clipboard.writeText(url).then(() => {
-                                                                            setCopySuccessMaeumNew(true);
-                                                                            setTimeout(() => setCopySuccessMaeumNew(false), 2000);
-                                                                        });
-                                                                    }}
-                                                                    className={`adm-btn ${copySuccessMaeumNew ? "primary" : "sage"}`}
-                                                                >
-                                                                    <AdminIcon name={copySuccessMaeumNew ? "check" : "copy"} />
-                                                                    <span>{copySuccessMaeumNew ? "복사 완료!" : "URL 복사"}</span>
-                                                                </button>
-                                                                <a
-                                                                    href={`/${partner.customUrl}/maeum-new`}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    className="adm-btn primary"
-                                                                >
-                                                                    <span>페이지 이동</span>
-                                                                    <AdminIcon name="external" />
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                    )}
-
-                                                    {isMaeumMiliVisible && (
-                                                        <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                            <div>
-                                                                <div className="flex items-center gap-1.5 mb-3">
-                                                                    <span className="adm-pill teal">군장병·군인가족</span>
-                                                                    <span className="adm-pill green">5년 잔금 면제</span>
-                                                                </div>
-                                                                <div className="flex gap-3.5 items-start mb-4">
-                                                                    <img
-                                                                        src="/images/maeum/family-moment.png"
-                                                                        alt="마음든든(밀리)"
-                                                                        className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                                    />
-                                                                    <div>
-                                                                        <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                            마음든든(밀리)
-                                                                        </h3>
-                                                                        <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                            군장병·군인가족 맞춤 마음든든 5 랜딩 (조부모·부모 지정 · 5년 잔금 면제)
-                                                                        </p>
-                                                                        <p className="text-xs font-bold text-[#9a7840] mt-1.5">
-                                                                            월 54,000원
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                                <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                                    <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                                        마음든든(밀리) 파트너 전용 URL
-                                                                    </span>
-                                                                    <span className="font-semibold text-[#163a6b] truncate block">
-                                                                        {baseUrl.replace(/^https?:\/\//, "")}/{partner.customUrl}/maeum-mili
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        const url = `${baseUrl}/${partner.customUrl}/maeum-mili`;
-                                                                        navigator.clipboard.writeText(url).then(() => {
-                                                                            setCopySuccessMaeumMili(true);
-                                                                            setTimeout(() => setCopySuccessMaeumMili(false), 2000);
-                                                                        });
-                                                                    }}
-                                                                    className={`adm-btn ${copySuccessMaeumMili ? "primary" : "sage"}`}
-                                                                >
-                                                                    <AdminIcon name={copySuccessMaeumMili ? "check" : "copy"} />
-                                                                    <span>{copySuccessMaeumMili ? "복사 완료!" : "URL 복사"}</span>
-                                                                </button>
-                                                                    <a
-                                                                    href={`/${partner.customUrl}/maeum-mili`}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    className="adm-btn primary"
-                                                                >
-                                                                    <span>페이지 이동</span>
-                                                                    <AdminIcon name="external" />
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                    )}
-
-                                                    {isHappy450MiliVisible && (
-                                                        <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                            <div>
-                                                                <div className="flex items-center gap-1.5 mb-3">
-                                                                    <span className="adm-pill teal">군장병 전용</span>
-                                                                    <span className="adm-pill green">GC헬스케어 · 리조트</span>
-                                                                </div>
-                                                                <div className="flex gap-3.5 items-start mb-4">
-                                                                    <img
-                                                                        src="https://res.cloudinary.com/lyjyvy54/image/upload/v1795860092/%EC%86%90%EC%9E%90%EC%99%80_%ED%95%A0%EB%A8%B8%EB%8B%88%EC%9D%98_%EB%94%B0%EB%9C%BB%ED%95%9C_%EC%98%A4%ED%9B%84_awhr9z.png"
-                                                                        alt="더 해피 450 ONE(밀리)"
-                                                                        className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                                    />
-                                                                    <div>
-                                                                        <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                            더 해피 450 ONE(밀리)
-                                                                        </h3>
-                                                                        <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                            군장병·가족 GC헬스케어 무료 + 소노 연 10박 회원가 · 만기 100% 환급
-                                                                        </p>
-                                                                        <p className="text-xs font-bold text-[#0f8f63] mt-1.5">
-                                                                            월 18,000원 (카드 시 월 6,000원)
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                                <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                                    <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                                        더 해피 450 ONE(밀리) 파트너 전용 URL
-                                                                    </span>
-                                                                    <span className="font-semibold text-[#163a6b] truncate block">
-                                                                        {baseUrl.replace(/^https?:\/\//, "")}/{partner.customUrl}/happy450-mili
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        const url = `${baseUrl}/${partner.customUrl}/happy450-mili`;
-                                                                        navigator.clipboard.writeText(url).then(() => {
-                                                                            setCopySuccessHappy450Mili(true);
-                                                                            setTimeout(() => setCopySuccessHappy450Mili(false), 2000);
-                                                                        });
-                                                                    }}
-                                                                    className={`adm-btn ${copySuccessHappy450Mili ? "primary" : "sage"}`}
-                                                                >
-                                                                    <AdminIcon name={copySuccessHappy450Mili ? "check" : "copy"} />
-                                                                    <span>{copySuccessHappy450Mili ? "복사 완료!" : "URL 복사"}</span>
-                                                                </button>
-                                                                <a
-                                                                    href={`/${partner.customUrl}/happy450-mili`}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    className="adm-btn primary"
-                                                                >
-                                                                    <span>페이지 이동</span>
-                                                                    <AdminIcon name="external" />
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                    )}
-
-                                                    {isHappy450MiliNewVisible && (
-                                                        <div className="adm-panel p-5 flex flex-col justify-between hover:border-[#9cb2cf] transition-all">
-                                                            <div>
-                                                                <div className="flex items-center gap-1.5 mb-3">
-                                                                    <span className="adm-pill teal">군장병 전용</span>
-                                                                    <span className="adm-pill green">GC헬스케어 · 리조트</span>
-                                                                </div>
-                                                                <div className="flex gap-3.5 items-start mb-4">
-                                                                    <img
-                                                                        src="https://res.cloudinary.com/lyjyvy54/image/upload/v1795860092/%EC%86%90%EC%9E%90%EC%99%80_%ED%95%A0%EB%A8%B8%EB%8B%88%EC%9D%98_%EB%94%B0%EB%9C%BB%ED%95%9C_%EC%98%A4%ED%9B%84_awhr9z.png"
-                                                                        alt="더 해피 450 ONE(MILI)"
-                                                                        className="w-16 h-16 md:w-20 md:h-20 object-cover rounded-[10px] shrink-0 border border-[#e1e7f0]"
-                                                                    />
-                                                                    <div>
-                                                                        <h3 className="text-base font-bold text-[#162438] mb-1">
-                                                                            더 해피 450 ONE(MILI)
-                                                                        </h3>
-                                                                        <p className="text-xs text-[#68778c] line-clamp-2 leading-relaxed">
-                                                                            군장병·가족 GC헬스케어 무료 + 소노 연 10박 회원가 · 만기 100% 환급
-                                                                        </p>
-                                                                        <p className="text-xs font-bold text-[#0f8f63] mt-1.5">
-                                                                            월 18,000원 (카드 시 월 6,000원)
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                                <div className="bg-[#f6f8fc] border border-[#e1e7f0] p-2.5 rounded-[9px] mb-3.5 font-mono text-xs truncate">
-                                                                    <span className="text-[#788699] font-sans block text-[10px] font-semibold mb-0.5">
-                                                                        더 해피 450 ONE(MILI) 파트너 전용 URL
-                                                                    </span>
-                                                                    <span className="font-semibold text-[#163a6b] truncate block">
-                                                                        {baseUrl.replace(/^https?:\/\//, "")}/{partner.customUrl}/happy450-mili-new
-                                                                    </span>
-                                                                </div>
-                                                            </div>
-                                                            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[#eaeff7]">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        const url = `${baseUrl}/${partner.customUrl}/happy450-mili-new`;
-                                                                        navigator.clipboard.writeText(url).then(() => {
-                                                                            setCopySuccessHappy450MiliNew(true);
-                                                                            setTimeout(() => setCopySuccessHappy450MiliNew(false), 2000);
-                                                                        });
-                                                                    }}
-                                                                    className={`adm-btn ${copySuccessHappy450MiliNew ? "primary" : "sage"}`}
-                                                                >
-                                                                    <AdminIcon name={copySuccessHappy450MiliNew ? "check" : "copy"} />
-                                                                    <span>{copySuccessHappy450MiliNew ? "복사 완료!" : "URL 복사"}</span>
-                                                                </button>
-                                                                <a
-                                                                    href={`/${partner.customUrl}/happy450-mili-new`}
-                                                                    target="_blank"
-                                                                    rel="noopener noreferrer"
-                                                                    className="adm-btn primary"
-                                                                >
-                                                                    <span>페이지 이동</span>
-                                                                    <AdminIcon name="external" />
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                </div>
+                                                {renderLandingList("partner")}
                                             </>
                                         )}
 
