@@ -7,6 +7,7 @@
   --acc:#c8a96a;--acc-text:#74623d;--acc-rgb:200,169,106;--acc-soft:rgba(200,169,106,.35);--ink:#0c0d0c;
   --head:"Pretendard","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--head-w:800;color-scheme:light}
 body{margin:0;background:#e9dfd1;color:var(--fg);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;padding:0 max(16px,env(safe-area-inset-left,0px))}
+@media(max-width:892px){body{padding:0}}
 .render body{padding:0}.render .fit{overflow:visible;height:auto!important}
 /* 이미지로 저장(render 모드 — 한 순간을 멈춰 찍는다)에는 빛 줄기 · 반짝이 · 김 · 먼지 같은 사진 위 효과를 넣지 않는다(2026-12-02 대표 "오픈마켓용 이미지에는 빛 효과가 없어야") — 멈춘 장면에 하얀 사선 띠 · 점이 찍혔다 */
 .render .sweep,.render #shine,.render canvas.fx,.render #c01{display:none!important}
