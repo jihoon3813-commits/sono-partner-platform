@@ -176,11 +176,6 @@ export default function Happy450PassContent({
                                         인증 제휴 전용 상조 서비스
                                     </span>
                                 </div>
-                                {partnerMode && partnerName && (
-                                    <span className="inline-flex items-center px-2.5 py-1 rounded bg-white/15 backdrop-blur-sm border border-white/20 text-white text-[11px] font-bold">
-                                        {partnerName}
-                                    </span>
-                                )}
                             </div>
 
                             {/* 하단: 메인 타이틀 & 핵심 카피 */}
@@ -1233,7 +1228,7 @@ export default function Happy450PassContent({
                                     </ul>
                                     <button
                                         type="button"
-                                        className="mt-3 w-full py-2 px-3 rounded-lg bg-white border border-[#dbe4f0] text-xs font-bold text-[#1d4ed8] flex justify-between items-center cursor-pointer"
+                                        className="hidden mt-3 w-full py-2 px-3 rounded-lg bg-white border border-[#dbe4f0] text-xs font-bold text-[#1d4ed8] justify-between items-center cursor-pointer"
                                     >
                                         <span>자세히 보기</span>
                                         <span>→</span>
