@@ -124,8 +124,8 @@ export default function Happy450PassContent({
                 wordBreak: "keep-all",
             }}
         >
-            {/* 모바일 중심 에디토리얼 컬럼 (최대 560px) */}
-            <div className="max-w-[560px] mx-auto bg-[#f6efe4] shadow-[0_0_60px_rgba(43,33,25,0.12)] overflow-x-hidden">
+            {/* 모바일 중심 에디토리얼 컬럼 (PC에서는 조금 더 넓게 760px) */}
+            <div className="max-w-[760px] mx-auto bg-[#f6efe4] shadow-[0_0_60px_rgba(43,33,25,0.12)] overflow-x-hidden">
                 <LandingGiftTop
                     state={giftState}
                     onApplyWithGift={(gift) => {
@@ -2078,7 +2078,7 @@ export default function Happy450PassContent({
                             onClick={() => setSelectedHybrid(null)}
                         >
                             <div
-                                className="relative bg-[#fbf6ee] text-[#2b2119] w-full max-w-[540px] max-h-[90vh] rounded-2xl overflow-hidden shadow-2xl flex flex-col border border-[#dccfbc]"
+                                className="relative bg-[#fbf6ee] text-[#2b2119] w-full max-w-[680px] max-h-[90vh] rounded-2xl overflow-hidden shadow-2xl flex flex-col border border-[#dccfbc]"
                                 onClick={(e) => e.stopPropagation()}
                             >
                                 <div className="bg-[#eee3d3] border-b border-[#dccfbc] px-4 py-3 flex justify-between items-center shrink-0">
