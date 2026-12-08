@@ -146,7 +146,6 @@ export default function PartnerDashboard() {
     const [copySuccessHappy450Mili, setCopySuccessHappy450Mili] = useState(false);
     const [copySuccessHappy450MiliNew, setCopySuccessHappy450MiliNew] = useState(false);
     const [copySuccessHappy450Pass, setCopySuccessHappy450Pass] = useState(false);
-    const [copySuccessHappy450Pass2, setCopySuccessHappy450Pass2] = useState(false);
     const [copySuccessInquiry, setCopySuccessInquiry] = useState(false);
     const [landingListCols, setLandingListCols] = useState<1 | 2>(1);
     const [selectedOverviewStatus, setSelectedOverviewStatus] = useState("all");
@@ -563,7 +562,6 @@ export default function PartnerDashboard() {
     const isHappy450MiliVisible = !isLandingHidden && landingVisibility?.happy450Mili === true;
     const isHappy450MiliNewVisible = !isLandingHidden && landingVisibility?.happy450MiliNew === true;
     const isHappy450PassVisible = !isLandingHidden && landingVisibility?.happy450Pass === true;
-    const isHappy450Pass2Visible = !isLandingHidden && landingVisibility?.happy450Pass2 === true;
     const hasAnyMaeumLanding =
         isMaeumVisible || isMaeumAdVisible || isMaeumNewVisible || isMaeumMiliVisible;
     const hasAnyVisibleLanding =
@@ -576,8 +574,7 @@ export default function PartnerDashboard() {
         isMaeumMiliVisible ||
         isHappy450MiliVisible ||
         isHappy450MiliNewVisible ||
-        isHappy450PassVisible ||
-        isHappy450Pass2Visible;
+        isHappy450PassVisible;
     const isLandingUrlVisible = Boolean(realTimeData) && !isLandingHidden;
 
     const fetchData = useCallback(() => {
@@ -1243,23 +1240,6 @@ export default function PartnerDashboard() {
             visible: isHappy450PassVisible,
             copied: copySuccessHappy450Pass,
             setCopied: setCopySuccessHappy450Pass,
-        },
-        {
-            key: "happy450-pass2",
-            title: "더 해피 450 ONE(PASS2)",
-            desc: "소노호텔앤리조트 멤버십 + GC헬스케어 · 모던 블루 모바일 버전",
-            price: "월 18,000원 (카드 시 월 6,000원)",
-            priceClass: "text-[#0f8f63]",
-            img: "https://res.cloudinary.com/lyjyvy54/image/upload/v1785994788/%EC%86%8C%EB%85%B8_%EB%8C%80%ED%91%9C_2_dkc5vb.png",
-            pills: [
-                { label: "일반상조 · 환급", tone: "teal" },
-                { label: "GC헬스케어 · 리조트", tone: "green" },
-            ],
-            adminPath: "/products/happy450-pass2",
-            partnerSlug: "happy450-pass2",
-            visible: isHappy450Pass2Visible,
-            copied: copySuccessHappy450Pass2,
-            setCopied: setCopySuccessHappy450Pass2,
         },
     ];
 

@@ -113,7 +113,6 @@ export const createPartner = mutation({
                 happy450Mili: v.optional(v.boolean()),
                 happy450MiliNew: v.optional(v.boolean()),
                 happy450Pass: v.optional(v.boolean()),
-                happy450Pass2: v.optional(v.boolean()),
             })
         ),
         role: v.optional(v.string()),
@@ -295,7 +294,6 @@ export const updatePartner = mutation({
                 happy450Mili: lv.happy450Mili === true || lv.happy450Mili === "true",
                 happy450MiliNew: lv.happy450MiliNew === true || lv.happy450MiliNew === "true",
                 happy450Pass: lv.happy450Pass === true || lv.happy450Pass === "true",
-                happy450Pass2: lv.happy450Pass2 === true || lv.happy450Pass2 === "true",
             };
             const hasAny =
                 patchData.landingVisibility.smartcare ||
@@ -307,8 +305,7 @@ export const updatePartner = mutation({
                 patchData.landingVisibility.maeumMili ||
                 patchData.landingVisibility.happy450Mili ||
                 patchData.landingVisibility.happy450MiliNew ||
-                patchData.landingVisibility.happy450Pass ||
-                patchData.landingVisibility.happy450Pass2;
+                patchData.landingVisibility.happy450Pass;
             if (patchData.showLandingUrl === undefined) {
                 patchData.showLandingUrl = hasAny;
             }

@@ -27,7 +27,6 @@ export interface Partner {
         happy450Mili?: boolean;
         happy450MiliNew?: boolean;
         happy450Pass?: boolean;
-        happy450Pass2?: boolean;
     };
     customUrl: string;
     logoUrl: string;

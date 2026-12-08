@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
@@ -39,7 +39,6 @@ export default function Happy450PassContent({
     const giftState = useLandingGiftEvent(landingKey);
     const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
 
-    // 파트너 상담 대표번호 조회 (props 미전달 시 Convex 쿼리 자동 fallback)
     const partnerByCustomUrl = useQuery(
         api.partners.getPartnerByCustomUrl,
         partnerUrl ? { customUrl: partnerUrl } : ("skip" as any)
@@ -117,15 +116,15 @@ export default function Happy450PassContent({
 
     return (
         <div
-            className="min-h-screen bg-[#e9dfd1] text-[#2b2119] pb-24 antialiased"
+            className="min-h-screen bg-[#eef3fa] text-[#0f172a] pb-24 antialiased"
             style={{
                 fontFamily:
                     '"Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif',
                 wordBreak: "keep-all",
             }}
         >
-            {/* 모바일 중심 에디토리얼 컬럼 (PC에서는 조금 더 넓게 760px) */}
-            <div className="max-w-[760px] mx-auto bg-[#f6efe4] shadow-[0_0_60px_rgba(43,33,25,0.12)] overflow-x-hidden">
+            {/* 모바일 중심 모던/심플 컬럼 (PC에서는 조금 더 넓게 760px) */}
+            <div className="max-w-[760px] mx-auto bg-[#f7fafe] shadow-[0_8px_40px_rgba(15,23,42,0.06)] border-x border-[#e2e8f0] overflow-x-hidden">
                 <LandingGiftTop
                     state={giftState}
                     onApplyWithGift={(gift) => {
@@ -134,9 +133,9 @@ export default function Happy450PassContent({
                     }}
                 />
 
-                {/* 1. 히어로 섹션 (원본 비율 통 이미지 + 메달 엠블럼 + 요약 카드) */}
-                <section className="bg-[#f6efe4]">
-                    <div className="relative w-full overflow-hidden bg-[#2b2119]">
+                {/* 1. 히어로 섹션 (원본 비율 통 이미지 + 메달 엠블럼) */}
+                <section className="bg-white border-b border-[#e2e8f0]">
+                    <div className="relative w-full overflow-hidden bg-[#0f172a]">
                         <img
                             src="https://res.cloudinary.com/lyjyvy54/image/upload/v1796697359/%ED%9C%B4%EA%B0%80_%EB%82%98%EC%98%A8_%EC%86%90%EC%9E%90%EC%99%80_%ED%95%A0%EB%A8%B8%EB%8B%88%EC%9D%98_%ED%95%B4%EB%B3%80_%EC%82%B0%EC%B1%85_erwkgk.png"
                             alt="더 해피 450 ONE"
@@ -146,7 +145,7 @@ export default function Happy450PassContent({
                         <div className="absolute inset-0 flex flex-col justify-between p-5 sm:p-6">
                             {/* 상단: 메달 엠블럼 인증 배지 */}
                             <div className="relative z-10 flex items-center justify-between gap-2">
-                                <div className="inline-flex items-center gap-2 pb-1.5 border-b border-[#c8a96a]/60">
+                                <div className="inline-flex items-center gap-2 pb-1.5 border-b border-[#d4af37]/50">
                                     <svg
                                         width="20"
                                         height="20"
@@ -157,28 +156,28 @@ export default function Happy450PassContent({
                                     >
                                         <path
                                             d="M8.5 2h7l-1.5 6h-4L8.5 2z"
-                                            fill="#e0b484"
-                                            opacity="0.9"
+                                            fill="#93c5fd"
+                                            opacity="0.85"
                                         />
                                         <circle
                                             cx="12"
                                             cy="14"
                                             r="6.5"
-                                            fill="#c8a96a"
-                                            stroke="#faf5ef"
+                                            fill="#d4af37"
+                                            stroke="#fef08a"
                                             strokeWidth="1.2"
                                         />
                                         <path
                                             d="M12 10.6l.95 1.93 2.13.31-1.54 1.5.36 2.12L12 15.45l-1.9 1.01.36-2.12-1.54-1.5 2.13-.31L12 10.6z"
-                                            fill="#2b2119"
+                                            fill="#0b1930"
                                         />
                                     </svg>
-                                    <span className="text-[12px] font-bold tracking-[0.06em] text-[#faf5ef]">
+                                    <span className="text-[12px] font-bold tracking-[0.06em] text-[#f8fafc]">
                                         인증 제휴 전용 상조 서비스
                                     </span>
                                 </div>
                                 {partnerMode && partnerName && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded bg-white/15 backdrop-blur-sm border border-white/20 text-[#faf5ef] text-[11px] font-bold">
+                                    <span className="inline-flex items-center px-2.5 py-1 rounded bg-white/15 backdrop-blur-sm border border-white/20 text-white text-[11px] font-bold">
                                         {partnerName}
                                     </span>
                                 )}
@@ -186,53 +185,52 @@ export default function Happy450PassContent({
 
                             {/* 하단: 메인 타이틀 & 핵심 카피 */}
                             <div className="relative z-10">
-                                <p className="text-[11px] font-extrabold tracking-[0.26em] text-[#c8a96a] uppercase">
+                                <p className="text-[11px] font-bold tracking-[0.22em] text-[#93c5fd] uppercase">
                                     SONO I&apos;M READY
                                 </p>
-                                <h1 className="mt-1 text-[32px] sm:text-[38px] font-black tracking-[-0.04em] leading-[1.15] text-white">
+                                <h1 className="mt-1 text-[30px] sm:text-[38px] font-black tracking-tight leading-[1.15] text-white drop-shadow-sm">
                                     더 해피 450 ONE
                                 </h1>
-                                <p className="mt-2.5 text-[15px] sm:text-[17px] font-extrabold leading-[1.48] text-[#e0b484]">
+                                <p className="mt-2.5 text-[14px] sm:text-[16px] font-bold leading-[1.48] text-[#dbeafe]">
                                     소노호텔앤리조트 멤버십 혜택부터 헬스케어 서비스까지 이용하고도
                                     <br />
                                     만기 시 납입금 100% 환급 보장
                                 </p>
-                                <p className="mt-1.5 text-[13px] sm:text-[14px] text-[#faf5ef]/85 leading-[1.6] font-medium">
+                                <p className="mt-1.5 text-xs sm:text-[13px] text-white/80 leading-relaxed">
                                     국내 대표 토탈 라이프케어 브랜드 소노아임레디가 제안하는 프리미엄 라이프케어 솔루션
                                 </p>
                                 {hasPointBenefit && (
-                                    <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-white/15 backdrop-blur-sm border border-[#c8a96a]/60 text-xs font-extrabold text-[#c8a96a]">
+                                    <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-bold text-[#93c5fd]">
                                         <span>제휴 혜택:</span>
                                         <span className="text-white">{pointInfo}</span>
                                     </div>
                                 )}
 
                                 <div className="mt-3.5 flex flex-wrap gap-1.5">
-                                    <span className="px-3 py-1 rounded-full bg-[#0c0d0c]/60 text-white text-[11px] font-extrabold border border-white/20 backdrop-blur-sm">
-                                        리조트 <b className="text-[#c8a96a]">우대혜택</b>
+                                    <span className="px-2.5 py-1 rounded-md bg-white/12 text-white text-[11px] font-bold border border-white/20 backdrop-blur-sm">
+                                        리조트 <b className="text-[#93c5fd]">우대혜택</b>
                                     </span>
-                                    <span className="px-3 py-1 rounded-full bg-[#0c0d0c]/60 text-white text-[11px] font-extrabold border border-white/20 backdrop-blur-sm">
-                                        GC헬스케어 <b className="text-[#c8a96a]">연계</b>
+                                    <span className="px-2.5 py-1 rounded-md bg-white/12 text-white text-[11px] font-bold border border-white/20 backdrop-blur-sm">
+                                        GC헬스케어 <b className="text-[#93c5fd]">연계</b>
                                     </span>
-                                    <span className="px-3 py-1 rounded-full bg-[#0c0d0c]/60 text-white text-[11px] font-extrabold border border-white/20 backdrop-blur-sm">
-                                        만기 <b className="text-[#c8a96a]">100% 환급</b>
+                                    <span className="px-2.5 py-1 rounded-md bg-white/12 text-white text-[11px] font-bold border border-white/20 backdrop-blur-sm">
+                                        만기 <b className="text-[#93c5fd]">100% 환급</b>
                                     </span>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    {/* 두 개의 혜택 요약 카드 (제휴카드 할인 + GC헬스케어) */}
-                    <div className="px-5 py-6">
-                        <div className="grid grid-cols-1 gap-3">
-                            {/* 제휴카드 카드 */}
+                    {/* 두 개의 혜택 요약 카드 */}
+                    <div className="px-5 py-5">
+                        <div className="grid grid-cols-1 gap-2.5">
                             <div
                                 onClick={() => scrollToSection("affiliate-card")}
-                                className="relative bg-[#2b2119] text-[#faf5ef] border border-[#c8a96a]/40 rounded-[20px] p-4 shadow-lg cursor-pointer active:scale-[0.99] transition-transform"
+                                className="bg-[#f4f7fb] border border-[#dbe4f0] hover:border-[#93c5fd] rounded-xl p-4 cursor-pointer transition-colors"
                             >
-                                <div className="flex items-center justify-between gap-2 mb-2">
-                                    <div className="flex items-center gap-2.5">
-                                        <div className="w-8 h-8 rounded-xl bg-[#c8a96a] text-[#0c0d0c] flex items-center justify-center shrink-0">
+                                <div className="flex items-center justify-between gap-2 mb-1.5">
+                                    <div className="flex items-center gap-2">
+                                        <span className="w-7 h-7 rounded-md bg-[#1d4ed8] text-white flex items-center justify-center shrink-0">
                                             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                                                 <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
                                                 <path
@@ -241,44 +239,38 @@ export default function Happy450PassContent({
                                                     clipRule="evenodd"
                                                 />
                                             </svg>
-                                        </div>
-                                        <h3 className="text-[#c8a96a] text-[15px] font-black tracking-tight flex items-center gap-2">
+                                        </span>
+                                        <h3 className="text-[#0f172a] text-[14px] font-black flex items-center gap-1.5">
                                             제휴카드 파격 할인
-                                            <span className="bg-red-500 text-white text-[9px] px-1.5 py-0.5 rounded-full animate-pulse font-bold">
+                                            <span className="bg-[#ef4444] text-white text-[9px] px-1.5 py-0.5 rounded font-bold">
                                                 HOT
                                             </span>
                                         </h3>
                                     </div>
-                                    <span className="text-[11px] font-extrabold text-[#c8a96a] shrink-0">
+                                    <span className="text-[11px] font-bold text-[#2563eb] shrink-0">
                                         바로가기 ↓
                                     </span>
                                 </div>
-                                <p className="text-[#faf5ef]/90 font-semibold text-xs leading-relaxed">
+                                <p className="text-[#334155] text-xs font-medium leading-relaxed">
                                     자동이체 등록 시 전월실적 무관{" "}
-                                    <span className="text-[#c8a96a] font-extrabold underline underline-offset-4">
+                                    <span className="text-[#1d4ed8] font-bold underline underline-offset-4">
                                         2회차까지 월 12,000원 할인
                                     </span>
                                     (매월 최대 19,000원 할인)
                                 </p>
-                                <p className="mt-2 pt-2 border-t border-white/10 text-[11px] text-[#aeaba8]">
+                                <p className="mt-2 pt-2 border-t border-[#e2e8f0] text-[11px] text-[#64748b]">
                                     자세한 조건 확인하기
                                 </p>
                             </div>
 
-                            {/* GC헬스케어 카드 */}
                             <div
                                 onClick={() => scrollToSection("gccare")}
-                                className="relative bg-[#21392d] text-[#faf5ef] border border-[#c8a96a]/30 rounded-[20px] p-4 shadow-lg cursor-pointer active:scale-[0.99] transition-transform"
+                                className="bg-[#f4f7fb] border border-[#dbe4f0] hover:border-[#93c5fd] rounded-xl p-4 cursor-pointer transition-colors"
                             >
-                                <div className="flex items-center justify-between gap-2 mb-2">
-                                    <div className="flex items-center gap-2.5">
-                                        <div className="w-8 h-8 rounded-xl bg-[#c8a96a] text-[#0c0d0c] flex items-center justify-center shrink-0">
-                                            <svg
-                                                className="w-4 h-4"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                viewBox="0 0 24 24"
-                                            >
+                                <div className="flex items-center justify-between gap-2 mb-1.5">
+                                    <div className="flex items-center gap-2">
+                                        <span className="w-7 h-7 rounded-md bg-[#0f766e] text-white flex items-center justify-center shrink-0">
+                                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path
                                                     strokeLinecap="round"
                                                     strokeLinejoin="round"
@@ -286,38 +278,38 @@ export default function Happy450PassContent({
                                                     d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
                                                 />
                                             </svg>
-                                        </div>
-                                        <h3 className="text-[#e0b484] text-[15px] font-black tracking-tight flex items-center gap-2">
+                                        </span>
+                                        <h3 className="text-[#0f172a] text-[14px] font-black flex items-center gap-1.5">
                                             GC헬스케어 특별 혜택
-                                            <span className="bg-emerald-500 text-white text-[9px] px-1.5 py-0.5 rounded-full animate-pulse font-bold">
+                                            <span className="bg-[#0d9488] text-white text-[9px] px-1.5 py-0.5 rounded font-bold">
                                                 FREE
                                             </span>
                                         </h3>
                                     </div>
-                                    <span className="text-[11px] font-extrabold text-[#e0b484] shrink-0">
+                                    <span className="text-[11px] font-bold text-[#0f766e] shrink-0">
                                         바로가기 ↓
                                     </span>
                                 </div>
-                                <p className="text-[#faf5ef]/90 font-semibold text-xs leading-relaxed">
+                                <p className="text-[#334155] text-xs font-medium leading-relaxed">
                                     전문간호사 1:1 상담부터 대형병원 진료예약 대행, 전문의 명의 추천,{" "}
-                                    <span className="text-[#e0b484] font-extrabold underline underline-offset-4">
+                                    <span className="text-[#0f766e] font-bold underline underline-offset-4">
                                         중대질환Care 서비스
                                     </span>{" "}
                                     연계
                                 </p>
-                                <p className="mt-2 pt-2 border-t border-white/10 text-[11px] text-[#faf5ef]/60">
+                                <p className="mt-2 pt-2 border-t border-[#e2e8f0] text-[11px] text-[#64748b]">
                                     자세한 서비스 내용 보기
                                 </p>
                             </div>
                         </div>
 
-                        {/* CTA 버튼 (제휴 파트너 신청/파트너센터 버튼 제거, 파트너 모드일 때만 가입 신청 노출) */}
+                        {/* CTA 버튼 (파트너 모드일 때만 가입 신청 노출) */}
                         {partnerMode && (
-                            <div className="mt-5 flex flex-col gap-2.5">
+                            <div className="mt-4 flex flex-col gap-2">
                                 <button
                                     type="button"
                                     onClick={() => setIsModalOpen(true)}
-                                    className="w-full py-4 px-6 rounded-2xl bg-[#2b2119] text-[#faf5ef] border border-[#c8a96a]/60 font-black text-[15px] shadow-lg hover:bg-[#3e3025] active:scale-[0.98] transition-all cursor-pointer"
+                                    className="w-full py-3.5 px-5 rounded-lg bg-[#1d4ed8] hover:bg-[#1e40af] text-white font-bold text-[15px] shadow-sm active:scale-[0.99] transition-all cursor-pointer"
                                 >
                                     {ctaText}
                                 </button>
@@ -326,27 +318,19 @@ export default function Happy450PassContent({
                     </div>
                 </section>
 
-                {/* 2. 핵심 혜택 섹션 (에디토리얼 포레스트 그린 #21392d) */}
-                <section className="py-12 px-5 bg-[#21392d] text-[#faf5ef]">
-                    <div className="flex items-center justify-between gap-3 mb-4">
-                        <p className="text-[11px] font-extrabold tracking-[0.26em] text-[#c8a96a] flex items-center gap-2 uppercase">
-                            <span className="inline-block w-6 h-[2px] bg-[#c8a96a]" />
-                            KEY BENEFITS
-                        </p>
-                        <img
-                            src="https://res.cloudinary.com/dfkntvpmv/image/upload/v1781096692/%EA%B3%B5%EC%8B%9D%EC%B4%9D%ED%8C%90_BI_%EA%B0%80%EB%A1%9CA_ouqjzl.png"
-                            alt="SONO I'M READY"
-                            className="h-5 w-auto object-contain brightness-0 invert opacity-90"
-                        />
-                    </div>
-                    <h2 className="text-[28px] sm:text-[32px] font-light tracking-[-0.04em] leading-[1.25] text-[#faf5ef]">
-                        <b className="font-black">더 해피 450 ONE 핵심 혜택</b>
+                {/* 2. 핵심 혜택 섹션 */}
+                <section className="py-10 px-5 bg-[#f4f7fb] border-b border-[#e2e8f0]">
+                    <p className="text-[11px] font-bold tracking-[0.18em] text-[#2563eb] uppercase">
+                        KEY BENEFITS
+                    </p>
+                    <h2 className="mt-1.5 text-[24px] sm:text-[26px] font-black tracking-tight text-[#0f172a]">
+                        더 해피 450 ONE 핵심 혜택
                     </h2>
-                    <p className="mt-2.5 text-[14px] leading-[1.65] text-[#faf5ef]/75">
+                    <p className="mt-1.5 text-[13px] text-[#64748b] leading-relaxed">
                         가입부터 만기 환급까지 파트너 및 회원님께 제공되는 특별한 시그니처 혜택
                     </p>
 
-                    <div className="grid grid-cols-2 gap-3 mt-7">
+                    <div className="grid grid-cols-2 gap-3 mt-6">
                         {[
                             {
                                 title: "BENEFIT 01",
@@ -387,9 +371,9 @@ export default function Happy450PassContent({
                         ].map((benefit, index) => (
                             <div
                                 key={index}
-                                className="bg-[#fbf6ee] text-[#2b2119] border border-[#dccfbc] rounded-[18px] overflow-hidden flex flex-col shadow-md"
+                                className="bg-white border border-[#dbe4f0] rounded-xl overflow-hidden flex flex-col shadow-xs"
                             >
-                                <div className="relative aspect-[5/3] overflow-hidden bg-[#2b2119]">
+                                <div className="relative aspect-[5/3] overflow-hidden bg-[#e2e8f0]">
                                     <img
                                         src={benefit.image}
                                         alt={benefit.name}
@@ -397,13 +381,13 @@ export default function Happy450PassContent({
                                     />
                                 </div>
                                 <div className="p-3.5 flex flex-col flex-grow">
-                                    <span className="inline-block self-start bg-[#eee3d3] text-[#74623d] text-[9px] font-black px-2 py-0.5 rounded-full tracking-wider uppercase mb-1.5">
+                                    <span className="inline-block self-start bg-[#eff6ff] text-[#2563eb] text-[10px] font-bold px-2 py-0.5 rounded mb-1.5">
                                         {benefit.title}
                                     </span>
-                                    <h3 className="text-[13px] sm:text-[14px] font-black text-[#2b2119] mb-1.5 leading-snug">
+                                    <h3 className="text-[13px] sm:text-[14px] font-black text-[#0f172a] mb-1 leading-snug">
                                         {benefit.name}
                                     </h3>
-                                    <p className="text-[11px] sm:text-[12px] text-[#76675a] leading-relaxed font-medium">
+                                    <p className="text-[11px] sm:text-[12px] text-[#64748b] leading-relaxed">
                                         {benefit.desc}
                                     </p>
                                 </div>
@@ -412,19 +396,19 @@ export default function Happy450PassContent({
                     </div>
                 </section>
 
-                {/* 3. 납입 플랜 섹션 (에디토리얼 alt #eee3d3) */}
-                <section className="py-12 px-5 bg-[#eee3d3] text-[#2b2119]">
-                    <p className="text-[11px] font-extrabold tracking-[0.26em] text-[#74623d] uppercase">
+                {/* 3. 납입 플랜 섹션 */}
+                <section className="py-10 px-5 bg-white border-b border-[#e2e8f0]">
+                    <p className="text-[11px] font-bold tracking-[0.18em] text-[#2563eb] uppercase">
                         PLAN
                     </p>
-                    <h2 className="mt-2 text-[28px] sm:text-[32px] font-light tracking-[-0.04em] leading-[1.25]">
-                        <b className="font-black">합리적인 월 납입 플랜</b>
+                    <h2 className="mt-1.5 text-[24px] sm:text-[26px] font-black tracking-tight text-[#0f172a]">
+                        합리적인 월 납입 플랜
                     </h2>
-                    <p className="mt-2.5 text-[14px] leading-[1.65] text-[#76675a]">
+                    <p className="mt-1.5 text-[13px] text-[#64748b] leading-relaxed">
                         부담 없는 납입금으로 미래의 상조 서비스를 준비하세요.
                     </p>
 
-                    <div className="mt-6 space-y-4">
+                    <div className="mt-6 space-y-3.5">
                         {[
                             {
                                 name: "실속형",
@@ -448,71 +432,47 @@ export default function Happy450PassContent({
                         ].map((plan, index) => (
                             <div
                                 key={index}
-                                className={`relative rounded-[22px] p-5 transition-all ${
+                                className={`rounded-xl p-4 sm:p-5 transition-all ${
                                     plan.popular
-                                        ? "bg-[#2b2119] text-[#faf5ef] border-2 border-[#c8a96a] shadow-xl"
-                                        : "bg-[#fbf6ee] text-[#2b2119] border border-[#dccfbc] shadow-sm"
+                                        ? "bg-[#f4f8ff] border-2 border-[#2563eb] shadow-sm"
+                                        : "bg-[#f8fafc] border border-[#e2e8f0]"
                                 }`}
                             >
                                 {plan.popular && (
-                                    <span className="inline-block mb-2 bg-[#c8a96a] text-[#0c0d0c] text-[10px] font-black px-3 py-1 rounded-full tracking-wider">
+                                    <span className="inline-block mb-2 bg-[#2563eb] text-white text-[10px] font-bold px-2.5 py-0.5 rounded">
                                         MOST POPULAR
                                     </span>
                                 )}
-                                <div className="flex items-end justify-between gap-2 pb-3 border-b border-current/10">
+                                <div className="flex items-end justify-between gap-2 pb-3 border-b border-[#e2e8f0]">
                                     <div>
-                                        <h3 className="text-[20px] font-black leading-tight">
+                                        <h3 className="text-[18px] font-black text-[#0f172a]">
                                             {plan.name}
                                         </h3>
-                                        <span
-                                            className={`text-xs font-bold ${
-                                                plan.popular ? "text-[#aeaba8]" : "text-[#76675a]"
-                                            }`}
-                                        >
+                                        <span className="text-xs font-semibold text-[#64748b]">
                                             {plan.units}
                                         </span>
                                     </div>
                                     <div className="text-right">
                                         <span
-                                            className={`text-[28px] font-black tracking-tight ${
-                                                plan.popular ? "text-[#c8a96a]" : "text-[#74623d]"
+                                            className={`text-[26px] font-black tracking-tight ${
+                                                plan.popular ? "text-[#1d4ed8]" : "text-[#0f172a]"
                                             }`}
                                         >
                                             {plan.price}
                                         </span>
-                                        <span
-                                            className={`text-xs font-bold ml-1 ${
-                                                plan.popular ? "text-[#aeaba8]" : "text-[#76675a]"
-                                            }`}
-                                        >
+                                        <span className="text-xs font-bold text-[#64748b] ml-1">
                                             원/월
                                         </span>
                                     </div>
                                 </div>
 
                                 <div className="mt-3 grid grid-cols-2 gap-2">
-                                    <div
-                                        className={`rounded-xl px-3 py-2.5 ${
-                                            plan.popular
-                                                ? "bg-[#3e352e] border border-[#514942]"
-                                                : "bg-[#f6efe4] border border-[#dccfbc]"
-                                        }`}
-                                    >
-                                        <p
-                                            className={`text-[10px] font-black ${
-                                                plan.popular ? "text-[#c8a96a]" : "text-[#74623d]"
-                                            }`}
-                                        >
+                                    <div className="bg-white border border-[#dbe4f0] rounded-lg px-3 py-2">
+                                        <p className="text-[10px] font-bold text-[#2563eb]">
                                             제휴카드 할인
                                         </p>
-                                        <p
-                                            className={`text-[10px] font-medium ${
-                                                plan.popular ? "text-[#aeaba8]" : "text-[#76675a]"
-                                            }`}
-                                        >
-                                            30만원 실적 시
-                                        </p>
-                                        <p className="mt-1 text-[16px] font-black">
+                                        <p className="text-[10px] text-[#64748b]">30만원 실적 시</p>
+                                        <p className="mt-1 text-[15px] font-black text-[#0f172a]">
                                             {Math.max(
                                                 0,
                                                 Number(plan.price.replace(/,/g, "")) - 12000
@@ -520,28 +480,12 @@ export default function Happy450PassContent({
                                             <span className="text-xs font-bold ml-0.5">원</span>
                                         </p>
                                     </div>
-                                    <div
-                                        className={`rounded-xl px-3 py-2.5 ${
-                                            plan.popular
-                                                ? "bg-[#3e352e] border border-[#c8a96a]/40"
-                                                : "bg-[#f6efe4] border border-[#dccfbc]"
-                                        }`}
-                                    >
-                                        <p
-                                            className={`text-[10px] font-black ${
-                                                plan.popular ? "text-[#e0b484]" : "text-[#74623d]"
-                                            }`}
-                                        >
+                                    <div className="bg-white border border-[#bfdbfe] rounded-lg px-3 py-2">
+                                        <p className="text-[10px] font-bold text-[#1d4ed8]">
                                             제휴카드 최대할인
                                         </p>
-                                        <p
-                                            className={`text-[10px] font-medium ${
-                                                plan.popular ? "text-[#aeaba8]" : "text-[#76675a]"
-                                            }`}
-                                        >
-                                            전월 실적 충족 시
-                                        </p>
-                                        <p className="mt-1 text-[16px] font-black">
+                                        <p className="text-[10px] text-[#64748b]">전월 실적 충족 시</p>
+                                        <p className="mt-1 text-[15px] font-black text-[#1d4ed8]">
                                             {Math.max(
                                                 0,
                                                 Number(plan.price.replace(/,/g, "")) - 19000
@@ -551,14 +495,10 @@ export default function Happy450PassContent({
                                     </div>
                                 </div>
 
-                                <p
-                                    className={`mt-3 text-xs font-bold ${
-                                        plan.popular ? "text-[#aeaba8]" : "text-[#76675a]"
-                                    }`}
-                                >
+                                <p className="mt-3 text-xs font-semibold text-[#475569]">
                                     {plan.desc}
                                 </p>
-                                <div className="mt-3 pt-3 border-t border-current/10 grid grid-cols-2 gap-1.5 text-[11px] font-bold">
+                                <div className="mt-2.5 pt-2.5 border-t border-[#e2e8f0] grid grid-cols-2 gap-1.5 text-[11px] font-semibold text-[#334155]">
                                     {[
                                         "제휴몰 포인트 지급",
                                         "레디캐시 전환",
@@ -566,7 +506,7 @@ export default function Happy450PassContent({
                                         "납입금 100% 환급",
                                     ].map((text, i) => (
                                         <div key={i} className="flex items-center gap-1.5">
-                                            <span className="text-[#c8a96a]">✓</span>
+                                            <span className="text-[#2563eb] font-bold">✓</span>
                                             <span>{text}</span>
                                         </div>
                                     ))}
@@ -576,15 +516,10 @@ export default function Happy450PassContent({
                     </div>
 
                     {/* 환급 보장 강조 박스 */}
-                    <div className="mt-6 bg-[#2b2119] text-[#faf5ef] rounded-[22px] p-5 border border-[#c8a96a]/40 shadow-lg">
-                        <div className="flex items-start gap-3.5">
-                            <div className="w-11 h-11 rounded-2xl bg-[#c8a96a] text-[#0c0d0c] flex items-center justify-center shrink-0">
-                                <svg
-                                    className="w-6 h-6"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
+                    <div className="mt-5 rounded-xl bg-gradient-to-br from-[#13294b] to-[#1e3a6d] text-white p-5">
+                        <div className="flex items-start gap-3">
+                            <div className="w-9 h-9 rounded-lg bg-[#3b82f6]/25 text-[#93c5fd] flex items-center justify-center shrink-0">
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path
                                         strokeLinecap="round"
                                         strokeLinejoin="round"
@@ -594,91 +529,91 @@ export default function Happy450PassContent({
                                 </svg>
                             </div>
                             <div>
-                                <h4 className="text-[16px] font-black text-white leading-snug">
+                                <h4 className="text-[15px] font-black leading-snug">
                                     할인 받아도{" "}
-                                    <span className="text-[#c8a96a] underline underline-offset-4">
+                                    <span className="text-[#93c5fd] underline underline-offset-4">
                                         환급은 100% 그대로!
                                     </span>
                                 </h4>
-                                <p className="mt-1.5 text-[12px] text-[#faf5ef]/85 font-semibold leading-relaxed">
+                                <p className="mt-1.5 text-xs text-white/85 leading-relaxed">
                                     제휴카드로 할인을 받았다고 하더라도{" "}
                                     <b className="text-white">만기환급금은 가입 금액 그대로 인정</b>해 드립니다.
                                 </p>
-                                <p className="mt-1 text-[11px] text-[#aeaba8] leading-relaxed">
+                                <p className="mt-1 text-[11px] text-white/65 leading-relaxed">
                                     (예: 월 18,000원 회비를 제휴카드를 통해 전액 할인 받았어도, 만기 시 18,000원 납입으로 인정)
                                 </p>
                             </div>
                         </div>
                     </div>
 
-                    <div className="mt-4 text-center space-y-1 text-[11px] font-bold text-[#76675a]">
+                    <div className="mt-4 text-center space-y-1 text-[11px] font-semibold text-[#64748b]">
                         <p>*100% 환급 조건 : 만기 납입 후 익월 해약 시*</p>
                         <p>*레디캐시 사용 조건 : 가입 상품의 해약환급금 80% 사용 가능*</p>
                     </div>
                 </section>
 
-                {/* 4. 제휴카드 할인 혜택 섹션 (에디토리얼 반전 #2b2119) */}
-                <section id="affiliate-card" className="py-12 px-5 bg-[#2b2119] text-[#faf5ef] scroll-mt-4">
-                    <p className="text-[11px] font-extrabold tracking-[0.26em] text-[#c8a96a] uppercase">
+                {/* 4. 제휴카드 할인 혜택 섹션 */}
+                <section id="affiliate-card" className="py-10 px-5 bg-[#f4f7fb] border-b border-[#e2e8f0] scroll-mt-4">
+                    <p className="text-[11px] font-bold tracking-[0.18em] text-[#2563eb] uppercase">
                         AFFILIATE CARD
                     </p>
-                    <h2 className="mt-2 text-[28px] sm:text-[32px] font-light tracking-[-0.04em] leading-[1.25]">
-                        <b className="font-black">제휴카드 할인 혜택</b>
+                    <h2 className="mt-1.5 text-[24px] sm:text-[26px] font-black tracking-tight text-[#0f172a]">
+                        제휴카드 할인 혜택
                     </h2>
-                    <p className="mt-2.5 text-[14px] leading-[1.65] text-[#aeaba8]">
+                    <p className="mt-1.5 text-[13px] text-[#64748b] leading-relaxed">
                         제휴카드로 결제 시 매월 납입금 부담을 더 줄여드립니다.
                     </p>
 
-                    <div className="mt-6 space-y-5">
-                        {/* 카드 1: KB국민카드 */}
-                        <div className="bg-[#fbf6ee] text-[#2b2119] rounded-[22px] p-5 border border-[#dccfbc] shadow-lg">
-                            <span className="inline-block bg-[#c8a96a] text-[#0c0d0c] text-[10px] font-black px-3 py-1 rounded-full mb-3">
+                    <div className="mt-5 space-y-4">
+                        {/* KB국민카드 */}
+                        <div className="bg-white border border-[#dbe4f0] rounded-xl p-4 sm:p-5 shadow-xs">
+                            <span className="inline-block bg-[#eff6ff] text-[#1d4ed8] border border-[#bfdbfe] text-[10px] font-bold px-2.5 py-0.5 rounded mb-3">
                                 연회비 가장 저렴
                             </span>
-                            <div className="aspect-[1.6/1] mb-4 flex items-center justify-center bg-[#f6efe4] rounded-xl p-3">
+                            <div className="aspect-[1.6/1] mb-3.5 flex items-center justify-center bg-[#f8fafc] rounded-lg p-3 border border-[#e2e8f0]">
                                 <img
                                     src="https://res.cloudinary.com/dfkntvpmv/image/upload/v1781097491/%EC%86%8C%EB%85%B8%EC%95%84%EC%9E%84%EB%A0%88%EB%94%94_KB%EC%B9%B4%EB%93%9C_ffyvb2_zql90f.png"
                                     alt="소노아임레디 KB국민카드"
                                     className="w-full h-full object-contain"
                                 />
                             </div>
-                            <h3 className="text-[18px] font-black text-[#2b2119]">
+                            <h3 className="text-[17px] font-black text-[#0f172a]">
                                 소노아임레디 KB국민카드
                             </h3>
-                            <p className="text-[#74623d] font-extrabold text-[15px] mt-1">
-                                최대 <span className="text-[22px] font-black">1.7만원</span> 할인
+                            <p className="text-[#2563eb] font-bold text-sm mt-0.5">
+                                최대 <span className="text-[20px] font-black">1.7만원</span> 할인
                             </p>
 
-                            <div className="mt-4 bg-[#f6efe4] rounded-xl p-3.5 border border-[#dccfbc] space-y-2 text-xs">
-                                <div className="flex justify-between items-center">
-                                    <span className="text-[#76675a] font-bold">전월 30만원 실적 시</span>
-                                    <span className="text-[#2b2119] font-black">12,000원 할인</span>
+                            <div className="mt-3 bg-[#f4f7fb] rounded-lg p-3 border border-[#dbe4f0] space-y-1.5 text-xs">
+                                <div className="flex justify-between">
+                                    <span className="text-[#64748b] font-semibold">전월 30만원 실적 시</span>
+                                    <span className="text-[#0f172a] font-black">12,000원 할인</span>
                                 </div>
-                                <div className="flex justify-between items-center text-[#74623d]">
-                                    <span className="font-bold">첫 달 실적 없어도</span>
+                                <div className="flex justify-between text-[#1d4ed8]">
+                                    <span className="font-semibold">첫 달 실적 없어도</span>
                                     <span className="font-black underline underline-offset-4">12,000원 할인</span>
                                 </div>
                             </div>
 
-                            <div className="mt-3 space-y-1.5 text-xs font-bold px-1">
+                            <div className="mt-3 space-y-1.5 text-xs font-semibold px-0.5">
                                 <div className="flex justify-between">
-                                    <span className="text-[#76675a]">전월 30만원 ↑</span>
+                                    <span className="text-[#64748b]">전월 30만원 ↑</span>
                                     <span>12,000원</span>
                                 </div>
                                 <div className="flex justify-between">
-                                    <span className="text-[#76675a]">전월 70만원 ↑</span>
+                                    <span className="text-[#64748b]">전월 70만원 ↑</span>
                                     <span>17,000원</span>
                                 </div>
-                                <div className="flex justify-between pt-2 border-t border-[#dccfbc]">
-                                    <span className="text-[#76675a]">연회비</span>
+                                <div className="flex justify-between pt-2 border-t border-[#e2e8f0]">
+                                    <span className="text-[#64748b]">연회비</span>
                                     <span>국내외겸용 15,000원</span>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-2.5 mt-4">
+                            <div className="grid grid-cols-2 gap-2 mt-4">
                                 <a
                                     href="tel:1899-0077"
-                                    className="flex items-center justify-center gap-1.5 bg-[#2b2119] text-[#faf5ef] font-bold py-3 rounded-xl text-xs hover:bg-[#3e3025] transition-colors"
+                                    className="flex items-center justify-center bg-[#13294b] text-white font-bold py-2.5 rounded-lg text-xs hover:bg-[#1e3a6d] transition-colors"
                                 >
                                     1899-0077 전화 신청
                                 </a>
@@ -686,62 +621,62 @@ export default function Happy450PassContent({
                                     href="https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=04342&mainCC=a&solicitorcode=7030201000"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center justify-center gap-1.5 bg-[#c8a96a] text-[#0c0d0c] font-black py-3 rounded-xl text-xs hover:opacity-90 transition-opacity"
+                                    className="flex items-center justify-center bg-[#2563eb] text-white font-bold py-2.5 rounded-lg text-xs hover:bg-[#1d4ed8] transition-colors"
                                 >
                                     온라인 신청
                                 </a>
                             </div>
                         </div>
 
-                        {/* 카드 2: 하나카드 */}
-                        <div className="bg-[#fbf6ee] text-[#2b2119] rounded-[22px] p-5 border border-[#dccfbc] shadow-lg">
-                            <span className="inline-block bg-red-600 text-white text-[10px] font-black px-3 py-1 rounded-full mb-3">
+                        {/* 하나카드 */}
+                        <div className="bg-white border border-[#dbe4f0] rounded-xl p-4 sm:p-5 shadow-xs">
+                            <span className="inline-block bg-[#fef2f2] text-[#dc2626] border border-[#fecaca] text-[10px] font-bold px-2.5 py-0.5 rounded mb-3">
                                 빠른 신청(전용번호)
                             </span>
-                            <div className="aspect-[1.6/1] mb-4 flex items-center justify-center bg-[#f6efe4] rounded-xl p-3">
+                            <div className="aspect-[1.6/1] mb-3.5 flex items-center justify-center bg-[#f8fafc] rounded-lg p-3 border border-[#e2e8f0]">
                                 <img
                                     src="https://res.cloudinary.com/dfkntvpmv/image/upload/v1781097508/%EC%86%8C%EB%85%B8%EC%95%84%EC%9E%84%EB%A0%88%EB%94%94_%ED%94%8C%EB%9F%AC%EC%8A%A4_%ED%95%98%EB%82%98%EC%B9%B4%EB%93%9C_nyopom_delgx0.png"
                                     alt="소노아임레디 플러스 하나카드"
                                     className="w-full h-full object-contain"
                                 />
                             </div>
-                            <h3 className="text-[18px] font-black text-[#2b2119]">
+                            <h3 className="text-[17px] font-black text-[#0f172a]">
                                 소노아임레디 플러스 하나카드
                             </h3>
-                            <p className="text-red-600 font-extrabold text-[15px] mt-1">
-                                최대 <span className="text-[22px] font-black">1.9만원</span> 할인
+                            <p className="text-[#dc2626] font-bold text-sm mt-0.5">
+                                최대 <span className="text-[20px] font-black">1.9만원</span> 할인
                             </p>
 
-                            <div className="mt-4 bg-[#f6efe4] rounded-xl p-3.5 border border-[#dccfbc] space-y-2 text-xs">
-                                <div className="flex justify-between items-center">
-                                    <span className="text-[#76675a] font-bold">전월 30만원 실적 시</span>
-                                    <span className="text-[#2b2119] font-black">12,000원 할인</span>
+                            <div className="mt-3 bg-[#f4f7fb] rounded-lg p-3 border border-[#dbe4f0] space-y-1.5 text-xs">
+                                <div className="flex justify-between">
+                                    <span className="text-[#64748b] font-semibold">전월 30만원 실적 시</span>
+                                    <span className="text-[#0f172a] font-black">12,000원 할인</span>
                                 </div>
-                                <div className="flex justify-between items-center text-red-600">
-                                    <span className="font-bold">첫 달 실적 없어도</span>
+                                <div className="flex justify-between text-[#dc2626]">
+                                    <span className="font-semibold">첫 달 실적 없어도</span>
                                     <span className="font-black underline underline-offset-4">12,000원 할인</span>
                                 </div>
                             </div>
 
-                            <div className="mt-3 space-y-1.5 text-xs font-bold px-1">
+                            <div className="mt-3 space-y-1.5 text-xs font-semibold px-0.5">
                                 <div className="flex justify-between">
-                                    <span className="text-[#76675a]">전월 30만원 ↑</span>
+                                    <span className="text-[#64748b]">전월 30만원 ↑</span>
                                     <span>12,000원</span>
                                 </div>
                                 <div className="flex justify-between">
-                                    <span className="text-[#76675a]">전월 100만원 ↑</span>
+                                    <span className="text-[#64748b]">전월 100만원 ↑</span>
                                     <span>19,000원</span>
                                 </div>
-                                <div className="flex justify-between pt-2 border-t border-[#dccfbc]">
-                                    <span className="text-[#76675a]">연회비</span>
+                                <div className="flex justify-between pt-2 border-t border-[#e2e8f0]">
+                                    <span className="text-[#64748b]">연회비</span>
                                     <span>국내외겸용 20,000원</span>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-2.5 mt-4">
+                            <div className="grid grid-cols-2 gap-2 mt-4">
                                 <a
                                     href="tel:1800-0672"
-                                    className="flex items-center justify-center gap-1.5 bg-[#2b2119] text-[#faf5ef] font-bold py-3 rounded-xl text-xs hover:bg-[#3e3025] transition-colors"
+                                    className="flex items-center justify-center bg-[#13294b] text-white font-bold py-2.5 rounded-lg text-xs hover:bg-[#1e3a6d] transition-colors"
                                 >
                                     1800-0672 전화 신청
                                 </a>
@@ -749,7 +684,7 @@ export default function Happy450PassContent({
                                     href="https://m.hanacard.co.kr/MPACMM101M.web?CD_PD_SEQ=13910"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center justify-center gap-1.5 bg-[#c8a96a] text-[#0c0d0c] font-black py-3 rounded-xl text-xs hover:opacity-90 transition-opacity"
+                                    className="flex items-center justify-center bg-[#2563eb] text-white font-bold py-2.5 rounded-lg text-xs hover:bg-[#1d4ed8] transition-colors"
                                 >
                                     온라인 신청
                                 </a>
@@ -757,14 +692,14 @@ export default function Happy450PassContent({
                         </div>
                     </div>
 
-                    {/* 카드 발급 후 확인 안내 */}
-                    <div className="mt-6 bg-[#362c25] border border-[#514942] rounded-[20px] p-5">
-                        <h4 className="text-[15px] font-black text-white">
+                    {/* 자동이체 변경 안내 */}
+                    <div className="mt-5 bg-white border border-[#dbe4f0] rounded-xl p-4 sm:p-5">
+                        <h4 className="text-[14px] font-black text-[#0f172a]">
                             카드 발급 후 꼭 확인하세요!
                         </h4>
-                        <p className="mt-1.5 text-xs text-[#faf5ef]/85 font-semibold leading-relaxed">
+                        <p className="mt-1 text-xs text-[#475569] leading-relaxed">
                             제휴카드를 발급받으신 후, 반드시{" "}
-                            <span className="text-[#c8a96a] underline underline-offset-4">
+                            <span className="text-[#2563eb] font-bold underline underline-offset-4">
                                 자동이체 결제 수단을 해당 카드로 변경
                             </span>
                             하셔야 혜택이 적용됩니다.
@@ -772,14 +707,14 @@ export default function Happy450PassContent({
                         <button
                             type="button"
                             onClick={() => setIsTransferModalOpen(true)}
-                            className="mt-3.5 w-full py-3 px-4 rounded-xl bg-[#c8a96a] text-[#0c0d0c] font-black text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="mt-3 w-full py-2.5 px-4 rounded-lg bg-[#eff6ff] border border-[#bfdbfe] text-[#1d4ed8] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#dbeafe] transition-colors"
                         >
                             <span>자동이체 변경 안내</span>
                             <span>→</span>
                         </button>
                     </div>
 
-                    <div className="mt-4 space-y-1 text-[11px] text-[#aeaba8] leading-relaxed">
+                    <div className="mt-4 space-y-1 text-[11px] text-[#64748b] leading-relaxed">
                         <p>
                             ※ 전월 실적 제외 항목 : 장/단기 카드대출, 무이자할부, 아파트관리비, 국세/지방세/관세, 수수료, 이자, 연회비 등
                         </p>
@@ -787,21 +722,21 @@ export default function Happy450PassContent({
                     </div>
                 </section>
 
-                {/* 5. 상조 서비스 섹션 (에디토리얼 #f6efe4) */}
-                <section className="py-12 px-5 bg-[#f6efe4] text-[#2b2119]">
-                    <p className="text-[11px] font-extrabold tracking-[0.26em] text-[#74623d] uppercase">
+                {/* 5. 상조 서비스 섹션 */}
+                <section className="py-10 px-5 bg-white border-b border-[#e2e8f0]">
+                    <p className="text-[11px] font-bold tracking-[0.18em] text-[#2563eb] uppercase">
                         FUNERAL SERVICE
                     </p>
-                    <h2 className="mt-2 text-[26px] sm:text-[30px] font-light tracking-[-0.04em] leading-[1.28]">
+                    <h2 className="mt-1.5 text-[24px] sm:text-[26px] font-black tracking-tight text-[#0f172a] leading-snug">
                         품격 있는 마지막 인사,
                         <br />
-                        <b className="font-black">소노아임레디가 함께합니다</b>
+                        소노아임레디가 함께합니다
                     </h2>
-                    <p className="mt-2.5 text-[14px] leading-[1.65] text-[#76675a]">
+                    <p className="mt-2 text-[13px] text-[#64748b] leading-relaxed">
                         고객 만족 99% 전문 장례 지도사가 정성을 다해 고인의 명복을 빌며, 유가족의 슬픔을 함께 나누는 신뢰의 서비스를 약속드립니다.
                     </p>
 
-                    <div className="mt-6 space-y-4">
+                    <div className="mt-5 space-y-3.5">
                         {[
                             {
                                 title: "정성을 다하는 서비스",
@@ -821,9 +756,9 @@ export default function Happy450PassContent({
                         ].map((item, index) => (
                             <div
                                 key={index}
-                                className="bg-[#fbf6ee] border border-[#dccfbc] rounded-[20px] overflow-hidden shadow-sm"
+                                className="bg-[#f8fafc] border border-[#e2e8f0] rounded-xl overflow-hidden"
                             >
-                                <div className="aspect-[16/10] bg-[#eee3d3] overflow-hidden">
+                                <div className="aspect-[16/10] bg-[#e2e8f0] overflow-hidden">
                                     <img
                                         src={item.img}
                                         alt={item.title}
@@ -831,10 +766,10 @@ export default function Happy450PassContent({
                                     />
                                 </div>
                                 <div className="p-4">
-                                    <h3 className="text-[16px] font-black text-[#2b2119]">
+                                    <h3 className="text-[15px] font-black text-[#0f172a]">
                                         {item.title}
                                     </h3>
-                                    <p className="mt-1 text-xs sm:text-[13px] text-[#76675a] font-medium leading-relaxed">
+                                    <p className="mt-1 text-xs text-[#475569] leading-relaxed">
                                         {item.desc}
                                     </p>
                                 </div>
@@ -843,8 +778,8 @@ export default function Happy450PassContent({
                     </div>
 
                     {/* 시그니처 특별함 */}
-                    <div className="mt-8">
-                        <div className="bg-[#2b2119] text-[#c8a96a] py-3.5 px-4 rounded-2xl text-center font-black text-sm mb-4">
+                    <div className="mt-7">
+                        <div className="bg-[#13294b] text-white py-3 px-4 rounded-lg text-center font-bold text-xs sm:text-sm mb-3.5">
                             ★ 소노아임레디 상조 서비스만의 시그니처 특별함
                         </div>
                         <div className="space-y-3">
@@ -870,9 +805,9 @@ export default function Happy450PassContent({
                             ].map((item, index) => (
                                 <div
                                     key={index}
-                                    className="bg-[#fbf6ee] border border-[#dccfbc] rounded-[20px] overflow-hidden flex flex-col sm:flex-row"
+                                    className="bg-[#f8fafc] border border-[#e2e8f0] rounded-xl overflow-hidden flex flex-col sm:flex-row"
                                 >
-                                    <div className="sm:w-36 h-40 sm:h-auto shrink-0 bg-[#2b2119]">
+                                    <div className="sm:w-36 h-40 sm:h-auto shrink-0 bg-[#e2e8f0]">
                                         <img
                                             src={item.img}
                                             alt={item.title}
@@ -881,14 +816,14 @@ export default function Happy450PassContent({
                                     </div>
                                     <div className="p-4 flex flex-col justify-between">
                                         <div>
-                                            <h4 className="text-[15px] font-black text-[#2b2119]">
+                                            <h4 className="text-[14px] font-black text-[#0f172a]">
                                                 {item.title}
                                             </h4>
-                                            <p className="mt-1.5 text-xs text-[#76675a] font-semibold leading-relaxed">
+                                            <p className="mt-1.5 text-xs text-[#475569] leading-relaxed">
                                                 {item.desc}
                                             </p>
                                         </div>
-                                        <p className="mt-2.5 pt-2 border-t border-[#dccfbc] text-[10px] text-[#9a8a7a] font-medium">
+                                        <p className="mt-2.5 pt-2 border-t border-[#e2e8f0] text-[10px] text-[#64748b]">
                                             {item.sub}
                                         </p>
                                     </div>
@@ -898,16 +833,16 @@ export default function Happy450PassContent({
                     </div>
                 </section>
 
-                {/* 6. 의전 서비스 상세 구성 (에디토리얼 alt #eee3d3) */}
-                <section className="py-12 px-5 bg-[#eee3d3] text-[#2b2119]">
-                    <p className="text-[11px] font-extrabold tracking-[0.26em] text-[#74623d] uppercase">
+                {/* 6. 의전 서비스 상세 구성 */}
+                <section className="py-10 px-5 bg-[#f4f7fb] border-b border-[#e2e8f0]">
+                    <p className="text-[11px] font-bold tracking-[0.18em] text-[#2563eb] uppercase">
                         SERVICE DETAILS
                     </p>
-                    <h2 className="mt-2 text-[26px] sm:text-[30px] font-light tracking-[-0.04em] leading-[1.28]">
-                        <b className="font-black">의전 서비스 상세 구성</b>
+                    <h2 className="mt-1.5 text-[24px] sm:text-[26px] font-black tracking-tight text-[#0f172a]">
+                        의전 서비스 상세 구성
                     </h2>
 
-                    <div className="mt-6 grid grid-cols-1 gap-3.5">
+                    <div className="mt-5 grid grid-cols-1 gap-3">
                         {[
                             {
                                 title: "고인용품 (입관/수시)",
@@ -926,7 +861,7 @@ export default function Happy450PassContent({
                                         value: (
                                             <>
                                                 <p>대마 100% 기계직</p>
-                                                <p className="text-[#9a8a7a] text-[11px]">
+                                                <p className="text-[#64748b] text-[11px]">
                                                     (꽃관보/도우미 대체 가능)
                                                 </p>
                                             </>
@@ -993,7 +928,7 @@ export default function Happy450PassContent({
                                             <>
                                                 검정 양복 / 개량 한복
                                                 <br />
-                                                <span className="text-[#74623d] font-black">
+                                                <span className="text-[#1d4ed8] font-bold">
                                                     각 5벌 (남녀 무관)
                                                 </span>
                                             </>
@@ -1005,7 +940,7 @@ export default function Happy450PassContent({
                                             <>
                                                 헌화용 국화 30송이, 꽃바구니 2개
                                                 <br />
-                                                <span className="text-red-600 font-bold">
+                                                <span className="text-[#dc2626] font-bold">
                                                     (제단 꽃장식 제외)
                                                 </span>
                                             </>
@@ -1023,7 +958,7 @@ export default function Happy450PassContent({
                                             <>
                                                 왕복 300km 제공
                                                 <br />
-                                                <span className="text-[#74623d] font-black">
+                                                <span className="text-[#1d4ed8] font-bold">
                                                     택 1 (초과시 별도)
                                                 </span>
                                             </>
@@ -1039,8 +974,8 @@ export default function Happy450PassContent({
                                         value: (
                                             <>
                                                 국가공인 지도사{" "}
-                                                <span className="text-[#74623d] font-black">1명</span>
-                                                <p className="text-[#9a8a7a] text-[11px]">
+                                                <span className="text-[#1d4ed8] font-bold">1명</span>
+                                                <p className="text-[#64748b] text-[11px]">
                                                     (입관 및 행사 진행)
                                                 </p>
                                             </>
@@ -1051,8 +986,8 @@ export default function Happy450PassContent({
                                         value: (
                                             <>
                                                 전문 도우미{" "}
-                                                <span className="text-[#74623d] font-black">5명</span>
-                                                <p className="text-[#9a8a7a] text-[11px]">
+                                                <span className="text-[#1d4ed8] font-bold">5명</span>
+                                                <p className="text-[#64748b] text-[11px]">
                                                     (접객 및 빈소 관리)
                                                 </p>
                                             </>
@@ -1063,9 +998,9 @@ export default function Happy450PassContent({
                         ].map((card, idx) => (
                             <div
                                 key={idx}
-                                className="bg-[#fbf6ee] border border-[#dccfbc] rounded-[18px] overflow-hidden"
+                                className="bg-white border border-[#dbe4f0] rounded-xl overflow-hidden"
                             >
-                                <div className="bg-[#2b2119] text-[#faf5ef] px-4 py-2.5 text-xs font-black">
+                                <div className="bg-[#eff6ff] text-[#13294b] px-4 py-2.5 text-xs font-black border-b border-[#dbe4f0]">
                                     {card.title}
                                 </div>
                                 <div className="p-4 space-y-3 text-xs">
@@ -1073,13 +1008,13 @@ export default function Happy450PassContent({
                                         <div
                                             key={ri}
                                             className={`flex justify-between items-start gap-4 ${
-                                                ri > 0 ? "pt-3 border-t border-[#dccfbc]" : ""
+                                                ri > 0 ? "pt-3 border-t border-[#f1f5f9]" : ""
                                             }`}
                                         >
-                                            <span className="font-black text-[#74623d] shrink-0">
+                                            <span className="font-bold text-[#2563eb] shrink-0">
                                                 {r.label}
                                             </span>
-                                            <div className="text-right font-semibold text-[#2b2119] leading-relaxed">
+                                            <div className="text-right font-medium text-[#0f172a] leading-relaxed">
                                                 {r.value}
                                             </div>
                                         </div>
@@ -1089,7 +1024,7 @@ export default function Happy450PassContent({
                         ))}
                     </div>
 
-                    <div className="mt-4 space-y-1 text-[11px] text-[#76675a]">
+                    <div className="mt-4 space-y-1 text-[11px] text-[#64748b]">
                         <p>
                             ※ 상기 품목은 지역 및 장례식장 여건에 따라 동급의 타 제품으로 대체될 수 있습니다.
                         </p>
@@ -1097,38 +1032,38 @@ export default function Happy450PassContent({
                     </div>
 
                     {/* 24시간 긴급 장례 접수 안내 배너 */}
-                    <div className="mt-6 bg-[#2b2119] text-[#faf5ef] rounded-[22px] p-5 border border-red-400/25 shadow-xl">
-                        <span className="inline-flex items-center gap-1.5 bg-red-600/20 text-red-300 border border-red-400/30 text-[10px] font-black px-3 py-1 rounded-full mb-3">
+                    <div className="mt-6 rounded-xl bg-gradient-to-br from-[#13294b] to-[#1e293b] text-white p-5 border border-[#334155]">
+                        <span className="inline-flex items-center bg-red-500/20 text-red-300 border border-red-400/30 text-[10px] font-bold px-2.5 py-0.5 rounded mb-2.5">
                             24시간 365일 연중무휴 긴급 상황실
                         </span>
-                        <h3 className="text-[19px] font-black leading-snug">
+                        <h3 className="text-[18px] font-black leading-snug">
                             갑작스러운 임종 시{" "}
-                            <span className="text-[#ff6b6b]">24시간 긴급 장례 접수</span>
+                            <span className="text-[#f87171]">24시간 긴급 장례 접수</span>
                         </h3>
-                        <p className="mt-2 text-xs text-[#aeaba8] leading-relaxed">
+                        <p className="mt-1.5 text-xs text-slate-300 leading-relaxed">
                             당황하지 마시고 바로 전화 주십시오. 국가공인 장례지도사가 즉시 현장으로 출동하여 수의, 관, 차량 및 식장 수급을 진정성 있게 케어합니다.
                         </p>
-                        <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] font-bold text-[#faf5ef]/85">
-                            <span className="bg-white/10 px-2.5 py-1 rounded-full">
+                        <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] font-semibold text-slate-200">
+                            <span className="bg-white/10 px-2.5 py-1 rounded">
                                 🛡️ 전국 소노 전문 장례식장 연계 우대
                             </span>
-                            <span className="bg-white/10 px-2.5 py-1 rounded-full">
+                            <span className="bg-white/10 px-2.5 py-1 rounded">
                                 👥 지도사 2인 &amp; 의전도우미 4인 밀착 케어
                             </span>
                         </div>
-                        <div className="mt-4 bg-[#362c25] rounded-xl p-4 text-center border border-[#514942]">
-                            <div className="text-[11px] text-[#aeaba8] font-bold">
+                        <div className="mt-4 bg-white/5 rounded-lg p-3.5 text-center border border-white/10">
+                            <div className="text-[11px] text-slate-300 font-semibold">
                                 24시간 긴급 장례 접수 전용
                             </div>
                             <a
                                 href="tel:1588-2227"
-                                className="mt-1 block text-2xl font-black text-white tracking-widest"
+                                className="mt-0.5 block text-2xl font-black text-white tracking-widest"
                             >
                                 1588-2227
                             </a>
                             <a
                                 href="tel:1588-2227"
-                                className="mt-2.5 inline-flex items-center justify-center gap-2 w-full bg-[#ff4d4f] text-white font-black text-xs py-3 rounded-xl"
+                                className="mt-2.5 inline-flex items-center justify-center w-full bg-[#ef4444] hover:bg-[#dc2626] text-white font-bold text-xs py-2.5 rounded-lg transition-colors"
                             >
                                 지금 긴급 출동 요청
                             </a>
@@ -1136,15 +1071,15 @@ export default function Happy450PassContent({
                     </div>
                 </section>
 
-                {/* 7. 전환(하이브리드) 서비스 섹션 (에디토리얼 반전 #2b2119) */}
-                <section className="py-12 px-5 bg-[#2b2119] text-[#faf5ef]">
-                    <p className="text-[11px] font-extrabold tracking-[0.26em] text-[#c8a96a] uppercase">
+                {/* 7. 전환(하이브리드) 서비스 섹션 */}
+                <section className="py-10 px-5 bg-white border-b border-[#e2e8f0]">
+                    <p className="text-[11px] font-bold tracking-[0.18em] text-[#2563eb] uppercase">
                         HYBRID SERVICE
                     </p>
-                    <h2 className="mt-2 text-[26px] sm:text-[30px] font-light tracking-[-0.04em] leading-[1.28]">
-                        <b className="font-black">전환(하이브리드) 서비스</b>
+                    <h2 className="mt-1.5 text-[24px] sm:text-[26px] font-black tracking-tight text-[#0f172a]">
+                        전환(하이브리드) 서비스
                     </h2>
-                    <div className="mt-2.5 space-y-1 text-[11px] text-[#aeaba8]">
+                    <div className="mt-2 space-y-0.5 text-[11px] text-[#64748b]">
                         <p>
                             ※ 가입 상품 금액 이상의 서비스 이용 시, 잔여 부금 및 차액 납부 후 이용 가능
                         </p>
@@ -1153,7 +1088,7 @@ export default function Happy450PassContent({
                         </p>
                     </div>
 
-                    <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {[
                             {
                                 title: "여유롭고 편안한 세계 여행",
@@ -1263,42 +1198,42 @@ export default function Happy450PassContent({
                             <div
                                 key={index}
                                 onClick={() => setSelectedHybrid(item.key)}
-                                className="bg-[#362c25] border border-[#514942] rounded-[20px] overflow-hidden flex flex-col cursor-pointer hover:border-[#c8a96a] transition-colors"
+                                className="bg-[#f8fafc] border border-[#dbe4f0] hover:border-[#2563eb] rounded-xl overflow-hidden flex flex-col cursor-pointer transition-colors"
                             >
-                                <div className="relative aspect-[16/10] overflow-hidden bg-[#2b2119]">
+                                <div className="relative aspect-[16/10] overflow-hidden bg-[#e2e8f0]">
                                     <img
                                         src={item.img}
                                         alt={item.title}
                                         className="w-full h-full object-cover"
                                     />
-                                    <span className="absolute right-2.5 bottom-2.5 bg-[#0c0d0c]/75 text-white text-[10px] font-black px-2.5 py-1 rounded-full">
+                                    <span className="absolute right-2.5 bottom-2.5 bg-[#0f172a]/75 text-white text-[10px] font-bold px-2 py-0.5 rounded">
                                         {item.badge}
                                     </span>
                                 </div>
-                                <div className="p-4 flex flex-col flex-grow">
-                                    <h3 className="font-black text-[#faf5ef] text-[15px] leading-snug">
+                                <div className="p-3.5 flex flex-col flex-grow">
+                                    <h3 className="font-black text-[#0f172a] text-[14px] leading-snug">
                                         {item.title}
                                     </h3>
-                                    <p className="text-[#c8a96a] text-[11px] font-bold mt-1">
+                                    <p className="text-[#2563eb] text-[11px] font-semibold mt-0.5">
                                         {item.subtitle}
                                     </p>
-                                    <p className="text-[#aeaba8] text-xs leading-relaxed mt-2 line-clamp-2">
+                                    <p className="text-[#64748b] text-xs leading-relaxed mt-1.5 line-clamp-2">
                                         {item.desc}
                                     </p>
-                                    <ul className="mt-3 pt-3 border-t border-[#514942] space-y-1 flex-grow">
+                                    <ul className="mt-2.5 pt-2.5 border-t border-[#e2e8f0] space-y-1 flex-grow">
                                         {item.features.map((f, fi) => (
                                             <li
                                                 key={fi}
-                                                className="flex items-start gap-1.5 text-[11px] text-[#faf5ef]/85 font-semibold"
+                                                className="flex items-start gap-1.5 text-[11px] text-[#334155] font-medium"
                                             >
-                                                <span className="text-[#c8a96a]">✓</span>
+                                                <span className="text-[#2563eb] font-bold">✓</span>
                                                 <span>{f}</span>
                                             </li>
                                         ))}
                                     </ul>
                                     <button
                                         type="button"
-                                        className="mt-3 w-full py-2 px-3 rounded-xl bg-[#2b2119] border border-[#514942] text-xs font-bold text-[#c8a96a] flex justify-between items-center cursor-pointer"
+                                        className="mt-3 w-full py-2 px-3 rounded-lg bg-white border border-[#dbe4f0] text-xs font-bold text-[#1d4ed8] flex justify-between items-center cursor-pointer"
                                     >
                                         <span>자세히 보기</span>
                                         <span>→</span>
@@ -1309,43 +1244,41 @@ export default function Happy450PassContent({
                     </div>
                 </section>
 
-                {/* 8. GC케어 헬스케어서비스 섹션 (에디토리얼 포레스트 그린 #21392d) */}
-                <section id="gccare" className="py-12 px-5 bg-[#21392d] text-[#faf5ef] scroll-mt-4">
-                    <div className="text-center mb-6">
-                        <span className="inline-block bg-[#c8a96a]/20 text-[#c8a96a] text-[11px] font-black px-3.5 py-1 rounded-full border border-[#c8a96a]/40 uppercase tracking-widest mb-4">
+                {/* 8. GC케어 헬스케어서비스 섹션 */}
+                <section id="gccare" className="py-10 px-5 bg-[#f4f7fb] border-b border-[#e2e8f0] scroll-mt-4">
+                    <div className="rounded-xl bg-gradient-to-br from-[#13294b] to-[#1a3a6c] text-white p-5 text-center mb-6">
+                        <span className="inline-block bg-white/15 text-[#93c5fd] text-[10px] font-bold px-3 py-0.5 rounded border border-white/20 uppercase tracking-wider mb-3">
                             ★ NEW
                         </span>
-                        <div className="flex items-center justify-center gap-3 mb-4">
+                        <div className="flex items-center justify-center gap-3 mb-3">
                             <img
                                 src="https://res.cloudinary.com/lyjyvy54/image/upload/v1785909883/%EC%86%8C%EB%85%B8%EC%95%84%EC%9E%84%EB%A0%88%EB%94%94_BI_3_w_mpxzbh.png"
                                 alt="소노아임레디"
                                 className="h-5 object-contain"
                             />
-                            <span className="text-[#c8a96a] font-bold">×</span>
+                            <span className="text-[#93c5fd] font-bold">×</span>
                             <img
                                 src="https://res.cloudinary.com/lyjyvy54/image/upload/v1785909760/logo_gc_wh_zmguys.png"
                                 alt="GC케어"
                                 className="h-5 object-contain"
                             />
                         </div>
-                        <h2 className="text-[28px] font-black text-white">
-                            GC케어 헬스케어서비스
-                        </h2>
-                        <p className="mt-2 text-[#e0b484] text-[15px] font-bold">
+                        <h2 className="text-[24px] font-black">GC케어 헬스케어서비스</h2>
+                        <p className="mt-1.5 text-[#93c5fd] text-sm font-bold">
                             평소 건강관리부터 중대질환 이후의 회복까지
                         </p>
-                        <p className="mt-2 text-xs text-[#faf5ef]/80 leading-relaxed">
+                        <p className="mt-1.5 text-xs text-white/80 leading-relaxed">
                             건강상담과 병원예약은 물론, 중대질환 발생 시 간호사 병원 동행·간병·생활지원까지 전문적이고 따뜻한 케어를 약속합니다.
                         </p>
                     </div>
 
                     {/* 01. 평상시 건강관리 */}
-                    <div className="mt-8">
-                        <div className="border-l-4 border-[#c8a96a] pl-3 mb-4">
-                            <h3 className="text-[17px] font-black text-white">
+                    <div>
+                        <div className="border-l-4 border-[#2563eb] pl-3 mb-3.5">
+                            <h3 className="text-[16px] font-black text-[#0f172a]">
                                 01. 평상시 건강관리
                             </h3>
-                            <p className="text-xs text-[#faf5ef]/80 mt-0.5">
+                            <p className="text-xs text-[#64748b] mt-0.5">
                                 가입 구좌와 관계없이 다양하고 전문적인 건강관리 서비스를 자유롭게 이용하실 수 있습니다.
                             </p>
                         </div>
@@ -1394,7 +1327,7 @@ export default function Happy450PassContent({
                             ].map((item, idx) => (
                                 <div
                                     key={idx}
-                                    className="bg-[#fbf6ee] text-[#2b2119] rounded-[16px] overflow-hidden border border-[#dccfbc]"
+                                    className="bg-white border border-[#dbe4f0] rounded-xl overflow-hidden"
                                 >
                                     <div className="aspect-[16/10] overflow-hidden">
                                         <img
@@ -1404,38 +1337,38 @@ export default function Happy450PassContent({
                                         />
                                     </div>
                                     <div className="p-3">
-                                        <h4 className="font-black text-xs leading-snug mb-1">
+                                        <h4 className="font-black text-xs text-[#0f172a] leading-snug mb-1">
                                             {item.title}
                                         </h4>
-                                        <p className="text-[11px] text-[#76675a] leading-snug line-clamp-2">
+                                        <p className="text-[11px] text-[#64748b] leading-snug line-clamp-2">
                                             {item.desc}
                                         </p>
                                     </div>
                                 </div>
                             ))}
                         </div>
-                        <p className="mt-2.5 text-[11px] text-[#faf5ef]/70">
+                        <p className="mt-2.5 text-[11px] text-[#64748b]">
                             ※ 검진비·진료비·백신비·제품 구매비·해외 치료비 등 실제 의료 관련 직접 실비는 고객 본인 부담입니다.
                         </p>
                     </div>
 
                     {/* 02. 구좌별 중대질환 지원 */}
-                    <div className="mt-10">
-                        <div className="border-l-4 border-[#c8a96a] pl-3 mb-4">
-                            <h3 className="text-[17px] font-black text-white">
+                    <div className="mt-8">
+                        <div className="border-l-4 border-[#2563eb] pl-3 mb-3.5">
+                            <h3 className="text-[16px] font-black text-[#0f172a]">
                                 02. 구좌별 중대질환 지원
                             </h3>
-                            <p className="text-xs text-[#faf5ef]/80 mt-0.5">
+                            <p className="text-xs text-[#64748b] mt-0.5">
                                 중대질환 진단 시 가입하신 구좌 수에 따라 맞춤형 전문 집중 케어가 차등 지원됩니다.
                             </p>
                         </div>
 
-                        <div className="bg-[#fbf6ee] text-[#2b2119] rounded-[18px] border border-[#dccfbc] overflow-hidden">
-                            <div className="grid grid-cols-[1.5fr_0.75fr_0.8fr_0.85fr] gap-1.5 px-3 py-2.5 bg-[#f2e8d9] text-[11px] font-black items-center">
+                        <div className="bg-white border border-[#dbe4f0] rounded-xl overflow-hidden">
+                            <div className="grid grid-cols-[1.5fr_0.75fr_0.8fr_0.85fr] gap-1.5 px-3 py-2.5 bg-[#eff6ff] text-[11px] font-black text-[#13294b] items-center">
                                 <span>지원 서비스</span>
                                 <span className="text-center">기본(1)</span>
-                                <span className="text-center text-[#21392d]">플러스(2)</span>
-                                <span className="text-center text-[#9a5b13]">프리미엄(3)</span>
+                                <span className="text-center text-[#2563eb]">플러스(2)</span>
+                                <span className="text-center text-[#1e40af]">프리미엄(3)</span>
                             </div>
                             {[
                                 {
@@ -1483,71 +1416,71 @@ export default function Happy450PassContent({
                             ].map((row, idx) => (
                                 <div
                                     key={idx}
-                                    className="grid grid-cols-[1.5fr_0.75fr_0.8fr_0.85fr] gap-1.5 px-3 py-2.5 border-t border-[#dccfbc] items-center text-xs"
+                                    className="grid grid-cols-[1.5fr_0.75fr_0.8fr_0.85fr] gap-1.5 px-3 py-2.5 border-t border-[#e2e8f0] items-center text-xs"
                                 >
                                     <div>
-                                        <p className="font-black text-[#2b2119]">{row.name}</p>
-                                        <p className="text-[10px] text-[#76675a] leading-snug mt-0.5">
+                                        <p className="font-bold text-[#0f172a]">{row.name}</p>
+                                        <p className="text-[10px] text-[#64748b] leading-snug mt-0.5">
                                             {row.desc}
                                         </p>
                                     </div>
-                                    <span className="text-center font-bold text-[#76675a]">
+                                    <span className="text-center font-semibold text-[#64748b]">
                                         {row.t1}
                                     </span>
-                                    <span className="text-center font-black text-[#21392d]">
+                                    <span className="text-center font-bold text-[#2563eb]">
                                         {row.t2}
                                     </span>
-                                    <span className="text-center font-black text-[#9a5b13]">
+                                    <span className="text-center font-black text-[#13294b]">
                                         {row.t3}
                                     </span>
                                 </div>
                             ))}
                         </div>
-                        <p className="mt-2.5 text-[11px] text-[#faf5ef]/70">
+                        <p className="mt-2.5 text-[11px] text-[#64748b]">
                             ※ 실제 중대질환 진단 확인(진단서 발급 등) 후 서비스 이용이 개시될 수 있으며, 서비스별 제공 세부 요건이 별도로 적용됩니다.
                         </p>
                     </div>
 
                     {/* 이용 대상 및 방법 */}
-                    <div className="mt-8 space-y-4">
-                        <div className="bg-[#fbf6ee] text-[#2b2119] rounded-[18px] p-5 border border-[#dccfbc]">
-                            <h3 className="text-[15px] font-black mb-3 flex items-center gap-2">
-                                <span className="w-1.5 h-4 bg-[#21392d]" />
+                    <div className="mt-6 space-y-3.5">
+                        <div className="bg-white border border-[#dbe4f0] rounded-xl p-4 sm:p-5">
+                            <h3 className="text-[14px] font-black text-[#0f172a] mb-3 flex items-center gap-2">
+                                <span className="w-1 h-4 bg-[#2563eb] rounded-sm" />
                                 이용 대상 및 기간
                             </h3>
-                            <ul className="space-y-2.5 text-xs font-semibold text-[#76675a]">
+                            <ul className="space-y-2 text-xs text-[#475569]">
                                 <li className="flex items-start gap-2">
-                                    <span className="text-[#21392d] font-black">✓</span>
+                                    <span className="text-[#2563eb] font-bold">✓</span>
                                     <span>
-                                        <strong className="text-[#2b2119]">서비스 자격 기준</strong>: 기본(1구좌), 플러스(2구좌), 프리미엄(3구좌) 가입 고객 대상
+                                        <strong className="text-[#0f172a]">서비스 자격 기준</strong>: 기본(1구좌), 플러스(2구좌), 프리미엄(3구좌) 가입 고객 대상
                                     </span>
                                 </li>
                                 <li className="flex items-start gap-2">
-                                    <span className="text-[#21392d] font-black">✓</span>
+                                    <span className="text-[#2563eb] font-bold">✓</span>
                                     <span>
-                                        <strong className="text-[#2b2119]">서비스 개시</strong>: 상품 가입 후{" "}
-                                        <strong className="text-[#2b2119]">6회차 정상 납부 완료</strong> 후 익월 25일내 서비스 개시
+                                        <strong className="text-[#0f172a]">서비스 개시</strong>: 상품 가입 후{" "}
+                                        <strong className="text-[#0f172a]">6회차 정상 납부 완료</strong> 후 익월 25일내 서비스 개시
                                     </span>
                                 </li>
                                 <li className="flex items-start gap-2">
-                                    <span className="text-[#21392d] font-black">✓</span>
+                                    <span className="text-[#2563eb] font-bold">✓</span>
                                     <span>
-                                        <strong className="text-[#2b2119]">제공 기간</strong>: 서비스 개시일로부터{" "}
-                                        <strong className="text-[#2b2119]">총 24개월간</strong> 혜택 이용 가능
+                                        <strong className="text-[#0f172a]">제공 기간</strong>: 서비스 개시일로부터{" "}
+                                        <strong className="text-[#0f172a]">총 24개월간</strong> 혜택 이용 가능
                                     </span>
                                 </li>
                             </ul>
-                            <p className="mt-3 pt-3 border-t border-[#dccfbc] text-[11px] text-[#9a8a7a] leading-relaxed">
+                            <p className="mt-3 pt-2.5 border-t border-[#e2e8f0] text-[11px] text-[#64748b] leading-relaxed">
                                 ※ 직계가족 혜택 지정은 서비스를 처음 이용하실 때 공식 등록 절차를 통해 지정하며, 1회 등록 완료 후에는 타인으로 절대 변경하실 수 없습니다.
                             </p>
                         </div>
 
-                        <div className="bg-[#fbf6ee] text-[#2b2119] rounded-[18px] p-5 border border-[#dccfbc]">
-                            <h3 className="text-[15px] font-black mb-4 flex items-center gap-2">
-                                <span className="w-1.5 h-4 bg-[#21392d]" />
+                        <div className="bg-white border border-[#dbe4f0] rounded-xl p-4 sm:p-5">
+                            <h3 className="text-[14px] font-black text-[#0f172a] mb-3.5 flex items-center gap-2">
+                                <span className="w-1 h-4 bg-[#2563eb] rounded-sm" />
                                 서비스 이용 방법
                             </h3>
-                            <div className="grid grid-cols-4 gap-2 mb-4">
+                            <div className="grid grid-cols-4 gap-2 mb-3.5">
                                 {[
                                     { step: "1", name: "알림톡 확인" },
                                     { step: "2", name: "콜센터 신청" },
@@ -1555,27 +1488,27 @@ export default function Happy450PassContent({
                                     { step: "4", name: "서비스 제공" },
                                 ].map((item, idx) => (
                                     <div key={idx} className="flex flex-col items-center text-center">
-                                        <div className="w-7 h-7 rounded-full bg-[#21392d] text-[#c8a96a] flex items-center justify-center font-black text-xs mb-1">
+                                        <div className="w-7 h-7 rounded-md bg-[#eff6ff] border border-[#bfdbfe] text-[#1d4ed8] flex items-center justify-center font-black text-xs mb-1">
                                             {item.step}
                                         </div>
-                                        <span className="text-[11px] font-bold text-[#2b2119]">
+                                        <span className="text-[11px] font-bold text-[#334155]">
                                             {item.name}
                                         </span>
                                     </div>
                                 ))}
                             </div>
-                            <div className="bg-[#f6efe4] border border-[#dccfbc] rounded-xl p-3.5 text-xs">
-                                <div className="text-[10px] font-bold text-[#76675a]">
+                            <div className="bg-[#f4f7fb] border border-[#dbe4f0] rounded-lg p-3 text-xs">
+                                <div className="text-[10px] font-bold text-[#64748b]">
                                     GC케어 전용 헬스콜센터
                                 </div>
-                                <div className="text-[16px] font-black text-[#21392d] mt-0.5">
+                                <div className="text-[15px] font-black text-[#1d4ed8] mt-0.5">
                                     2027년 2월 중 오픈 예정
                                 </div>
-                                <div className="text-[11px] text-[#76675a] mt-1">
+                                <div className="text-[11px] text-[#64748b] mt-1">
                                     평일 오전 9시 ~ 오후 6시 · 토·일요일 및 법정 공휴일 휴무
                                 </div>
                             </div>
-                            <p className="mt-3 pt-3 border-t border-[#dccfbc] text-[11px] text-[#9a8a7a] leading-relaxed">
+                            <p className="mt-3 pt-2.5 border-t border-[#e2e8f0] text-[11px] text-[#64748b] leading-relaxed">
                                 ※ 본 서비스는 소노아임레디 상조상품 가입 고객에 한해 제공되는 제휴 부가서비스입니다.
                                 <br />※ 월 납입 미납 또는 구좌 중도 해약 시 익월부터 즉시 서비스 제공이 중단되거나 서비스 등급이 변경될 수 있습니다.
                             </p>
@@ -1583,25 +1516,25 @@ export default function Happy450PassContent({
                     </div>
                 </section>
 
-                {/* 9. 소노그룹 멤버십 섹션 (에디토리얼 alt #eee3d3) */}
-                <section className="py-12 px-5 bg-[#eee3d3] text-[#2b2119]">
-                    <p className="text-[11px] font-extrabold tracking-[0.26em] text-[#74623d] uppercase">
+                {/* 9. 소노그룹 멤버십 섹션 */}
+                <section className="py-10 px-5 bg-white border-b border-[#e2e8f0]">
+                    <p className="text-[11px] font-bold tracking-[0.18em] text-[#2563eb] uppercase">
                         SONO MEMBER MEMBERSHIP
                     </p>
-                    <h2 className="mt-2 text-[24px] sm:text-[28px] font-light tracking-[-0.04em] leading-[1.3]">
+                    <h2 className="mt-1.5 text-[22px] sm:text-[24px] font-black tracking-tight text-[#0f172a] leading-snug">
                         가입 후 회원 정상 유지기간 내 맘껏 누리는
                         <br />
-                        <b className="font-black">소노아임레디 멤버십</b>
+                        소노아임레디 멤버십
                     </h2>
-                    <ul className="mt-3 space-y-1 text-xs font-bold text-[#76675a]">
+                    <ul className="mt-2.5 space-y-1 text-xs font-medium text-[#64748b]">
                         <li>• 행사(장례/전환) 시 가입일로부터 5년간 제공</li>
                         <li>• 멤버십 서비스는 당사 및 제휴사의 사정에 따라 축소 및 확대, 변경될 수 있습니다.</li>
                     </ul>
 
                     {/* 멤버십 카드 목업 */}
-                    <div className="mt-5 w-full max-w-[300px] h-40 rounded-2xl bg-gradient-to-br from-[#2b2119] to-[#3e3025] text-white p-5 flex flex-col justify-between shadow-xl border border-[#c8a96a]/40">
+                    <div className="mt-4 w-full max-w-[290px] h-36 rounded-xl bg-gradient-to-br from-[#0c2340] to-[#1d3557] text-white p-4 flex flex-col justify-between shadow-md border border-white/10">
                         <div className="flex justify-between items-start">
-                            <span className="text-sm font-black tracking-widest text-[#c8a96a]">
+                            <span className="text-sm font-black tracking-widest text-[#93c5fd]">
                                 I&apos;m Ready
                             </span>
                             <span className="text-[10px] text-white/50 font-bold uppercase">
@@ -1615,14 +1548,14 @@ export default function Happy450PassContent({
                             <div className="text-[9px] font-bold text-white/40 tracking-wider">
                                 SONO MEMBER CARD
                             </div>
-                            <div className="w-7 h-7 rounded-full bg-[#c8a96a]/20 flex items-center justify-center">
-                                <div className="w-3.5 h-3.5 rounded-full bg-[#c8a96a]" />
+                            <div className="w-6 h-6 rounded-full bg-white/15 flex items-center justify-center">
+                                <div className="w-3 h-3 rounded-full bg-[#93c5fd]" />
                             </div>
                         </div>
                     </div>
 
                     {/* 6대 멤버십 카드 */}
-                    <div className="mt-6 space-y-4">
+                    <div className="mt-5 space-y-3.5">
                         {[
                             {
                                 badge: "리조트/호텔",
@@ -1719,10 +1652,10 @@ export default function Happy450PassContent({
                         ].map((item, idx) => (
                             <div
                                 key={idx}
-                                className="bg-[#fbf6ee] border border-[#dccfbc] rounded-[20px] overflow-hidden"
+                                className="bg-[#f8fafc] border border-[#dbe4f0] rounded-xl overflow-hidden"
                             >
                                 <div className="relative aspect-[16/9] overflow-hidden">
-                                    <span className="absolute top-3 left-3 bg-[#2b2119]/85 text-[#c8a96a] text-[10px] font-black px-2.5 py-1 rounded-full z-10">
+                                    <span className="absolute top-2.5 left-2.5 bg-[#13294b]/85 text-white text-[10px] font-bold px-2 py-0.5 rounded z-10">
                                         {item.badge}
                                     </span>
                                     <img
@@ -1732,26 +1665,26 @@ export default function Happy450PassContent({
                                     />
                                 </div>
                                 <div className="p-4">
-                                    <p className="text-[11px] font-bold text-[#74623d]">
+                                    <p className="text-[11px] font-bold text-[#2563eb]">
                                         제휴사: {item.partner}
                                     </p>
-                                    <h3 className="mt-1 text-[16px] font-black text-[#2b2119]">
+                                    <h3 className="mt-0.5 text-[15px] font-black text-[#0f172a]">
                                         {item.title}
                                     </h3>
-                                    <p className="mt-1 text-xs text-[#76675a] leading-relaxed">
+                                    <p className="mt-1 text-xs text-[#64748b] leading-relaxed">
                                         {item.subtitle}
                                     </p>
-                                    <div className="mt-3 bg-[#f6efe4] border border-[#dccfbc] rounded-xl p-3 space-y-1.5 text-[11px] text-[#76675a]">
+                                    <div className="mt-3 bg-white border border-[#e2e8f0] rounded-lg p-3 space-y-1.5 text-[11px] text-[#475569]">
                                         <div>
-                                            <strong className="text-[#2b2119] mr-1.5">이용 대상</strong>
+                                            <strong className="text-[#0f172a] mr-1.5">이용 대상</strong>
                                             {item.target}
                                         </div>
                                         <div>
-                                            <strong className="text-[#2b2119] mr-1.5">이용 방법</strong>
+                                            <strong className="text-[#0f172a] mr-1.5">이용 방법</strong>
                                             {item.method}
                                         </div>
                                         <div>
-                                            <strong className="text-[#2b2119] mr-1.5">이용 기간</strong>
+                                            <strong className="text-[#0f172a] mr-1.5">이용 기간</strong>
                                             {item.period}
                                         </div>
                                     </div>
@@ -1759,14 +1692,14 @@ export default function Happy450PassContent({
                                         {item.details.map((d, di) => (
                                             <p
                                                 key={di}
-                                                className="text-xs font-bold text-[#2b2119] flex items-start gap-1.5"
+                                                className="text-xs font-semibold text-[#0f172a] flex items-start gap-1.5"
                                             >
-                                                <span className="text-[#21392d]">✓</span>
+                                                <span className="text-[#2563eb] font-bold">✓</span>
                                                 <span>{d}</span>
                                             </p>
                                         ))}
                                     </div>
-                                    <p className="mt-3 pt-2.5 border-t border-[#dccfbc] text-[10px] text-[#9a8a7a] whitespace-pre-line leading-relaxed">
+                                    <p className="mt-3 pt-2.5 border-t border-[#e2e8f0] text-[10px] text-[#64748b] whitespace-pre-line leading-relaxed">
                                         {item.note}
                                     </p>
                                 </div>
@@ -1775,16 +1708,16 @@ export default function Happy450PassContent({
                     </div>
 
                     {/* 리조트 예약 방법 */}
-                    <div className="mt-8 pt-6 border-t border-[#dccfbc]">
-                        <h3 className="text-[18px] font-black text-[#2b2119]">
+                    <div className="mt-7 pt-6 border-t border-[#e2e8f0]">
+                        <h3 className="text-[17px] font-black text-[#0f172a]">
                             리조트 예약 방법
                         </h3>
-                        <p className="mt-1.5 text-xs text-[#76675a] font-semibold leading-relaxed">
+                        <p className="mt-1 text-xs text-[#64748b] leading-relaxed">
                             소노호텔앤리조트 회원가입 및 개인정보 동의가 필요하며 객실요금 결제 시 예약이 완료됩니다.
                             <br />
                             제휴사 사정에 따라 예약가능 리조트는 사전 고지 없이 변경됩니다.
                         </p>
-                        <div className="mt-4 grid grid-cols-2 gap-3">
+                        <div className="mt-4 grid grid-cols-2 gap-2.5">
                             {[
                                 {
                                     step: "STEP 1",
@@ -1810,25 +1743,25 @@ export default function Happy450PassContent({
                             ].map((item, idx) => (
                                 <div
                                     key={idx}
-                                    className="bg-[#fbf6ee] border border-[#dccfbc] rounded-[16px] p-3 flex flex-col justify-between"
+                                    className="bg-[#f8fafc] border border-[#dbe4f0] rounded-xl p-3 flex flex-col justify-between"
                                 >
                                     <div>
-                                        <div className="aspect-square rounded-xl overflow-hidden bg-[#eee3d3] mb-2.5">
+                                        <div className="aspect-square rounded-lg overflow-hidden bg-[#e2e8f0] mb-2">
                                             <img
                                                 src={item.img}
                                                 alt={item.step}
                                                 className="w-full h-full object-cover"
                                             />
                                         </div>
-                                        <div className="text-[11px] font-black text-[#74623d]">
+                                        <div className="text-[11px] font-black text-[#2563eb]">
                                             {item.step}
                                         </div>
-                                        <p className="mt-1 text-[11px] font-bold text-[#2b2119] leading-snug">
+                                        <p className="mt-1 text-[11px] font-bold text-[#0f172a] leading-snug">
                                             {item.title}
                                         </p>
                                     </div>
                                     {item.sub && (
-                                        <p className="mt-2 text-[10px] text-[#9a8a7a] leading-snug">
+                                        <p className="mt-1.5 text-[10px] text-[#64748b] leading-snug">
                                             {item.sub}
                                         </p>
                                     )}
@@ -1838,12 +1771,14 @@ export default function Happy450PassContent({
                     </div>
                 </section>
 
-                {/* 10. 소노아임레디몰 섹션 (에디토리얼 반전 #2b2119) */}
-                <section className="py-12 px-5 bg-[#2b2119] text-[#faf5ef]">
-                    <div className="flex items-start justify-between gap-3 pb-5 border-b border-[#514942]">
+                {/* 10. 소노아임레디몰 섹션 */}
+                <section className="py-10 px-5 bg-[#f4f7fb] border-b border-[#e2e8f0]">
+                    <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#dbe4f0]">
                         <div>
-                            <h2 className="text-[26px] font-black text-white">소노아임레디몰</h2>
-                            <p className="mt-1 text-xs text-[#aeaba8] font-bold">
+                            <h2 className="text-[22px] font-black text-[#0f172a]">
+                                소노아임레디몰
+                            </h2>
+                            <p className="mt-0.5 text-xs text-[#64748b] font-semibold">
                                 소노아임레디 회원을 위한 전용 프라이빗 쇼핑몰!
                             </p>
                         </div>
@@ -1851,21 +1786,21 @@ export default function Happy450PassContent({
                             href="https://www.imreadymall.com/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="shrink-0 bg-[#c8a96a] text-[#0c0d0c] font-black text-xs px-3.5 py-2 rounded-xl"
+                            className="shrink-0 bg-[#1d4ed8] text-white font-bold text-xs px-3 py-2 rounded-lg"
                         >
                             소노아임레디몰 바로가기 →
                         </a>
                     </div>
 
-                    <div className="mt-6">
+                    <div className="mt-5">
                         <img
                             src="https://github.com/jihoon3813-commits/img_sono/blob/main/computer_main.png?raw=true"
                             alt="소노아임레디몰 메인"
-                            className="w-full h-auto rounded-xl"
+                            className="w-full h-auto rounded-lg"
                         />
                     </div>
 
-                    <div className="mt-6 space-y-4">
+                    <div className="mt-5 space-y-2.5">
                         {[
                             {
                                 title: "매일 기다려지는 특가 상품과 이벤트",
@@ -1882,10 +1817,10 @@ export default function Happy450PassContent({
                         ].map((b, i) => (
                             <div
                                 key={i}
-                                className="bg-[#362c25] border border-[#514942] rounded-2xl p-4"
+                                className="bg-white border border-[#dbe4f0] rounded-xl p-4"
                             >
-                                <h3 className="text-sm font-black text-[#c8a96a]">{b.title}</h3>
-                                <p className="mt-1 text-xs text-[#faf5ef]/85 leading-relaxed">
+                                <h3 className="text-sm font-black text-[#1d4ed8]">{b.title}</h3>
+                                <p className="mt-1 text-xs text-[#475569] leading-relaxed">
                                     {b.desc}
                                 </p>
                             </div>
@@ -1893,10 +1828,12 @@ export default function Happy450PassContent({
                     </div>
                 </section>
 
-                {/* 11. 레디캐시 안내 (#f6efe4) */}
-                <section className="py-10 px-5 bg-[#f6efe4] text-[#2b2119]">
-                    <h3 className="text-[20px] font-black mb-4">레디캐시 안내</h3>
-                    <ul className="space-y-2.5 text-xs font-semibold text-[#76675a] leading-relaxed">
+                {/* 11. 레디캐시 안내 */}
+                <section className="py-9 px-5 bg-white border-b border-[#e2e8f0]">
+                    <h3 className="text-[18px] font-black text-[#0f172a] mb-3.5">
+                        레디캐시 안내
+                    </h3>
+                    <ul className="space-y-2 text-xs text-[#475569] leading-relaxed">
                         {[
                             "레디캐시는 회원님이 가입한 상품의 해약환급금 내에서 당사가 정한 기준 금액에 한 해 1원당 1캐시로 전환하여 사용 가능합니다.",
                             "레디캐시는 납입한 상품 금액에서 사용한 레디캐시 금액만큼 차감되며 상품 이용(장례 또는 전환 서비스) 시, 사용한 레디캐시 금액만큼 추가 금액이 발생합니다.",
@@ -1905,73 +1842,73 @@ export default function Happy450PassContent({
                             "고객님께서 가입한 상품에 따라 레디캐시 발생 시점 및 금액은 상이할 수 있습니다.",
                         ].map((text, i) => (
                             <li key={i} className="flex items-start gap-2">
-                                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#74623d] shrink-0" />
+                                <span className="mt-1.5 w-1.5 h-1.5 rounded-sm bg-[#2563eb] shrink-0" />
                                 <span>{text}</span>
                             </li>
                         ))}
                     </ul>
                 </section>
 
-                {/* 12. 중요정보 고지사항 (#eee3d3) */}
-                <section className="py-10 px-5 bg-[#eee3d3] text-[#2b2119] border-t border-[#dccfbc]">
-                    <h2 className="text-[20px] font-black text-center mb-5">
+                {/* 12. 중요정보 고지사항 */}
+                <section className="py-9 px-5 bg-[#f4f7fb] border-b border-[#e2e8f0]">
+                    <h2 className="text-[18px] font-black text-[#0f172a] text-center mb-4">
                         중요정보 고지사항
                     </h2>
                     <div className="space-y-3">
-                        <div className="bg-[#fbf6ee] border border-[#dccfbc] rounded-2xl p-4">
-                            <h3 className="text-sm font-black text-[#74623d] mb-2">
+                        <div className="bg-white border border-[#dbe4f0] rounded-xl p-4">
+                            <h3 className="text-xs font-black text-[#2563eb] mb-2">
                                 ■ 환급기준 및 환급시기
                             </h3>
-                            <ul className="space-y-1.5 text-xs text-[#76675a] font-medium leading-relaxed">
+                            <ul className="space-y-1 text-xs text-[#475569] leading-relaxed">
                                 <li>• 중도해약에 대한 환급 기준은 상조서비스 약관 규정에 의해 공정하게 환급됩니다.</li>
                                 <li>• 환급금은 해약 신청서 완료일로부터 3영업일 이내에 수령하실 수 있습니다.</li>
                             </ul>
                         </div>
 
-                        <div className="bg-[#fbf6ee] border border-[#dccfbc] rounded-2xl p-4">
-                            <h3 className="text-sm font-black text-[#74623d] mb-2">
+                        <div className="bg-white border border-[#dbe4f0] rounded-xl p-4">
+                            <h3 className="text-xs font-black text-[#2563eb] mb-2">
                                 ■ 총 고객환급의무액 및 자산 현황{" "}
-                                <span className="text-[11px] font-medium text-[#9a8a7a]">
+                                <span className="text-[11px] font-medium text-[#64748b]">
                                     (2025년 12월말 기준)
                                 </span>
                             </h3>
-                            <div className="grid grid-cols-2 gap-2 bg-[#f6efe4] border border-[#dccfbc] rounded-xl p-3 mb-2">
+                            <div className="grid grid-cols-2 gap-2 bg-[#f4f7fb] border border-[#dbe4f0] rounded-lg p-3 mb-2">
                                 <div>
-                                    <p className="text-[10px] font-bold text-[#76675a]">
+                                    <p className="text-[10px] font-bold text-[#64748b]">
                                         총 고객환급의무액
                                     </p>
-                                    <p className="text-xs font-black text-[#2b2119] mt-0.5">
+                                    <p className="text-xs font-black text-[#1d4ed8] mt-0.5">
                                         1,129,868,124천원
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-bold text-[#76675a]">
+                                    <p className="text-[10px] font-bold text-[#64748b]">
                                         상조 관련 자산
                                     </p>
-                                    <p className="text-xs font-black text-[#2b2119] mt-0.5">
+                                    <p className="text-xs font-black text-[#1d4ed8] mt-0.5">
                                         1,230,275,029천원
                                     </p>
                                 </div>
                             </div>
-                            <p className="text-[11px] text-[#9a8a7a]">
+                            <p className="text-[11px] text-[#64748b]">
                                 (주)소노스테이션은 성지회계법인의 공인회계사를 통해 외부 회계감사를 받고 있습니다.
                             </p>
                         </div>
 
-                        <div className="bg-[#fbf6ee] border border-[#dccfbc] rounded-2xl p-4">
-                            <h3 className="text-sm font-black text-[#74623d] mb-2">
+                        <div className="bg-white border border-[#dbe4f0] rounded-xl p-4">
+                            <h3 className="text-xs font-black text-[#2563eb] mb-2">
                                 ■ 고객 불입금 관리방법
                             </h3>
-                            <p className="text-xs text-[#76675a] font-medium leading-relaxed">
+                            <p className="text-xs text-[#475569] leading-relaxed">
                                 [할부거래에 관한 법률] 제18조에 의거 선불식 할부거래업 등록을 완료하였으며, 동법 제27조에 따라 고객 불입금의 50%는 상조보증공제조합과의 소비자피해보상 공제계약을 통해 안전하게 보관됩니다.
                             </p>
                         </div>
 
-                        <div className="bg-[#fbf6ee] border border-[#dccfbc] rounded-2xl p-4">
-                            <h3 className="text-sm font-black text-[#74623d] mb-2">
+                        <div className="bg-white border border-[#dbe4f0] rounded-xl p-4">
+                            <h3 className="text-xs font-black text-[#2563eb] mb-2">
                                 ■ 소비자 유의사항
                             </h3>
-                            <ul className="space-y-1.5 text-xs text-[#76675a] font-medium leading-relaxed">
+                            <ul className="space-y-1 text-xs text-[#475569] leading-relaxed">
                                 <li>• 장의차량 운행 시 발생되는 도로 통행료 및 주차비 등은 고객 부담입니다.</li>
                                 <li>• 장례식장 임대료 및 접객용 음식료 등은 상품 기본 구성에서 제외됩니다.</li>
                                 <li>• 회비 납입 도중 행사 발생 시, 할인 전까지 잔여 회비를 일시납 하셔야 합니다.</li>
@@ -1980,24 +1917,24 @@ export default function Happy450PassContent({
                     </div>
                 </section>
 
-                {/* 13. 최종 CTA 섹션 (#21392d) */}
-                <section className="py-12 px-5 bg-[#21392d] text-[#faf5ef] text-center">
-                    <h2 className="text-[24px] font-black leading-tight">
+                {/* 13. 최종 CTA 섹션 */}
+                <section className="py-10 px-5 bg-gradient-to-br from-[#13294b] to-[#1e3a6d] text-white text-center">
+                    <h2 className="text-[22px] font-black leading-tight">
                         더 해피 450 ONE으로
                         <br />
                         어디에서도 볼 수 없는
                         <br />
                         혜택을 받아가세요
                     </h2>
-                    <p className="mt-3 text-xs text-[#faf5ef]/80 leading-relaxed">
+                    <p className="mt-2.5 text-xs text-white/80 leading-relaxed">
                         본 상품은 소노 아임레디와 제휴한 제휴사 회원에게만 제공하는 혜택이 포함되어 있습니다.
                     </p>
                     {partnerMode && (
-                        <div className="mt-6">
+                        <div className="mt-5">
                             <button
                                 type="button"
                                 onClick={() => setIsModalOpen(true)}
-                                className="w-full py-4 px-6 rounded-full bg-[#c8a96a] text-[#0c0d0c] font-black text-base shadow-xl cursor-pointer active:scale-[0.98] transition-transform"
+                                className="w-full py-3.5 px-5 rounded-lg bg-[#3b82f6] hover:bg-[#2563eb] text-white font-bold text-sm shadow-md cursor-pointer transition-colors"
                             >
                                 {ctaText} →
                             </button>
@@ -2025,18 +1962,18 @@ export default function Happy450PassContent({
             {/* 하단 플로팅 빠른 상담 신청 바 */}
             {!isModalOpen && (
                 <div className="fixed bottom-3.5 left-0 right-0 z-40 flex justify-center px-3 pointer-events-none">
-                    <div className="pointer-events-auto flex items-center gap-2 bg-[#2b2119]/95 backdrop-blur-md text-[#faf5ef] px-3.5 py-2.5 rounded-full shadow-2xl border border-[#c8a96a]/60">
+                    <div className="pointer-events-auto flex items-center gap-2 bg-[#13294b]/95 backdrop-blur-md text-white px-3.5 py-2.5 rounded-xl shadow-xl border border-[#3b82f6]/40">
                         {formattedPhone && (
                             <div className="flex items-center gap-1.5">
                                 <a
                                     href={`tel:${rawPhone}`}
-                                    className="px-2.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-black"
+                                    className="px-2.5 py-1.5 rounded-md bg-emerald-600 text-white text-xs font-bold"
                                 >
                                     전화
                                 </a>
                                 <a
                                     href={`sms:${rawPhone}`}
-                                    className="px-2.5 py-1.5 rounded-full bg-sky-600 text-white text-xs font-black"
+                                    className="px-2.5 py-1.5 rounded-md bg-sky-600 text-white text-xs font-bold"
                                 >
                                     문자
                                 </a>
@@ -2047,9 +1984,9 @@ export default function Happy450PassContent({
                             onClick={() => setIsModalOpen(true)}
                             className="flex items-center gap-2 px-3 py-1 font-bold text-xs sm:text-sm cursor-pointer"
                         >
-                            <span className="inline-block w-2 h-2 rounded-full bg-[#c8a96a] animate-pulse" />
+                            <span className="inline-block w-2 h-2 rounded-full bg-[#60a5fa] animate-pulse" />
                             <span>더 해피 450 ONE 지금 상담받기</span>
-                            <span className="text-[#c8a96a] font-black">→</span>
+                            <span className="text-[#93c5fd] font-black">→</span>
                         </button>
                     </div>
                 </div>
@@ -2074,34 +2011,34 @@ export default function Happy450PassContent({
 
                     return (
                         <div
-                            className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3"
+                            className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/55 backdrop-blur-sm p-3"
                             onClick={() => setSelectedHybrid(null)}
                         >
                             <div
-                                className="relative bg-[#fbf6ee] text-[#2b2119] w-full max-w-[680px] max-h-[90vh] rounded-2xl overflow-hidden shadow-2xl flex flex-col border border-[#dccfbc]"
+                                className="relative bg-white text-[#0f172a] w-full max-w-[680px] max-h-[90vh] rounded-xl overflow-hidden shadow-2xl flex flex-col border border-[#dbe4f0]"
                                 onClick={(e) => e.stopPropagation()}
                             >
-                                <div className="bg-[#eee3d3] border-b border-[#dccfbc] px-4 py-3 flex justify-between items-center shrink-0">
+                                <div className="bg-[#f4f7fb] border-b border-[#e2e8f0] px-4 py-3 flex justify-between items-center shrink-0">
                                     <div className="flex items-center gap-2">
-                                        <span className="bg-[#2b2119] text-[#c8a96a] text-[10px] font-black px-2.5 py-1 rounded-full">
+                                        <span className="bg-[#eff6ff] text-[#1d4ed8] border border-[#bfdbfe] text-[10px] font-bold px-2 py-0.5 rounded">
                                             {selectedHybrid === "쉼케어" ? "장지 시설" : selectedHybrid} 하이브리드 전환
                                         </span>
-                                        <span className="text-xs font-bold text-[#76675a]">
+                                        <span className="text-xs font-semibold text-[#64748b]">
                                             100% 가치 대체 서비스
                                         </span>
                                     </div>
                                     <button
                                         type="button"
                                         onClick={() => setSelectedHybrid(null)}
-                                        className="p-1 text-[#76675a] hover:text-[#2b2119] cursor-pointer"
+                                        className="p-1 text-[#64748b] hover:text-[#0f172a] cursor-pointer"
                                         aria-label="닫기"
                                     >
                                         ✕
                                     </button>
                                 </div>
 
-                                <div className="p-4 space-y-5 overflow-y-auto flex-grow">
-                                    <div className="aspect-[16/10] rounded-xl overflow-hidden bg-[#eee3d3]">
+                                <div className="p-4 space-y-4 overflow-y-auto flex-grow">
+                                    <div className="aspect-[16/10] rounded-lg overflow-hidden bg-[#f1f5f9]">
                                         <img
                                             src={detail.img}
                                             alt={detail.title}
@@ -2109,28 +2046,28 @@ export default function Happy450PassContent({
                                         />
                                     </div>
                                     <div>
-                                        <p className="text-xs font-bold text-[#74623d]">
+                                        <p className="text-xs font-bold text-[#2563eb]">
                                             {detail.subtitle}
                                         </p>
-                                        <h3 className="text-xl font-black mt-1">{detail.title}</h3>
-                                        <p className="text-xs text-[#76675a] mt-2 leading-relaxed">
+                                        <h3 className="text-lg font-black mt-0.5">{detail.title}</h3>
+                                        <p className="text-xs text-[#475569] mt-1.5 leading-relaxed">
                                             {detail.desc}
                                         </p>
                                     </div>
-                                    <div className="bg-[#f6efe4] border border-[#dccfbc] rounded-xl p-3.5">
-                                        <h4 className="text-xs font-black text-[#74623d] mb-2">
+                                    <div className="bg-[#f4f7fb] border border-[#dbe4f0] rounded-lg p-3.5">
+                                        <h4 className="text-xs font-black text-[#1d4ed8] mb-2">
                                             주요 핵심 포함사항
                                         </h4>
-                                        <ul className="space-y-1.5 text-xs font-bold">
+                                        <ul className="space-y-1 text-xs font-semibold text-[#334155]">
                                             {detail.highlights.map((hl, i) => (
                                                 <li key={i} className="flex items-center gap-2">
-                                                    <span className="text-[#21392d]">✓</span>
+                                                    <span className="text-[#2563eb]">✓</span>
                                                     <span>{hl}</span>
                                                 </li>
                                             ))}
                                         </ul>
                                     </div>
-                                    <div className="border border-[#dccfbc] rounded-xl overflow-hidden text-xs">
+                                    <div className="border border-[#e2e8f0] rounded-lg overflow-hidden text-xs">
                                         {[
                                             ["이용 가능 상품", detail.guide.available],
                                             ["이용 조건", detail.guide.conditions],
@@ -2139,23 +2076,25 @@ export default function Happy450PassContent({
                                         ].map(([k, v], i) => (
                                             <div
                                                 key={i}
-                                                className={`flex ${i > 0 ? "border-t border-[#dccfbc]" : ""}`}
+                                                className={`flex ${i > 0 ? "border-t border-[#e2e8f0]" : ""}`}
                                             >
-                                                <div className="w-28 shrink-0 bg-[#eee3d3] p-2.5 font-bold text-[#74623d]">
+                                                <div className="w-28 shrink-0 bg-[#f8fafc] p-2.5 font-bold text-[#475569]">
                                                     {k}
                                                 </div>
-                                                <div className="p-2.5 font-medium">{v}</div>
+                                                <div className="p-2.5 font-medium text-[#0f172a]">
+                                                    {v}
+                                                </div>
                                             </div>
                                         ))}
                                     </div>
 
                                     {isLoadingItems ? (
-                                        <div className="py-6 text-center text-xs font-bold text-[#76675a]">
+                                        <div className="py-5 text-center text-xs font-semibold text-[#64748b]">
                                             실시간 전환 가능 상품을 불러오는 중입니다...
                                         </div>
                                     ) : (
                                         filteredHybridItems.length > 0 && (
-                                            <div className="space-y-2.5 pt-2 border-t border-[#dccfbc]">
+                                            <div className="space-y-2.5 pt-2 border-t border-[#e2e8f0]">
                                                 <div className="flex items-center justify-between">
                                                     <h4 className="text-sm font-black">
                                                         전환 가능 상품 목록 ({filteredHybridItems.length}개)
@@ -2171,8 +2110,8 @@ export default function Happy450PassContent({
                                                                     }
                                                                     className={`cursor-pointer ${
                                                                         hybridStatusFilter === st
-                                                                            ? "text-[#74623d] underline"
-                                                                            : "text-[#9a8a7a]"
+                                                                            ? "text-[#2563eb] underline"
+                                                                            : "text-[#64748b]"
                                                                     }`}
                                                                 >
                                                                     {st}
@@ -2193,17 +2132,17 @@ export default function Happy450PassContent({
                                                             }
                                                             target="_blank"
                                                             rel="noopener noreferrer"
-                                                            className="block bg-[#f6efe4] border border-[#dccfbc] rounded-xl p-3"
+                                                            className="block bg-[#f8fafc] border border-[#dbe4f0] rounded-lg p-3"
                                                         >
-                                                            <div className="font-black text-xs text-[#2b2119]">
+                                                            <div className="font-bold text-xs text-[#0f172a]">
                                                                 {subItem.name}
                                                             </div>
-                                                            <div className="text-[11px] text-[#76675a] mt-0.5 line-clamp-1">
+                                                            <div className="text-[11px] text-[#64748b] mt-0.5 line-clamp-1">
                                                                 {subItem.desc}
                                                             </div>
-                                                            <div className="flex justify-between items-center mt-1.5 text-xs font-black text-[#74623d]">
+                                                            <div className="flex justify-between items-center mt-1.5 text-xs font-bold text-[#2563eb]">
                                                                 <span>{subItem.price}</span>
-                                                                <span className="text-[10px] text-[#9a8a7a]">
+                                                                <span className="text-[10px] text-[#64748b]">
                                                                     {subItem.status}
                                                                 </span>
                                                             </div>
@@ -2215,11 +2154,11 @@ export default function Happy450PassContent({
                                     )}
                                 </div>
 
-                                <div className="bg-[#eee3d3] border-t border-[#dccfbc] px-4 py-3 flex gap-2">
+                                <div className="bg-[#f4f7fb] border-t border-[#e2e8f0] px-4 py-3 flex gap-2">
                                     <button
                                         type="button"
                                         onClick={() => setSelectedHybrid(null)}
-                                        className="flex-1 py-2.5 rounded-xl bg-[#fbf6ee] border border-[#dccfbc] text-xs font-bold cursor-pointer"
+                                        className="flex-1 py-2.5 rounded-lg bg-white border border-[#dbe4f0] text-xs font-bold cursor-pointer"
                                     >
                                         닫기
                                     </button>
@@ -2229,7 +2168,7 @@ export default function Happy450PassContent({
                                             setSelectedHybrid(null);
                                             setIsModalOpen(true);
                                         }}
-                                        className="flex-1 py-2.5 rounded-xl bg-[#2b2119] text-[#c8a96a] text-xs font-black cursor-pointer"
+                                        className="flex-1 py-2.5 rounded-lg bg-[#1d4ed8] text-white text-xs font-bold cursor-pointer"
                                     >
                                         빠른 상담 신청하기
                                     </button>
@@ -2242,38 +2181,38 @@ export default function Happy450PassContent({
             {/* 자동이체 변경 안내 모달 */}
             {isTransferModalOpen && (
                 <div
-                    className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 backdrop-blur-sm p-3"
+                    className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3"
                     onClick={() => setIsTransferModalOpen(false)}
                 >
                     <div
-                        className="relative bg-[#fbf6ee] text-[#2b2119] w-full max-w-[500px] rounded-2xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto border border-[#dccfbc]"
+                        className="relative bg-white text-[#0f172a] w-full max-w-[500px] rounded-xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto border border-[#dbe4f0]"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <div className="flex justify-between items-center pb-3 border-b border-[#dccfbc]">
+                        <div className="flex justify-between items-center pb-3 border-b border-[#e2e8f0]">
                             <h3 className="text-lg font-black">자동이체 변경 안내</h3>
                             <button
                                 type="button"
                                 onClick={() => setIsTransferModalOpen(false)}
-                                className="text-[#76675a] font-bold cursor-pointer"
+                                className="text-[#64748b] font-bold cursor-pointer"
                             >
                                 ✕
                             </button>
                         </div>
                         <div className="mt-4 space-y-4 text-xs">
-                            <div className="bg-[#eee3d3] p-3.5 rounded-xl border border-[#dccfbc] font-bold">
+                            <div className="bg-[#f4f7fb] p-3.5 rounded-lg border border-[#dbe4f0] font-semibold">
                                 카드 발급 후 반드시 아래 방법 중 하나를 선택하여{" "}
-                                <span className="text-[#74623d] underline">
+                                <span className="text-[#2563eb] font-bold underline">
                                     결제수단을 해당 제휴카드로 변경
                                 </span>
                                 하셔야 할인 혜택이 적용됩니다.
                             </div>
                             <div>
                                 <h4 className="font-black text-sm mb-1">방법 01. 고객센터 전화 신청</h4>
-                                <p className="text-[#76675a] font-semibold">
+                                <p className="text-[#475569]">
                                     소노아임레디 고객센터{" "}
                                     <a
                                         href="tel:1588-8511"
-                                        className="text-[#2b2119] font-black underline"
+                                        className="text-[#1d4ed8] font-black underline"
                                     >
                                         1588-8511
                                     </a>{" "}
@@ -2282,14 +2221,14 @@ export default function Happy450PassContent({
                             </div>
                             <div>
                                 <h4 className="font-black text-sm mb-1">방법 02. 공식 홈페이지 직접 변경</h4>
-                                <p className="text-[#76675a] font-semibold mb-2">
+                                <p className="text-[#475569] mb-2">
                                     로그인 &gt; My아임레디 &gt; 결제수단 관리 &gt; 결제수단 변경 버튼을 선택하세요.
                                 </p>
                                 <a
                                     href="https://www.sonoimready.com/front/login/login"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-block bg-[#2b2119] text-[#c8a96a] font-black px-4 py-2 rounded-xl"
+                                    className="inline-block bg-[#1d4ed8] text-white font-bold px-4 py-2 rounded-lg"
                                 >
                                     마이페이지 바로가기 →
                                 </a>
