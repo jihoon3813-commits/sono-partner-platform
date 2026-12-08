@@ -143,15 +143,6 @@ export default function Happy450PassContent({
                             className="w-full h-auto min-h-[580px] sm:min-h-[680px] object-cover object-top block"
                         />
 
-                        {/* 하단 텍스트 가독성을 위한 다크 네이비 그라데이션 오버레이 */}
-                        <div
-                            className="absolute inset-0 pointer-events-none"
-                            style={{
-                                background:
-                                    "linear-gradient(to top, rgba(9, 18, 32, 0.97) 0%, rgba(9, 18, 32, 0.88) 34%, rgba(9, 18, 32, 0.45) 54%, rgba(9, 18, 32, 0.08) 76%, transparent 100%)",
-                            }}
-                        />
-
                         <div className="absolute inset-0 flex flex-col justify-between p-4 sm:p-6">
                             {/* 상단: 밀리패스 인증 제휴 배지 */}
                             <div className="relative z-10 flex items-center justify-between gap-2">
