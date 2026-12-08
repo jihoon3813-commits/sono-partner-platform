@@ -1,31 +1,31 @@
 import type { Metadata } from "next";
 
 const OG_IMAGE_URL =
-    "https://res.cloudinary.com/lyjyvy54/image/upload/v1796699927/%ED%95%A0%EB%A8%B8%EB%8B%88%EC%99%80_%EC%86%90%EC%9E%90%EC%9D%98_%EB%94%B0%EB%9C%BB%ED%95%9C_%ED%95%B4%EB%B3%80_%EC%82%B0%EC%B1%85_iek3zx.png";
+    "https://res.cloudinary.com/lyjyvy54/image/upload/v1796713814/%ED%95%B4%EB%B3%80%EC%97%90%EC%84%9C_%ED%94%BC%EC%96%B4%EB%82%98%EB%8A%94_%EA%B0%80%EC%A1%B1%EC%9D%98_%ED%96%89%EB%B3%B5_jjaqiy.png";
 
 export const metadata: Metadata = {
-    title: "소노아임레디 | 더 해피 450 ONE",
+    title: "소노아임레디 더 해피 450 ONE | 우리 가족을 위한 상조",
     description:
-        "소노호텔앤리조트 멤버십과 GC헬스케어 서비스를 이용하고도 만기 시 납입금 100% 환급 보장되는 더 해피 450 ONE.",
+        "가족 여행엔 소노리조트 회원가 혜택을, 평소엔 GC헬스케어 건강상담을 이용하세요.",
     openGraph: {
-        title: "소노아임레디 | 더 해피 450 ONE",
+        title: "소노아임레디 더 해피 450 ONE | 우리 가족을 위한 상조",
         description:
-            "소노호텔앤리조트 멤버십과 GC헬스케어 서비스를 이용하고도 만기 시 납입금 100% 환급 보장되는 더 해피 450 ONE.",
+            "가족 여행엔 소노리조트 회원가 혜택을, 평소엔 GC헬스케어 건강상담을 이용하세요.",
         images: [
             {
                 url: OG_IMAGE_URL,
                 width: 1200,
                 height: 630,
-                alt: "소노아임레디 | 더 해피 450 ONE",
+                alt: "소노아임레디 더 해피 450 ONE | 우리 가족을 위한 상조",
             },
         ],
         type: "website",
     },
     twitter: {
         card: "summary_large_image",
-        title: "소노아임레디 | 더 해피 450 ONE",
+        title: "소노아임레디 더 해피 450 ONE | 우리 가족을 위한 상조",
         description:
-            "소노호텔앤리조트 멤버십과 GC헬스케어 서비스를 이용하고도 만기 시 납입금 100% 환급 보장되는 더 해피 450 ONE.",
+            "가족 여행엔 소노리조트 회원가 혜택을, 평소엔 GC헬스케어 건강상담을 이용하세요.",
         images: [OG_IMAGE_URL],
     },
 };

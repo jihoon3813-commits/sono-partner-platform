@@ -1233,7 +1233,7 @@ export default function PartnerDashboard() {
             desc: "소노호텔앤리조트 멤버십 + GC헬스케어 · 만기 시 납입금 100% 환급",
             price: "월 18,000원 (카드 시 월 6,000원)",
             priceClass: "text-[#0f8f63]",
-            img: "https://res.cloudinary.com/lyjyvy54/image/upload/v1785994788/%EC%86%8C%EB%85%B8_%EB%8C%80%ED%91%9C_2_dkc5vb.png",
+            img: "https://res.cloudinary.com/lyjyvy54/image/upload/v1796697359/%ED%9C%B4%EA%B0%80_%EB%82%98%EC%98%A8_%EC%86%90%EC%9E%90%EC%99%80_%ED%95%A0%EB%A8%B8%EB%8B%88%EC%9D%98_%ED%95%B4%EB%B3%80_%EC%82%B0%EC%B1%85_erwkgk.png",
             pills: [
                 { label: "일반상조 · 환급", tone: "teal" },
                 { label: "GC헬스케어 · 리조트", tone: "green" },
@@ -1250,7 +1250,7 @@ export default function PartnerDashboard() {
             desc: "소노호텔앤리조트 멤버십 + GC헬스케어 · 만기 시 납입금 100% 환급",
             price: "월 18,000원 (카드 시 월 6,000원)",
             priceClass: "text-[#0f8f63]",
-            img: "https://res.cloudinary.com/lyjyvy54/image/upload/v1785994788/%EC%86%8C%EB%85%B8_%EB%8C%80%ED%91%9C_2_dkc5vb.png",
+            img: "https://res.cloudinary.com/lyjyvy54/image/upload/v1796713519/%EB%B0%94%EB%8B%B7%EA%B0%80%EC%97%90%EC%84%9C_%EC%A1%B0%EA%B0%9C%EB%A5%BC_%EA%B1%B4%EB%84%A4%EB%8A%94_%EC%82%BC%EB%8C%80_%EA%B0%80%EC%A1%B1_g42tcy.png",
             pills: [
                 { label: "일반상조 · 환급", tone: "teal" },
                 { label: "GC헬스케어 · 리조트", tone: "green" },
