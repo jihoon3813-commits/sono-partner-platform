@@ -337,19 +337,6 @@ export default function Happy450PassContent({
                                 </p>
                             </div>
                         </div>
-
-                        {/* CTA 버튼 (파트너 모드일 때만 가입 신청 노출) */}
-                        {partnerMode && (
-                            <div className="mt-4 flex flex-col gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsModalOpen(true)}
-                                    className="w-full py-3.5 px-5 rounded-lg bg-[#1d4ed8] hover:bg-[#1e40af] text-white font-bold text-[15px] shadow-sm active:scale-[0.99] transition-all cursor-pointer"
-                                >
-                                    {ctaText}
-                                </button>
-                            </div>
-                        )}
                     </div>
                 </section>
 
