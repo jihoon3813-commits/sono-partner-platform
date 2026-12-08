@@ -28,6 +28,8 @@ export default defineSchema({
                 maeumMili: v.optional(v.boolean()),
                 happy450Mili: v.optional(v.boolean()),
                 happy450MiliNew: v.optional(v.boolean()),
+                happy450Pass: v.optional(v.boolean()),
+                happy450Pass2: v.optional(v.boolean()),
             })
         ),
         customUrl: v.string(), // 도메인/p/뒤에 붙는 url

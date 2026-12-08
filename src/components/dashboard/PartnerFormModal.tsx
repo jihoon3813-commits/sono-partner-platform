@@ -74,6 +74,8 @@ export default function PartnerFormModal({
             maeumMili: false,
             happy450Mili: false,
             happy450MiliNew: false,
+            happy450Pass: false,
+            happy450Pass2: false,
         },
         customUrl: "",
         logoUrl: "",
@@ -131,6 +133,8 @@ export default function PartnerFormModal({
                     maeumMili: partner.landingVisibility?.maeumMili === true,
                     happy450Mili: partner.landingVisibility?.happy450Mili === true,
                     happy450MiliNew: partner.landingVisibility?.happy450MiliNew === true,
+                    happy450Pass: partner.landingVisibility?.happy450Pass === true,
+                    happy450Pass2: partner.landingVisibility?.happy450Pass2 === true,
                 },
                 customUrl: partner.customUrl || "",
                 logoUrl: partner.logoUrl || "",
@@ -175,6 +179,8 @@ export default function PartnerFormModal({
                     maeumMili: initialData.landingVisibility?.maeumMili === true,
                     happy450Mili: initialData.landingVisibility?.happy450Mili === true,
                     happy450MiliNew: initialData.landingVisibility?.happy450MiliNew === true,
+                    happy450Pass: initialData.landingVisibility?.happy450Pass === true,
+                    happy450Pass2: initialData.landingVisibility?.happy450Pass2 === true,
                 },
                 status: "active",
                 role: (initialData.role || "master") as "master" | "tm",
@@ -272,6 +278,8 @@ export default function PartnerFormModal({
             | "maeumMili"
             | "happy450Mili"
             | "happy450MiliNew"
+            | "happy450Pass"
+            | "happy450Pass2"
     ) => {
         setFormData((prev) => {
             const currentLv = prev.landingVisibility || {
@@ -284,6 +292,8 @@ export default function PartnerFormModal({
                 maeumMili: false,
                 happy450Mili: false,
                 happy450MiliNew: false,
+                happy450Pass: false,
+                happy450Pass2: false,
             };
             const nextLv = {
                 ...currentLv,
@@ -298,7 +308,9 @@ export default function PartnerFormModal({
                 nextLv.maeumNew ||
                 nextLv.maeumMili ||
                 nextLv.happy450Mili ||
-                nextLv.happy450MiliNew
+                nextLv.happy450MiliNew ||
+                nextLv.happy450Pass ||
+                nextLv.happy450Pass2
             );
             return {
                 ...prev,
@@ -322,6 +334,8 @@ export default function PartnerFormModal({
                 maeumMili: visible,
                 happy450Mili: visible,
                 happy450MiliNew: visible,
+                happy450Pass: visible,
+                happy450Pass2: visible,
             },
         }));
     };
@@ -416,6 +430,8 @@ export default function PartnerFormModal({
                     maeumMili: partner.landingVisibility?.maeumMili === true,
                     happy450Mili: partner.landingVisibility?.happy450Mili === true,
                     happy450MiliNew: partner.landingVisibility?.happy450MiliNew === true,
+                    happy450Pass: partner.landingVisibility?.happy450Pass === true,
+                    happy450Pass2: partner.landingVisibility?.happy450Pass2 === true,
                 };
             }
 
@@ -471,6 +487,8 @@ export default function PartnerFormModal({
         maeumMili: false,
         happy450Mili: false,
         happy450MiliNew: false,
+        happy450Pass: false,
+        happy450Pass2: false,
     };
     const visibleCount =
         (lv.smartcare ? 1 : 0) +
@@ -481,7 +499,9 @@ export default function PartnerFormModal({
         (lv.maeumNew ? 1 : 0) +
         (lv.maeumMili ? 1 : 0) +
         (lv.happy450Mili ? 1 : 0) +
-        (lv.happy450MiliNew ? 1 : 0);
+        (lv.happy450MiliNew ? 1 : 0) +
+        (lv.happy450Pass ? 1 : 0) +
+        (lv.happy450Pass2 ? 1 : 0);
     const landingOptions = [
         {
             key: "smartcare" as const,
@@ -572,6 +592,26 @@ export default function PartnerFormModal({
                 ? `/${formData.customUrl}/happy450-mili-new`
                 : "/products/happy450-mili-new",
             isVisible: !!lv.happy450MiliNew,
+        },
+        {
+            key: "happy450Pass" as const,
+            name: "더 해피 450 ONE(PASS)",
+            badge: "모바일·GC케어",
+            price: "월 6,000원~",
+            path: formData.customUrl
+                ? `/${formData.customUrl}/happy450-pass`
+                : "/products/happy450-pass",
+            isVisible: !!lv.happy450Pass,
+        },
+        {
+            key: "happy450Pass2" as const,
+            name: "더 해피 450 ONE(PASS2)",
+            badge: "모던블루·GC케어",
+            price: "월 6,000원~",
+            path: formData.customUrl
+                ? `/${formData.customUrl}/happy450-pass2`
+                : "/products/happy450-pass2",
+            isVisible: !!lv.happy450Pass2,
         },
     ];
 

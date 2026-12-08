@@ -56,6 +56,8 @@ const LANDING_OPTIONS = [
     { key: "happy450", label: "더해피450 ONE", url: "/products/happy450" },
     { key: "happy450-mili", label: "더해피450 ONE (밀리)", url: "/products/happy450-mili" },
     { key: "happy450-mili-new", label: "더해피450 ONE (MILI)", url: "/products/happy450-mili-new" },
+    { key: "happy450-pass", label: "더해피450 ONE (PASS)", url: "/products/happy450-pass" },
+    { key: "happy450-pass2", label: "더해피450 ONE (PASS2)", url: "/products/happy450-pass2" },
 ] as const;
 
 type LandingKey = (typeof LANDING_OPTIONS)[number]["key"];
