@@ -508,7 +508,7 @@ export default function InquiryModal({
                         {isMilipassEvent ? (
                             <div className="rounded-[18px] overflow-hidden shadow-lg border border-[#0b4f78]/30 bg-[#073654]">
                                 <img
-                                    src="/images/happy450-pass/coffee-coupon-banner.jpg"
+                                    src="https://res.cloudinary.com/lyjyvy54/image/upload/v1796707406/banner_lyqwny.png"
                                     alt="소노리조트·오션월드 혜택 다 누리고 상담만 받아도 커피 쿠폰 100% 증정"
                                     className="w-full h-auto block"
                                 />
