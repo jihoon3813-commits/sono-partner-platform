@@ -75,6 +75,7 @@ export default function PartnerFormModal({
             happy450Mili: false,
             happy450MiliNew: false,
             happy450Pass: false,
+            happy450New: false,
         },
         customUrl: "",
         logoUrl: "",
@@ -133,6 +134,7 @@ export default function PartnerFormModal({
                     happy450Mili: partner.landingVisibility?.happy450Mili === true,
                     happy450MiliNew: partner.landingVisibility?.happy450MiliNew === true,
                     happy450Pass: partner.landingVisibility?.happy450Pass === true,
+                    happy450New: partner.landingVisibility?.happy450New === true,
                 },
                 customUrl: partner.customUrl || "",
                 logoUrl: partner.logoUrl || "",
@@ -178,6 +180,7 @@ export default function PartnerFormModal({
                     happy450Mili: initialData.landingVisibility?.happy450Mili === true,
                     happy450MiliNew: initialData.landingVisibility?.happy450MiliNew === true,
                     happy450Pass: initialData.landingVisibility?.happy450Pass === true,
+                    happy450New: initialData.landingVisibility?.happy450New === true,
                 },
                 status: "active",
                 role: (initialData.role || "master") as "master" | "tm",
@@ -276,6 +279,7 @@ export default function PartnerFormModal({
             | "happy450Mili"
             | "happy450MiliNew"
             | "happy450Pass"
+            | "happy450New"
     ) => {
         setFormData((prev) => {
             const currentLv = prev.landingVisibility || {
@@ -289,6 +293,7 @@ export default function PartnerFormModal({
                 happy450Mili: false,
                 happy450MiliNew: false,
                 happy450Pass: false,
+                happy450New: false,
             };
             const nextLv = {
                 ...currentLv,
@@ -304,7 +309,8 @@ export default function PartnerFormModal({
                 nextLv.maeumMili ||
                 nextLv.happy450Mili ||
                 nextLv.happy450MiliNew ||
-                nextLv.happy450Pass
+                nextLv.happy450Pass ||
+                nextLv.happy450New
             );
             return {
                 ...prev,
@@ -329,6 +335,7 @@ export default function PartnerFormModal({
                 happy450Mili: visible,
                 happy450MiliNew: visible,
                 happy450Pass: visible,
+                happy450New: visible,
             },
         }));
     };
@@ -424,6 +431,7 @@ export default function PartnerFormModal({
                     happy450Mili: partner.landingVisibility?.happy450Mili === true,
                     happy450MiliNew: partner.landingVisibility?.happy450MiliNew === true,
                     happy450Pass: partner.landingVisibility?.happy450Pass === true,
+                    happy450New: partner.landingVisibility?.happy450New === true,
                 };
             }
 
@@ -480,6 +488,7 @@ export default function PartnerFormModal({
         happy450Mili: false,
         happy450MiliNew: false,
         happy450Pass: false,
+        happy450New: false,
     };
     const visibleCount =
         (lv.smartcare ? 1 : 0) +
@@ -491,7 +500,8 @@ export default function PartnerFormModal({
         (lv.maeumMili ? 1 : 0) +
         (lv.happy450Mili ? 1 : 0) +
         (lv.happy450MiliNew ? 1 : 0) +
-        (lv.happy450Pass ? 1 : 0);
+        (lv.happy450Pass ? 1 : 0) +
+        (lv.happy450New ? 1 : 0);
     const landingOptions = [
         {
             key: "smartcare" as const,
@@ -592,6 +602,16 @@ export default function PartnerFormModal({
                 ? `/${formData.customUrl}/happy450-pass`
                 : "/products/happy450-pass",
             isVisible: !!lv.happy450Pass,
+        },
+        {
+            key: "happy450New" as const,
+            name: "더 해피 450 ONE(NEW)",
+            badge: "모바일·GC케어",
+            price: "월 6,000원~",
+            path: formData.customUrl
+                ? `/${formData.customUrl}/happy450-new`
+                : "/products/happy450-new",
+            isVisible: !!lv.happy450New,
         },
     ];
 

@@ -36,6 +36,7 @@ export default function Happy450PassContent({
     pointInfo = "",
     isPremiumMallMode = false,
 }: Happy450PassContentProps) {
+    const isNewLanding = landingKey === "happy450-new";
     const [isModalOpen, setIsModalOpen] = useState(false);
     const giftState = useLandingGiftEvent(landingKey);
     const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
@@ -138,12 +139,26 @@ export default function Happy450PassContent({
                 <section className="bg-white border-b border-[#e2e8f0]">
                     <div className="relative w-full overflow-hidden bg-[#0b1422]">
                         <img
-                            src="https://res.cloudinary.com/lyjyvy54/image/upload/v1796697359/%ED%9C%B4%EA%B0%80_%EB%82%98%EC%98%A8_%EC%86%90%EC%9E%90%EC%99%80_%ED%95%A0%EB%A8%B8%EB%8B%88%EC%9D%98_%ED%95%B4%EB%B3%80_%EC%82%B0%EC%B1%85_erwkgk.png"
+                            src={
+                                isNewLanding
+                                    ? "https://res.cloudinary.com/lyjyvy54/image/upload/v1796713519/%EB%B0%94%EB%8B%B7%EA%B0%80%EC%97%90%EC%84%9C_%EC%A1%B0%EA%B0%9C%EB%A5%BC_%EA%B1%B4%EB%84%A4%EB%8A%94_%EC%82%BC%EB%8C%80_%EA%B0%80%EC%A1%B1_g42tcy.png"
+                                    : "https://res.cloudinary.com/lyjyvy54/image/upload/v1796697359/%ED%9C%B4%EA%B0%80_%EB%82%98%EC%98%A8_%EC%86%90%EC%9E%90%EC%99%80_%ED%95%A0%EB%A8%B8%EB%8B%88%EC%9D%98_%ED%95%B4%EB%B3%80_%EC%82%B0%EC%B1%85_erwkgk.png"
+                            }
                             alt="더 해피 450 ONE"
                             className="w-full h-auto min-h-[580px] sm:min-h-[680px] object-cover object-top block"
                         />
 
-                        <div className="absolute inset-0 flex flex-col justify-between p-4 sm:p-6">
+                        {/* 좌하단 텍스트 가독성을 위한 음영 그라데이션 */}
+                        <div
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#07111e]/85 via-[#07111e]/40 to-transparent"
+                            aria-hidden="true"
+                        />
+                        <div
+                            className="pointer-events-none absolute inset-x-0 bottom-0 h-[65%] bg-gradient-to-t from-[#07111e]/85 via-[#07111e]/40 to-transparent"
+                            aria-hidden="true"
+                        />
+
+                        <div className="absolute inset-0 z-10 flex flex-col justify-between p-4 sm:p-6">
                             {/* 상단: 밀리패스 인증 제휴 배지 */}
                             <div className="relative z-10 flex items-center justify-between gap-2">
                                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0b1422]/75 backdrop-blur-md border border-white/15 shadow-sm">
@@ -174,7 +189,7 @@ export default function Happy450PassContent({
                                         />
                                     </svg>
                                     <span className="text-[12px] sm:text-[13px] font-extrabold tracking-tight text-white">
-                                        밀리패스 인증 제휴
+                                        {isNewLanding ? "소노아임레디 공식 제휴" : "밀리패스 인증 제휴"}
                                     </span>
                                     <span className="w-[1px] h-3 bg-white/30" aria-hidden="true" />
                                     <span className="text-[12px] sm:text-[13px] font-semibold tracking-tight text-white/85">
@@ -183,7 +198,7 @@ export default function Happy450PassContent({
                                 </div>
                             </div>
 
-                            {/* 하단: 밀리패스 전용 배지, 메인 카피, 핵심 혜택 칩, CTA 버튼 */}
+                            {/* 하단: 전용 배지, 메인 카피, 핵심 혜택 칩, CTA 버튼 */}
                             <div className="relative z-10 flex flex-col items-start">
                                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#f3c65f] to-[#d4a032] text-[#1a1405] text-[12px] sm:text-[13px] font-black shadow-md">
                                     <svg
@@ -194,7 +209,7 @@ export default function Happy450PassContent({
                                     >
                                         <path d="M5 4h14v3a5 5 0 01-3.5 4.77A5.02 5.02 0 0113 14.9V18h3v2H8v-2h3v-3.1a5.02 5.02 0 01-2.5-3.13A5 5 0 015 7V4zm-2 1h1.5v3.5A2.5 2.5 0 012 6V5h1zm18 0h1v1a2.5 2.5 0 01-2.5 2.5V5H21z" />
                                     </svg>
-                                    <span>밀리패스 전용</span>
+                                    <span>{isNewLanding ? "프리미엄 라이프케어" : "밀리패스 전용"}</span>
                                 </div>
 
                                 <h1 className="mt-3 text-[28px] sm:text-[38px] font-black tracking-tight leading-[1.2] text-white drop-shadow-sm">
@@ -207,7 +222,9 @@ export default function Happy450PassContent({
                                 <p className="mt-2.5 text-[13px] sm:text-[15px] font-medium leading-[1.55] text-white/85">
                                     소노 리조트 우대 + GC헬스케어, 다 쓰고도 그대로 돌려받는
                                     <br />
-                                    밀리패스 회원 전용 안심 라이프케어 솔루션
+                                    {isNewLanding
+                                        ? "프리미엄 안심 라이프케어 솔루션"
+                                        : "밀리패스 회원 전용 안심 라이프케어 솔루션"}
                                 </p>
 
                                 <p className="mt-3 text-[13px] sm:text-[15px] font-extrabold text-[#f5c451] tracking-tight">
@@ -241,7 +258,11 @@ export default function Happy450PassContent({
                                     onClick={() => setIsModalOpen(true)}
                                     className="mt-4 w-full py-3.5 sm:py-4 px-5 rounded-xl bg-[#0d1a2d]/90 hover:bg-[#132540] active:scale-[0.99] border border-[#d4af37]/75 text-[#f5c451] font-extrabold text-[14px] sm:text-[16px] flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(0,0,0,0.4)] transition-all cursor-pointer"
                                 >
-                                    <span>밀리패스 전용 혜택 확인하고 신청하기</span>
+                                    <span>
+                                        {isNewLanding
+                                            ? "전용 혜택 확인하고 신청하기"
+                                            : "밀리패스 전용 혜택 확인하고 신청하기"}
+                                    </span>
                                     <span aria-hidden="true">→</span>
                                 </button>
                             </div>
@@ -1211,8 +1232,7 @@ export default function Happy450PassContent({
                         ].map((item, index) => (
                             <div
                                 key={index}
-                                onClick={() => setSelectedHybrid(item.key)}
-                                className="bg-[#f8fafc] border border-[#dbe4f0] hover:border-[#2563eb] rounded-xl overflow-hidden flex flex-col cursor-pointer transition-colors"
+                                className="bg-[#f8fafc] border border-[#dbe4f0] rounded-xl overflow-hidden flex flex-col"
                             >
                                 <div className="relative aspect-[16/10] overflow-hidden bg-[#e2e8f0]">
                                     <img
@@ -2262,7 +2282,7 @@ export default function Happy450PassContent({
                 productType="happy450"
                 showProductSelect={false}
                 isPremiumMallMode={isPremiumMallMode}
-                isMilipassEvent
+                isMilipassEvent={!isNewLanding}
                 variant="drawer"
                 gifts={giftState.gifts}
                 selectedGiftId={giftState.selectedGiftId}

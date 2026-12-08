@@ -101,6 +101,7 @@ export const approvePartnerRequest = mutation({
                 happy450Mili: v.optional(v.boolean()),
                 happy450MiliNew: v.optional(v.boolean()),
                 happy450Pass: v.optional(v.boolean()),
+                happy450New: v.optional(v.boolean()),
             })
         ),
     },

@@ -472,7 +472,13 @@ export default function InquiryModal({
                 className="fixed inset-0 z-[9999] bg-[#0b1220]/50 backdrop-blur-[3px] flex justify-end animate-drawer-fade"
                 role="dialog"
                 aria-modal="true"
-                aria-label={isMilipassEvent ? "밀리패스 전용 빠른 상담 신청" : "스마트케어 빠른 상담 신청"}
+                aria-label={
+                    isMilipassEvent
+                        ? "밀리패스 전용 빠른 상담 신청"
+                        : productType === "happy450"
+                          ? "더 해피 450 ONE 빠른 상담 신청"
+                          : "스마트케어 빠른 상담 신청"
+                }
                 onClick={handleClose}
             >
                 <aside
@@ -490,7 +496,9 @@ export default function InquiryModal({
                                     ? "프리미엄몰 접수"
                                     : isMilipassEvent
                                       ? "밀리패스 전용 빠른 상담 신청"
-                                      : "스마트케어 빠른 상담 신청"}
+                                      : productType === "happy450"
+                                        ? "더 해피 450 ONE 빠른 상담 신청"
+                                        : "스마트케어 빠른 상담 신청"}
                             </span>
                         </div>
                         <button
@@ -516,6 +524,19 @@ export default function InquiryModal({
                                     <span className="font-bold">☕ 상담 완료 시 커피 쿠폰 100% 전원 증정</span>
                                     <span className="text-[#fde047] font-extrabold shrink-0">밀리패스 단독</span>
                                 </div>
+                            </div>
+                        ) : productType === "happy450" ? (
+                            <div className="rounded-[18px] bg-gradient-to-br from-[#111c33] via-[#182642] to-[#1e3a6d] text-white p-5 shadow-lg">
+                                <span className="inline-block px-2.5 py-1 rounded-full bg-[#6899de]/20 border border-[#6899de]/40 text-[#9bc0f5] text-[11px] font-extrabold tracking-tight mb-2.5">
+                                    1분 간편 접수 · 전문 플래너 안내
+                                </span>
+                                <h2 className="text-[19px] sm:text-[21px] font-extrabold leading-snug tracking-tight mb-1.5">
+                                    소노 리조트 · GC헬스케어 혜택과<br />만기 100% 환급을 한 번에
+                                </h2>
+                                <p className="text-xs sm:text-[13px] text-[#c7d5ea] leading-relaxed">
+                                    간단한 정보만 남겨주시면, 더 해피 450 ONE 상품 혜택과
+                                    구좌별 납입 조건을 친절하게 안내해 드립니다.
+                                </p>
                             </div>
                         ) : (
                             <div className="rounded-[18px] bg-gradient-to-br from-[#111c33] via-[#182642] to-[#1e3a6d] text-white p-5 shadow-lg">
@@ -555,6 +576,19 @@ export default function InquiryModal({
                                 >
                                     확인
                                 </button>
+                            </div>
+                        ) : productType === "happy450" ? (
+                            <div className="rounded-[18px] bg-gradient-to-br from-[#111c33] via-[#182642] to-[#1e3a6d] text-white p-5 shadow-lg">
+                                <span className="inline-block px-2.5 py-1 rounded-full bg-[#6899de]/20 border border-[#6899de]/40 text-[#9bc0f5] text-[11px] font-extrabold tracking-tight mb-2.5">
+                                    1분 간편 접수 · 전문 플래너 안내
+                                </span>
+                                <h2 className="text-[19px] sm:text-[21px] font-extrabold leading-snug tracking-tight mb-1.5">
+                                    소노 리조트 · GC헬스케어 혜택과<br />만기 100% 환급을 한 번에
+                                </h2>
+                                <p className="text-xs sm:text-[13px] text-[#c7d5ea] leading-relaxed">
+                                    간단한 정보만 남겨주시면, 더 해피 450 ONE 상품 혜택과
+                                    구좌별 납입 조건을 친절하게 안내해 드립니다.
+                                </p>
                             </div>
                         ) : (
                             <form id="inquiry-drawer-form" onSubmit={handleSubmit} className="rounded-[18px] bg-[#f9fbfe] border border-[#cfd8e6] p-4 sm:p-5 space-y-4 shadow-sm break-keep">
@@ -863,10 +897,10 @@ export default function InquiryModal({
                                         </label>
                                         <div className="text-[11px] text-[#526077] leading-relaxed max-h-[110px] overflow-y-auto pr-1 space-y-1">
                                             <p className="font-bold text-[#111c33]">
-                                                [{isMilipassEvent ? "더해피450 one" : "스마트케어"} 상품 가입을 위한 개인정보 수집, 이용 및 위탁 안내]
+                                                [{isMilipassEvent || productType === "happy450" ? "더해피450 one" : "스마트케어"} 상품 가입을 위한 개인정보 수집, 이용 및 위탁 안내]
                                             </p>
                                             <p>
-                                                ㈜소노스테이션은 {isMilipassEvent ? "더해피450 one" : "스마트케어"} 상품 가입을 위하여 성명, 연락처(이동전화/유선전화)를 수집·이용하며, 수집일로부터 30일 또는 목적 달성 시까지 보관합니다.
+                                                ㈜소노스테이션은 {isMilipassEvent || productType === "happy450" ? "더해피450 one" : "스마트케어"} 상품 가입을 위하여 성명, 연락처(이동전화/유선전화)를 수집·이용하며, 수집일로부터 30일 또는 목적 달성 시까지 보관합니다.
                                             </p>
                                             <p>취급 위탁업체: 라이프앤조이, {partnerName || "파트너사"}, (주)효성ITX (상품 소개, 상담접수, 계약체결)</p>
                                         </div>
