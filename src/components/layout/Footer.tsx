@@ -6,9 +6,10 @@ import { usePathname } from "next/navigation";
 interface FooterProps {
     partnerMode?: boolean;
     productType?: 'happy450' | 'smartcare';
+    compact?: boolean;
 }
 
-export default function Footer({ partnerMode = false, productType }: FooterProps) {
+export default function Footer({ partnerMode = false, productType, compact = false }: FooterProps) {
     const pathname = usePathname();
 
     // 본사 어드민(/admin) 및 파트너 어드민(/partner-center) 관련 모든 페이지에서는 푸터 안 보이게 처리
@@ -17,14 +18,24 @@ export default function Footer({ partnerMode = false, productType }: FooterProps
     }
 
     return (
-        <footer className="bg-white border-t border-slate-200 pt-8 sm:pt-12 md:pt-16 pb-8 sm:pb-12 text-slate-600 min-w-0 break-keep break-words">
-            <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+        <footer
+            className={`bg-white border-t border-slate-200 text-slate-600 min-w-0 break-keep break-words ${
+                compact ? "pt-8 pb-8" : "pt-8 sm:pt-12 md:pt-16 pb-8 sm:pb-12"
+            }`}
+        >
+            <div className={compact ? "px-5 sm:px-6" : "max-w-7xl mx-auto px-6 sm:px-8 lg:px-12"}>
                 
                 {/* Upper Footer: Brand Info & Quick Links */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 pb-6 sm:pb-10 border-b border-slate-100">
+                <div
+                    className={
+                        compact
+                            ? "grid grid-cols-1 sm:grid-cols-12 gap-6 pb-6 border-b border-slate-100"
+                            : "grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 pb-6 sm:pb-10 border-b border-slate-100"
+                    }
+                >
                     
-                    {/* Brand Info (5 cols) */}
-                    <div className="md:col-span-5 space-y-4">
+                    {/* Brand Info */}
+                    <div className={compact ? "sm:col-span-12 space-y-3" : "md:col-span-5 space-y-4"}>
                         <div className="flex items-center gap-3">
                             <span className="text-slate-900 font-extrabold text-lg tracking-tight">(주)라이프앤조이</span>
                             <span className="text-slate-300">|</span>
@@ -40,19 +51,19 @@ export default function Footer({ partnerMode = false, productType }: FooterProps
                         </div>
                     </div>
 
-                    {/* Navigation 1: 서비스 (2 cols) */}
-                    <div className="md:col-span-2">
-                        <h4 className="font-bold text-slate-900 text-sm mb-4">서비스</h4>
-                        <ul className="space-y-2.5 text-xs text-slate-500 font-medium">
+                    {/* Navigation 1: 서비스 */}
+                    <div className={compact ? "sm:col-span-3" : "md:col-span-2"}>
+                        <h4 className="font-bold text-slate-900 text-sm mb-3 sm:mb-4">서비스</h4>
+                        <ul className="space-y-2 text-xs text-slate-500 font-medium">
                             <li><Link href="/products/happy450" className="hover:text-sono-primary transition-colors">상품 안내</Link></li>
                             <li><Link href="/partner/apply" className="hover:text-sono-primary transition-colors">제휴 프로세스</Link></li>
                         </ul>
                     </div>
 
-                    {/* Navigation 2: 비즈니스 (2 cols) */}
-                    <div className="md:col-span-2">
-                        <h4 className="font-bold text-slate-900 text-sm mb-4">비즈니스</h4>
-                        <ul className="space-y-2.5 text-xs text-slate-500 font-medium">
+                    {/* Navigation 2: 비즈니스 */}
+                    <div className={compact ? "sm:col-span-4" : "md:col-span-2"}>
+                        <h4 className="font-bold text-slate-900 text-sm mb-3 sm:mb-4">비즈니스</h4>
+                        <ul className="space-y-2 text-xs text-slate-500 font-medium">
                             <li><Link href="/partner/apply" className="hover:text-sono-primary transition-colors">파트너 신청</Link></li>
                             <li><Link href="/partner-center" className="hover:text-sono-primary transition-colors">파트너 센터</Link></li>
                             <li>
@@ -69,10 +80,10 @@ export default function Footer({ partnerMode = false, productType }: FooterProps
                         </ul>
                     </div>
 
-                    {/* CS Box: 고객지원 (3 cols) */}
-                    <div className="md:col-span-3">
+                    {/* CS Box: 고객지원 */}
+                    <div className={compact ? "sm:col-span-5" : "md:col-span-3"}>
                         {!partnerMode && (
-                            <div className="p-5 bg-slate-50 border border-slate-100 rounded-none">
+                            <div className="p-4 sm:p-5 bg-slate-50 border border-slate-100 rounded-none">
                                 <p className="text-[11px] font-bold text-slate-500 mb-1">파트너 제휴 문의</p>
                                 <p className="text-2xl font-black text-sono-primary tracking-tight mb-1">1588-0883</p>
                                 <p className="text-[11px] text-slate-400 font-normal">평일 09:00 - 18:00 (주말/공휴일 휴무)</p>

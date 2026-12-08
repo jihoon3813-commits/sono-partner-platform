@@ -29,6 +29,7 @@ interface InquiryModalProps {
     gifts?: MaeumGiftItem[];
     selectedGiftId?: string;
     onSelectGiftId?: (id: string) => void;
+    isMilipassEvent?: boolean;
 }
 
 const SMARTCARE_PRODUCT_TYPES = ["smartcare", "스마트케어", "스마트 케어", "스마트케어(광고)"];
@@ -57,6 +58,7 @@ export default function InquiryModal({
     gifts = [],
     selectedGiftId = "",
     onSelectGiftId,
+    isMilipassEvent = false,
 }: InquiryModalProps) {
     // Convex 실시간 제품 정보 쿼리
     const rawProductsData = useQuery(api.products.get);
@@ -470,7 +472,7 @@ export default function InquiryModal({
                 className="fixed inset-0 z-[9999] bg-[#0b1220]/50 backdrop-blur-[3px] flex justify-end animate-drawer-fade"
                 role="dialog"
                 aria-modal="true"
-                aria-label="스마트케어 빠른 상담 신청"
+                aria-label={isMilipassEvent ? "밀리패스 전용 빠른 상담 신청" : "스마트케어 빠른 상담 신청"}
                 onClick={handleClose}
             >
                 <aside
@@ -483,7 +485,13 @@ export default function InquiryModal({
                             <span className="w-7 h-7 rounded-lg bg-[#111c33] text-white grid place-items-center text-xs font-black shrink-0">
                                 S
                             </span>
-                            <span>{isPremiumMallMode ? "프리미엄몰 접수" : "스마트케어 빠른 상담 신청"}</span>
+                            <span>
+                                {isPremiumMallMode
+                                    ? "프리미엄몰 접수"
+                                    : isMilipassEvent
+                                      ? "밀리패스 전용 빠른 상담 신청"
+                                      : "스마트케어 빠른 상담 신청"}
+                            </span>
                         </div>
                         <button
                             type="button"
@@ -497,18 +505,32 @@ export default function InquiryModal({
                     {/* Scrollable Body */}
                     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-3.5 no-scrollbar">
                         {/* Hero Card */}
-                        <div className="rounded-[18px] bg-gradient-to-br from-[#111c33] via-[#182642] to-[#1e3a6d] text-white p-5 shadow-lg">
-                            <span className="inline-block px-2.5 py-1 rounded-full bg-[#6899de]/20 border border-[#6899de]/40 text-[#9bc0f5] text-[11px] font-extrabold tracking-tight mb-2.5">
-                                1분 간편 접수 · 전문 플래너 안내
-                            </span>
-                            <h2 className="text-[19px] sm:text-[21px] font-extrabold leading-snug tracking-tight mb-1.5">
-                                원하는 가전과 상조 혜택을<br />한 번에 상담받아 보세요.
-                            </h2>
-                            <p className="text-xs sm:text-[13px] text-[#c7d5ea] leading-relaxed">
-                                간단한 정보만 남겨주시면, 원하시는 가전제품 지원 조건과
-                                구좌별 납입 혜택을 친절하게 안내해 드립니다.
-                            </p>
-                        </div>
+                        {isMilipassEvent ? (
+                            <div className="rounded-[18px] overflow-hidden shadow-lg border border-[#0b4f78]/30 bg-[#073654]">
+                                <img
+                                    src="/images/happy450-pass/coffee-coupon-banner.jpg"
+                                    alt="소노리조트·오션월드 혜택 다 누리고 상담만 받아도 커피 쿠폰 100% 증정"
+                                    className="w-full h-auto block"
+                                />
+                                <div className="px-4 py-2.5 bg-[#062940] border-t border-white/10 flex items-center justify-between gap-2 text-[11px] sm:text-xs text-[#e0f2fe]">
+                                    <span className="font-bold">☕ 상담 완료 시 커피 쿠폰 100% 전원 증정</span>
+                                    <span className="text-[#fde047] font-extrabold shrink-0">밀리패스 단독</span>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="rounded-[18px] bg-gradient-to-br from-[#111c33] via-[#182642] to-[#1e3a6d] text-white p-5 shadow-lg">
+                                <span className="inline-block px-2.5 py-1 rounded-full bg-[#6899de]/20 border border-[#6899de]/40 text-[#9bc0f5] text-[11px] font-extrabold tracking-tight mb-2.5">
+                                    1분 간편 접수 · 전문 플래너 안내
+                                </span>
+                                <h2 className="text-[19px] sm:text-[21px] font-extrabold leading-snug tracking-tight mb-1.5">
+                                    원하는 가전과 상조 혜택을<br />한 번에 상담받아 보세요.
+                                </h2>
+                                <p className="text-xs sm:text-[13px] text-[#c7d5ea] leading-relaxed">
+                                    간단한 정보만 남겨주시면, 원하시는 가전제품 지원 조건과
+                                    구좌별 납입 혜택을 친절하게 안내해 드립니다.
+                                </p>
+                            </div>
+                        )}
 
                         {isSubmitted ? (
                             <div className="rounded-[18px] bg-[#f9fbfe] border border-[#cfd8e6] p-7 text-center space-y-4 shadow-sm" role="status">
@@ -840,8 +862,12 @@ export default function InquiryModal({
                                             <span>개인정보 수집 및 이용 동의 <span className="text-[#2563eb]">(필수)</span></span>
                                         </label>
                                         <div className="text-[11px] text-[#526077] leading-relaxed max-h-[110px] overflow-y-auto pr-1 space-y-1">
-                                            <p className="font-bold text-[#111c33]">[스마트케어 상품 가입을 위한 개인정보 수집, 이용 및 위탁 안내]</p>
-                                            <p>㈜소노스테이션은 스마트케어 상품 가입을 위하여 성명, 연락처(이동전화/유선전화)를 수집·이용하며, 수집일로부터 30일 또는 목적 달성 시까지 보관합니다.</p>
+                                            <p className="font-bold text-[#111c33]">
+                                                [{isMilipassEvent ? "더해피450 one" : "스마트케어"} 상품 가입을 위한 개인정보 수집, 이용 및 위탁 안내]
+                                            </p>
+                                            <p>
+                                                ㈜소노스테이션은 {isMilipassEvent ? "더해피450 one" : "스마트케어"} 상품 가입을 위하여 성명, 연락처(이동전화/유선전화)를 수집·이용하며, 수집일로부터 30일 또는 목적 달성 시까지 보관합니다.
+                                            </p>
                                             <p>취급 위탁업체: 라이프앤조이, {partnerName || "파트너사"}, (주)효성ITX (상품 소개, 상담접수, 계약체결)</p>
                                         </div>
                                     </div>
@@ -859,7 +885,13 @@ export default function InquiryModal({
                                 disabled={isSubmitting}
                                 className="w-full h-12 rounded-xl bg-[#111c33] hover:bg-[#1e3a6d] text-white text-[15px] font-extrabold shadow-lg transition-all disabled:opacity-50 cursor-pointer"
                             >
-                                {isSubmitting ? "신청 접수 중..." : (isPremiumMallMode ? "프리미엄몰 접수 바로가기" : "상담 신청하기")}
+                                {isSubmitting
+                                    ? "신청 접수 중..."
+                                    : isPremiumMallMode
+                                      ? "프리미엄몰 접수 바로가기"
+                                      : isMilipassEvent
+                                        ? "상담 신청하고 커피 쿠폰 받기"
+                                        : "상담 신청하기"}
                             </button>
                         </div>
                     )}

@@ -5,6 +5,7 @@ import { api } from "../../../convex/_generated/api";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import InquiryModal from "@/components/InquiryModal";
+import { Footer } from "@/components/layout";
 import { hybridDetails } from "./Happy450Content";
 import {
     LandingGiftBottom,
@@ -1971,6 +1972,8 @@ export default function Happy450PassContent({
                         setIsModalOpen(true);
                     }}
                 />
+
+                <Footer partnerMode={partnerMode} productType="happy450" compact />
             </div>
 
             <LandingGiftOverlays
@@ -2268,6 +2271,7 @@ export default function Happy450PassContent({
                 productType="happy450"
                 showProductSelect={false}
                 isPremiumMallMode={isPremiumMallMode}
+                isMilipassEvent
                 variant="drawer"
                 gifts={giftState.gifts}
                 selectedGiftId={giftState.selectedGiftId}
