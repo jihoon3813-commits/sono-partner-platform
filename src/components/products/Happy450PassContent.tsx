@@ -1973,7 +1973,7 @@ export default function Happy450PassContent({
                     }}
                 />
 
-                <Footer partnerMode={partnerMode} productType="happy450" compact />
+                <Footer partnerMode={partnerMode} compact />
             </div>
 
             <LandingGiftOverlays
