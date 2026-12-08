@@ -133,25 +133,34 @@ export default function Happy450PassContent({
                     }}
                 />
 
-                {/* 1. 히어로 섹션 (원본 비율 통 이미지 + 메달 엠블럼) */}
+                {/* 1. 히어로 섹션 (밀리패스 전용 풀블리드 히어로) */}
                 <section className="bg-white border-b border-[#e2e8f0]">
-                    <div className="relative w-full overflow-hidden bg-[#0f172a]">
+                    <div className="relative w-full overflow-hidden bg-[#0b1422]">
                         <img
                             src="https://res.cloudinary.com/lyjyvy54/image/upload/v1796697359/%ED%9C%B4%EA%B0%80_%EB%82%98%EC%98%A8_%EC%86%90%EC%9E%90%EC%99%80_%ED%95%A0%EB%A8%B8%EB%8B%88%EC%9D%98_%ED%95%B4%EB%B3%80_%EC%82%B0%EC%B1%85_erwkgk.png"
                             alt="더 해피 450 ONE"
-                            className="w-full h-auto block"
+                            className="w-full h-auto min-h-[580px] sm:min-h-[680px] object-cover object-top block"
                         />
 
-                        <div className="absolute inset-0 flex flex-col justify-between p-5 sm:p-6">
-                            {/* 상단: 메달 엠블럼 인증 배지 */}
+                        {/* 하단 텍스트 가독성을 위한 다크 네이비 그라데이션 오버레이 */}
+                        <div
+                            className="absolute inset-0 pointer-events-none"
+                            style={{
+                                background:
+                                    "linear-gradient(to top, rgba(9, 18, 32, 0.97) 0%, rgba(9, 18, 32, 0.88) 34%, rgba(9, 18, 32, 0.45) 54%, rgba(9, 18, 32, 0.08) 76%, transparent 100%)",
+                            }}
+                        />
+
+                        <div className="absolute inset-0 flex flex-col justify-between p-4 sm:p-6">
+                            {/* 상단: 밀리패스 인증 제휴 배지 */}
                             <div className="relative z-10 flex items-center justify-between gap-2">
-                                <div className="inline-flex items-center gap-2 pb-1.5 border-b border-[#d4af37]/50">
+                                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0b1422]/75 backdrop-blur-md border border-white/15 shadow-sm">
                                     <svg
-                                        width="20"
-                                        height="20"
+                                        width="18"
+                                        height="18"
                                         viewBox="0 0 24 24"
                                         fill="none"
-                                        className="w-5 h-5 shrink-0"
+                                        className="w-4.5 h-4.5 shrink-0"
                                         aria-hidden="true"
                                     >
                                         <path
@@ -172,46 +181,77 @@ export default function Happy450PassContent({
                                             fill="#0b1930"
                                         />
                                     </svg>
-                                    <span className="text-[12px] font-bold tracking-[0.06em] text-[#f8fafc]">
-                                        인증 제휴 전용 상조 서비스
+                                    <span className="text-[12px] sm:text-[13px] font-extrabold tracking-tight text-white">
+                                        밀리패스 인증 제휴
+                                    </span>
+                                    <span className="w-[1px] h-3 bg-white/30" aria-hidden="true" />
+                                    <span className="text-[12px] sm:text-[13px] font-semibold tracking-tight text-white/85">
+                                        소노아임레디 전용 혜택
                                     </span>
                                 </div>
                             </div>
 
-                            {/* 하단: 메인 타이틀 & 핵심 카피 */}
-                            <div className="relative z-10">
-                                <p className="text-[11px] font-bold tracking-[0.22em] text-[#93c5fd] uppercase">
-                                    SONO I&apos;M READY
-                                </p>
-                                <h1 className="mt-1 text-[30px] sm:text-[38px] font-black tracking-tight leading-[1.15] text-white drop-shadow-sm">
-                                    더 해피 450 ONE
-                                </h1>
-                                <p className="mt-2.5 text-[14px] sm:text-[16px] font-bold leading-[1.48] text-[#dbeafe]">
-                                    소노호텔앤리조트 멤버십 혜택부터 헬스케어 서비스까지 이용하고도
+                            {/* 하단: 밀리패스 전용 배지, 메인 카피, 핵심 혜택 칩, CTA 버튼 */}
+                            <div className="relative z-10 flex flex-col items-start">
+                                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#f3c65f] to-[#d4a032] text-[#1a1405] text-[12px] sm:text-[13px] font-black shadow-md">
+                                    <svg
+                                        className="w-3.5 h-3.5 shrink-0"
+                                        viewBox="0 0 24 24"
+                                        fill="currentColor"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M5 4h14v3a5 5 0 01-3.5 4.77A5.02 5.02 0 0113 14.9V18h3v2H8v-2h3v-3.1a5.02 5.02 0 01-2.5-3.13A5 5 0 015 7V4zm-2 1h1.5v3.5A2.5 2.5 0 012 6V5h1zm18 0h1v1a2.5 2.5 0 01-2.5 2.5V5H21z" />
+                                    </svg>
+                                    <span>밀리패스 전용</span>
+                                </div>
+
+                                <h1 className="mt-3 text-[28px] sm:text-[38px] font-black tracking-tight leading-[1.2] text-white drop-shadow-sm">
+                                    혜택은 다 누리고
                                     <br />
-                                    만기 시 납입금 100% 환급 보장
+                                    만기 시 납입금{" "}
+                                    <span className="text-[#f5c451]">100% 환급!</span>
+                                </h1>
+
+                                <p className="mt-2.5 text-[13px] sm:text-[15px] font-medium leading-[1.55] text-white/85">
+                                    소노 리조트 우대 + GC헬스케어, 다 쓰고도 그대로 돌려받는
+                                    <br />
+                                    밀리패스 회원 전용 안심 라이프케어 솔루션
                                 </p>
-                                <p className="mt-1.5 text-xs sm:text-[13px] text-white/80 leading-relaxed">
-                                    국내 대표 토탈 라이프케어 브랜드 소노아임레디가 제안하는 프리미엄 라이프케어 솔루션
+
+                                <p className="mt-3 text-[13px] sm:text-[15px] font-extrabold text-[#f5c451] tracking-tight">
+                                    소노아임레디 더 해피 450 ONE
                                 </p>
+
                                 {hasPointBenefit && (
-                                    <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-bold text-[#93c5fd]">
+                                    <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-white/15 backdrop-blur-sm border border-white/20 text-xs font-bold text-[#f5c451]">
                                         <span>제휴 혜택:</span>
                                         <span className="text-white">{pointInfo}</span>
                                     </div>
                                 )}
 
-                                <div className="mt-3.5 flex flex-wrap gap-1.5">
-                                    <span className="px-2.5 py-1 rounded-md bg-white/12 text-white text-[11px] font-bold border border-white/20 backdrop-blur-sm">
-                                        리조트 <b className="text-[#93c5fd]">우대혜택</b>
+                                <div className="mt-3 flex flex-wrap gap-1.5 sm:gap-2">
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0f172a]/70 backdrop-blur-md border border-white/15 text-[11px] sm:text-[12px] font-bold text-white/95">
+                                        <span className="text-[#f5c451] font-black">✓</span>
+                                        리조트 회원가 우대
                                     </span>
-                                    <span className="px-2.5 py-1 rounded-md bg-white/12 text-white text-[11px] font-bold border border-white/20 backdrop-blur-sm">
-                                        GC헬스케어 <b className="text-[#93c5fd]">연계</b>
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0f172a]/70 backdrop-blur-md border border-white/15 text-[11px] sm:text-[12px] font-bold text-white/95">
+                                        <span className="text-[#f5c451] font-black">✓</span>
+                                        GC헬스케어 제휴
                                     </span>
-                                    <span className="px-2.5 py-1 rounded-md bg-white/12 text-white text-[11px] font-bold border border-white/20 backdrop-blur-sm">
-                                        만기 <b className="text-[#93c5fd]">100% 환급</b>
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0f172a]/70 backdrop-blur-md border border-white/15 text-[11px] sm:text-[12px] font-bold text-white/95">
+                                        <span className="text-[#f5c451] font-black">✓</span>
+                                        만기 100% 전액 환급
                                     </span>
                                 </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setIsModalOpen(true)}
+                                    className="mt-4 w-full py-3.5 sm:py-4 px-5 rounded-xl bg-[#0d1a2d]/90 hover:bg-[#132540] active:scale-[0.99] border border-[#d4af37]/75 text-[#f5c451] font-extrabold text-[14px] sm:text-[16px] flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(0,0,0,0.4)] transition-all cursor-pointer"
+                                >
+                                    <span>밀리패스 전용 혜택 확인하고 신청하기</span>
+                                    <span aria-hidden="true">→</span>
+                                </button>
                             </div>
                         </div>
                     </div>
