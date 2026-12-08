@@ -106,7 +106,7 @@ export default function Happy450PassContent({
     const ctaText = isPremiumMallMode
         ? "프리미엄몰 접수 바로가기"
         : partnerMode
-          ? "가입 신청하기"
+          ? "편하게 상담만 받아보기"
           : "제휴 파트너 신청하기";
 
     const scrollToSection = (id: string) => {
