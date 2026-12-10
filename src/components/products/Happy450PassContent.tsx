@@ -101,6 +101,7 @@ export default function Happy450PassContent({
         pointInfo &&
             pointInfo.trim() !== "" &&
             !pointInfo.includes("없음") &&
+            !pointInfo.includes("포인트") &&
             pointInfo !== "0P" &&
             pointInfo !== "0포인트"
     );
@@ -535,7 +536,6 @@ export default function Happy450PassContent({
                                 </p>
                                 <div className="mt-2.5 pt-2.5 border-t border-[#e2e8f0] grid grid-cols-2 gap-1.5 text-[11px] font-semibold text-[#334155]">
                                     {[
-                                        "제휴몰 포인트 지급",
                                         "레디캐시 전환",
                                         "소노아임레디 멤버십",
                                         "납입금 100% 환급",
