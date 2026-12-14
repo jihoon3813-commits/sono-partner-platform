@@ -921,7 +921,13 @@ export default function InquiryModal({
                                             <p>
                                                 ㈜소노스테이션은 {isMilipassEvent || productType === "happy450" ? "더해피450 one" : "스마트케어"} 상품 가입을 위하여 성명, 연락처(이동전화/유선전화)를 수집·이용하며, 수집일로부터 30일 또는 목적 달성 시까지 보관합니다.
                                             </p>
-                                            <p>취급 위탁업체: 라이프앤조이, {partnerName || "파트너사"}, (주)효성ITX (상품 소개, 상담접수, 계약체결)</p>
+                                            <p>
+                                                취급 위탁업체:{" "}
+                                                {isMilipassEvent
+                                                    ? "라이프앤조이, (주)한국특수정보인증원, 한국보험금융(주), (주)효성ITX"
+                                                    : `라이프앤조이, ${partnerName || "파트너사"}, (주)효성ITX`}{" "}
+                                                (상품 소개, 상담접수, 계약체결)
+                                            </p>
                                         </div>
                                     </div>
                                 )}
@@ -1337,7 +1343,12 @@ export default function InquiryModal({
                                                 
                                                 <p className="font-bold text-[#6b7684] mb-1">2. 개인정보 취급업무 위탁 안내</p>
                                                 <ul className="space-y-0.5 list-none pl-0">
-                                                    <li>▷ 취급을 위탁받는 자(수탁업체) : 라이프앤조이, {partnerName || "파트너사"}, (주)효성ITX</li>
+                                                    <li>
+                                                        ▷ 취급을 위탁받는 자(수탁업체) :{" "}
+                                                        {isMilipassEvent
+                                                            ? "라이프앤조이, (주)한국특수정보인증원, 한국보험금융(주), (주)효성ITX"
+                                                            : `라이프앤조이, ${partnerName || "파트너사"}, (주)효성ITX`}
+                                                    </li>
                                                     <li>▷ 업무내용 : {displayWorkContent} 상품 소개, 상담접수, 계약체결</li>
                                                 </ul>
                                             </>
