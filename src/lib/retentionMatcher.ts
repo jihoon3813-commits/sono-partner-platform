@@ -118,19 +118,62 @@ export function computeMatchScore(record: any, app: any): number {
     return score;
 }
 
+interface PrecomputedApp {
+    app: any;
+    cleanName: string;
+    cleanDigits: string;
+}
+
+const BUCKET_META = new WeakMap<Map<string, any[]>, Map<string, PrecomputedApp[]>>();
+
 export function createApplicationBucketMap(applications: any[]): Map<string, any[]> {
     const map = new Map<string, any[]>();
+    const precomputedMap = new Map<string, PrecomputedApp[]>();
     if (!applications) return map;
 
     for (const app of applications) {
-        if (!app.customerPhone) continue;
-        const digits = String(app.customerPhone).replace(/[^0-9]/g, '');
-        if (digits.length < 2) continue;
-        const last2 = digits.slice(-2);
-        if (!map.has(last2)) map.set(last2, []);
-        map.get(last2)!.push(app);
+        if (!app.customerPhone || !app.customerName) continue;
+        const cleanDigits = String(app.customerPhone).replace(/[^0-9]/g, '');
+        if (cleanDigits.length < 2) continue;
+        const cleanName = String(app.customerName).replace(/\s+/g, '').trim();
+        if (!cleanName) continue;
+        const last2 = cleanDigits.slice(-2);
+
+        let bucket = map.get(last2);
+        if (!bucket) {
+            bucket = [];
+            map.set(last2, bucket);
+        }
+        bucket.push(app);
+
+        let pBucket = precomputedMap.get(last2);
+        if (!pBucket) {
+            pBucket = [];
+            precomputedMap.set(last2, pBucket);
+        }
+        pBucket.push({ app, cleanName, cleanDigits });
     }
+    BUCKET_META.set(map, precomputedMap);
     return map;
+}
+
+function matchCleanName(cleanExcel: string, excelHasStar: boolean, cleanApp: string): boolean {
+    if (cleanExcel === cleanApp) return true;
+    if (excelHasStar || cleanApp.includes('*')) {
+        if (cleanExcel.length === cleanApp.length) {
+            for (let i = 0; i < cleanExcel.length; i++) {
+                const c1 = cleanExcel[i];
+                const c2 = cleanApp[i];
+                if (c1 !== '*' && c2 !== '*' && c1 !== c2) return false;
+            }
+            return true;
+        }
+        if (cleanExcel.length === 2 && cleanExcel[1] === '*') return cleanApp.startsWith(cleanExcel[0]);
+        if (cleanExcel.length === 2 && cleanExcel[0] === '*') return cleanApp.endsWith(cleanExcel[1]);
+        if (cleanApp.length === 2 && cleanApp[1] === '*') return cleanExcel.startsWith(cleanApp[0]);
+        if (cleanApp.length === 2 && cleanApp[0] === '*') return cleanExcel.endsWith(cleanApp[1]);
+    }
+    return false;
 }
 
 export function findBestMatchingApplication(
@@ -139,16 +182,59 @@ export function findBestMatchingApplication(
     bucketMap?: Map<string, any[]>
 ): any | null {
     if (!record || !applications || applications.length === 0) return null;
-    const suffix = extractPhoneSuffix(record.phone);
-    let candidates = applications;
-    if (bucketMap && suffix.length >= 2) {
-        candidates = bucketMap.get(suffix.slice(-2)) || [];
+
+    const cleanExcelName = String(record.customerName || "").replace(/\s+/g, '').trim();
+    const trimmedExcelPhone = String(record.phone || "").trim();
+    if (!cleanExcelName || !trimmedExcelPhone) return null;
+
+    const phoneHasStar = trimmedExcelPhone.includes('*');
+    let phoneSuffix = "";
+    let phonePrefix = "";
+    let fullExcelDigits = "";
+
+    if (phoneHasStar) {
+        const lastStarIdx = trimmedExcelPhone.lastIndexOf('*');
+        phoneSuffix = trimmedExcelPhone.slice(lastStarIdx + 1).replace(/[^0-9]/g, '');
+        if (phoneSuffix.length < 2) return null;
+        const firstStarIdx = trimmedExcelPhone.indexOf('*');
+        phonePrefix = trimmedExcelPhone.slice(0, firstStarIdx).replace(/[^0-9]/g, '');
+    } else {
+        fullExcelDigits = trimmedExcelPhone.replace(/[^0-9]/g, '');
+        if (fullExcelDigits.length < 2) return null;
+        phoneSuffix = fullExcelDigits;
     }
 
-    const matches = candidates.filter(app => {
-        if (!app.customerName || !app.customerPhone) return false;
-        return matchCustomerName(record.customerName, app.customerName) && matchPhone(record.phone, app.customerPhone);
-    });
+    const excelNameHasStar = cleanExcelName.includes('*');
+    const precomputedMap = bucketMap ? BUCKET_META.get(bucketMap) : undefined;
+
+    let matches: any[];
+    if (precomputedMap && phoneSuffix.length >= 2) {
+        const candidates = precomputedMap.get(phoneSuffix.slice(-2));
+        if (!candidates || candidates.length === 0) return null;
+        matches = [];
+        for (let i = 0; i < candidates.length; i++) {
+            const c = candidates[i];
+            if (!matchCleanName(cleanExcelName, excelNameHasStar, c.cleanName)) continue;
+            if (phoneHasStar) {
+                if (!c.cleanDigits.endsWith(phoneSuffix)) continue;
+                if (phonePrefix.length >= 2 && !c.cleanDigits.startsWith(phonePrefix)) continue;
+            } else if (fullExcelDigits.length >= 9) {
+                if (c.cleanDigits !== fullExcelDigits) continue;
+            } else {
+                if (!c.cleanDigits.endsWith(fullExcelDigits)) continue;
+            }
+            matches.push(c.app);
+        }
+    } else {
+        let candidates = applications;
+        if (bucketMap && phoneSuffix.length >= 2) {
+            candidates = bucketMap.get(phoneSuffix.slice(-2)) || [];
+        }
+        matches = candidates.filter(app => {
+            if (!app.customerName || !app.customerPhone) return false;
+            return matchCustomerName(record.customerName, app.customerName) && matchPhone(record.phone, app.customerPhone);
+        });
+    }
 
     if (matches.length === 0) return null;
     if (matches.length === 1) return matches[0];

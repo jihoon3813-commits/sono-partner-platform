@@ -37,6 +37,33 @@ export const getAllApplications = query({
     },
 });
 
+// 연체 관리 매칭용 경량 신청서 조회 (전자서명/계약데이터 등 대용량 필드 및 중복 플래그 계산 제외)
+export const getApplicationsForRetentionMatching = query({
+    handler: async (ctx) => {
+        const apps = await ctx.db.query("applications").order("asc").collect();
+        const result = [];
+        for (const a of apps) {
+            if (!a.customerName || !a.customerPhone) continue;
+            result.push({
+                _id: a._id,
+                _creationTime: a._creationTime,
+                customerName: a.customerName,
+                customerPhone: a.customerPhone,
+                customerBirth: a.customerBirth,
+                partnerId: a.partnerId,
+                partnerName: a.partnerName,
+                products: a.products,
+                productType: a.productType,
+                planType: a.planType,
+                createdAt: a.createdAt,
+                registrationDate: a.registrationDate,
+                contractDate: a.contractDate,
+            });
+        }
+        return result;
+    },
+});
+
 
 
 export const getApplicationsByPartnerId = query({
