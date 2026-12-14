@@ -5,6 +5,7 @@ import Link from "next/link";
 import "./maeum.css";
 import MaeumEcontractDrawer from "./MaeumEcontractDrawer";
 import MaeumConsultDrawer from "./MaeumConsultDrawer";
+import MaeumNaverBlogSection from "./MaeumNaverBlogSection";
 import {
     LandingGiftBottom,
     LandingGiftOverlays,
@@ -1351,11 +1352,14 @@ export default function MaeumContent({
                 </section>
                 */}
 
-                {/* 07. FAQ */}
+                {/* 07. Naver Blog */}
+                <MaeumNaverBlogSection />
+
+                {/* 08. FAQ */}
                 <section id="faq">
                     <div className="wrap">
                         <div className="center">
-                            <div className="eyebrow chapter"><span className="chapter-no">07</span>가입 전 확인사항</div>
+                            <div className="eyebrow chapter"><span className="chapter-no">08</span>가입 전 확인사항</div>
                             <h2>가입 전, 꼭 알아두세요.</h2>
                         </div>
                         <div className="faq">

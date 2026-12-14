@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import "./maeum-econtract.css";
 import type { MaeumGiftItem } from "./MaeumGiftEventSection";
+import { getCurrentLandingContext } from "@/lib/landingInfo";
 
 export type Happy450MiliUnit = "1" | "2" | "3" | "consult";
 
@@ -189,6 +190,7 @@ export default function Happy450MiliConsultDrawer({
                         inquiry.trim() ||
                         `${productType} 군장병 전용 상담 신청 (${selectedUnitInfo.label} / ${target})`,
                     accessPath: "H",
+                    ...getCurrentLandingContext(),
                     selectedGift: activeGift?.name || "",
                     selectedGiftId: activeGift?._id || "",
                 }),

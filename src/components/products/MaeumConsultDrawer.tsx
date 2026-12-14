@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import "./maeum-econtract.css";
 import type { MaeumGiftItem } from "./MaeumGiftEventSection";
+import { getCurrentLandingContext } from "@/lib/landingInfo";
 
 interface MaeumConsultDrawerProps {
     isOpen: boolean;
@@ -160,6 +161,7 @@ export default function MaeumConsultDrawer({
                     preferredTime,
                     inquiry: inquiry.trim() || `${productNamePrefix} ${plan} 빠른 상담 신청 (${target})`,
                     accessPath: "H",
+                    ...getCurrentLandingContext(),
                     selectedGift: activeGift?.name || "",
                     selectedGiftId: activeGift?._id || "",
                 }),

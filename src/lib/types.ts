@@ -71,6 +71,8 @@ export interface Application {
     preferredContactTime: string;
     inquiry: string;
     accessPath?: string;
+    landingKey?: string;
+    landingUrl?: string;
     status: ApplicationStatus;
     assignedTo: string;
     createdAt: string;

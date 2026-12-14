@@ -4,6 +4,7 @@ import { useState, useEffect, use, useRef, Suspense } from "react";
 import { useQuery } from "convex/react";
 import { api } from "../../../../../convex/_generated/api";
 import { useSearchParams } from "next/navigation";
+import { getCurrentLandingContext } from "@/lib/landingInfo";
 
 interface DaumPostcodeData {
     address: string;
@@ -211,6 +212,8 @@ function InquiryPageContent({ params }: { params: Promise<{ partnerId: string }>
                     addressDetail: formData.addressDetail,
                     preferredTime: formData.preferredTime,
                     inquiry: formData.inquiry,
+                    accessPath: "H",
+                    ...getCurrentLandingContext("partner-inquiry"),
                 }),
             });
 

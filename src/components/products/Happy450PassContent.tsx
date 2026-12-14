@@ -220,8 +220,12 @@ export default function Happy450PassContent({
                                     <span className="text-[#f5c451]">100% 환급!</span>
                                 </h1>
 
+                                <p className="mt-1.5 text-[11px] sm:text-[12px] font-medium text-white/75">
+                                    ※ 만기 100% 환급은 만기 납입 후 익월 해약 또는 서비스 미이용 조건
+                                </p>
+
                                 <p className="mt-2.5 text-[13px] sm:text-[15px] font-medium leading-[1.55] text-white/85">
-                                    소노 리조트 우대 + GC헬스케어, 다 쓰고도 그대로 돌려받는
+                                    소노호텔앤리조트 우대 혜택 + GC헬스케어, 다 쓰고도 그대로 돌려받는
                                     <br />
                                     {isNewLanding
                                         ? "프리미엄 안심 라이프케어 솔루션"
@@ -301,11 +305,10 @@ export default function Happy450PassContent({
                                     </span>
                                 </div>
                                 <p className="text-[#334155] text-xs font-medium leading-relaxed">
-                                    자동이체 등록 시 전월실적 무관{" "}
+                                    납입금 자동이체 및 전월실적 달성 시{" "}
                                     <span className="text-[#1d4ed8] font-bold underline underline-offset-4">
-                                        2회차까지 월 12,000원 할인
+                                        최대 월 19,000원 할인
                                     </span>
-                                    (매월 최대 19,000원 할인)
                                 </p>
                                 <p className="mt-2 pt-2 border-t border-[#e2e8f0] text-[11px] text-[#64748b]">
                                     자세한 조건 확인하기
@@ -376,7 +379,7 @@ export default function Happy450PassContent({
                             },
                             {
                                 title: "BENEFIT 02",
-                                name: "8대 하이브리드 서비스 전환 보장",
+                                name: "하이브리드 서비스 전환 보장",
                                 desc: "어학연수, 웨딩, 리빙, 골프, 크루즈, 여행 등 언제든지 다른 서비스로 전환 이용 가능합니다.",
                                 image: "/images/benefits/benefit_hybrid.png",
                             },
@@ -975,8 +978,8 @@ export default function Happy450PassContent({
                                             <>
                                                 헌화용 국화 30송이, 꽃바구니 2개
                                                 <br />
-                                                <span className="text-[#dc2626] font-bold">
-                                                    (제단 꽃장식 제외)
+                                                <span className="text-[#1d4ed8] font-bold">
+                                                    생화 제단장식 제공
                                                 </span>
                                             </>
                                         ),
@@ -1083,7 +1086,7 @@ export default function Happy450PassContent({
                                 🛡️ 전국 소노 전문 장례식장 연계 우대
                             </span>
                             <span className="bg-white/10 px-2.5 py-1 rounded">
-                                👥 지도사 2인 &amp; 의전도우미 4인 밀착 케어
+                                👥 지도사 2인 &amp; 의전도우미 5인 밀착 케어
                             </span>
                         </div>
                         <div className="mt-4 bg-white/5 rounded-lg p-3.5 text-center border border-white/10">
@@ -2280,9 +2283,11 @@ export default function Happy450PassContent({
                 partnerName={partnerName}
                 partnerId={partnerId}
                 productType="happy450"
+                initialUnit="1"
                 showProductSelect={false}
                 isPremiumMallMode={isPremiumMallMode}
                 isMilipassEvent={!isNewLanding}
+                landingKey={landingKey}
                 variant="drawer"
                 gifts={giftState.gifts}
                 selectedGiftId={giftState.selectedGiftId}

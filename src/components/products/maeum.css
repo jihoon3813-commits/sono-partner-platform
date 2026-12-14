@@ -4084,3 +4084,540 @@
         justify-content: center;
     }
 }
+
+/* Naver Blog Section */
+.maeum-wrapper .naver-blog-section {
+    background: #fffefb;
+    padding: 80px 0 88px;
+    border-top: 1px solid var(--line);
+}
+
+.maeum-wrapper .blog-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 36px;
+}
+
+.maeum-wrapper .blog-head h2 {
+    margin: 14px 0 12px;
+}
+
+.maeum-wrapper .blog-head .sectiondesc {
+    margin: 0;
+    max-width: 600px;
+}
+
+.maeum-wrapper .blog-head-actions {
+    flex-shrink: 0;
+}
+
+.maeum-wrapper .blog-portal-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 20px;
+    border-radius: 10px;
+    background: var(--navy);
+    color: #fffefa;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.maeum-wrapper .blog-portal-btn:hover {
+    background: #102c2c;
+    transform: translateY(-2px);
+}
+
+.maeum-wrapper .blog-naver-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: #03c75a;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0;
+}
+
+.maeum-wrapper .blog-featured-card {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    background: #ffffff;
+    border: 1px solid #dbe3d6;
+    border-radius: 16px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    margin-bottom: 22px;
+    box-shadow: 0 10px 28px rgba(23, 59, 59, 0.05);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.maeum-wrapper .blog-featured-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 36px rgba(23, 59, 59, 0.09);
+    border-color: rgba(49, 109, 96, 0.45);
+}
+
+.maeum-wrapper .blog-featured-media {
+    position: relative;
+    min-height: 240px;
+    background: #eef3ee;
+    overflow: hidden;
+}
+
+.maeum-wrapper .blog-featured-body {
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.maeum-wrapper .blog-featured-body h3 {
+    margin: 12px 0 10px;
+    font-size: 22px;
+    line-height: 1.42;
+    font-weight: 800 !important;
+    color: var(--navy);
+}
+
+.maeum-wrapper .blog-featured-body p {
+    margin: 0 0 18px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.maeum-wrapper .blog-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.maeum-wrapper .blog-card {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #dbe3d6;
+    border-radius: 14px;
+    overflow: hidden;
+    text-decoration: none;
+    text-align: left;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.maeum-wrapper .blog-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px rgba(23, 59, 59, 0.08);
+    border-color: rgba(49, 109, 96, 0.45);
+}
+
+.maeum-wrapper .blog-card-media {
+    position: relative;
+    width: 136px;
+    flex-shrink: 0;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    background: #eef3ee;
+    overflow: hidden;
+}
+
+.maeum-wrapper .blog-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.maeum-wrapper .blog-featured-card:hover .blog-thumb-img,
+.maeum-wrapper .blog-card:hover .blog-thumb-img {
+    transform: scale(1.03);
+}
+
+.maeum-wrapper .blog-thumb-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #eef4f0 0%, #e1ebe4 100%);
+    color: var(--teal);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.maeum-wrapper .blog-naver-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #03c75a;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0;
+}
+
+.maeum-wrapper .blog-card-index {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(23, 59, 59, 0.82);
+    color: #fffefa;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+.maeum-wrapper .blog-card-body {
+    padding: 2px 2px 2px 0;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.maeum-wrapper .blog-meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.maeum-wrapper .blog-new-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #03c75a;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.maeum-wrapper .blog-cat-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #eef4f0;
+    color: var(--teal);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.maeum-wrapper .blog-date {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0;
+}
+
+.maeum-wrapper .blog-card-body h3 {
+    margin: 10px 0 8px;
+    font-size: 16px;
+    line-height: 1.48;
+    font-weight: 700 !important;
+    color: var(--navy);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.maeum-wrapper .blog-card-body p {
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+}
+
+.maeum-wrapper .blog-read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--teal);
+    margin-top: auto;
+}
+
+.maeum-wrapper .blog-loading .blog-skeleton {
+    border-radius: 14px;
+    background: linear-gradient(90deg, #eff3ee 25%, #e5ebe4 50%, #eff3ee 75%);
+    background-size: 200% 100%;
+    animation: blogShimmer 1.4s infinite linear;
+}
+
+.maeum-wrapper .blog-loading .blog-skeleton.featured {
+    height: 240px;
+    margin-bottom: 22px;
+}
+
+.maeum-wrapper .blog-loading .blog-skeleton.card {
+    height: 168px;
+}
+
+@keyframes blogShimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.maeum-wrapper .blog-empty {
+    background: #ffffff;
+    border: 1px solid #dbe3d6;
+    border-radius: 14px;
+    padding: 36px 24px;
+    text-align: center;
+}
+
+.maeum-wrapper .blog-empty p {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+@media (max-width: 960px) {
+    .maeum-wrapper .blog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .maeum-wrapper .blog-card {
+        gap: 14px;
+        padding: 14px;
+    }
+
+    .maeum-wrapper .blog-card-media {
+        width: 112px;
+    }
+}
+
+@media (max-width: 760px) {
+    .maeum-wrapper .naver-blog-section {
+        padding: 56px 0 64px;
+    }
+
+    .maeum-wrapper .blog-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .maeum-wrapper .blog-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .maeum-wrapper .blog-card-media {
+        width: 104px;
+    }
+
+    .maeum-wrapper .blog-modal {
+        max-height: 92vh;
+        border-radius: 14px;
+    }
+
+    .maeum-wrapper .blog-modal-header,
+    .maeum-wrapper .blog-modal-body,
+    .maeum-wrapper .blog-modal-footer {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .maeum-wrapper .blog-modal-title {
+        font-size: 20px;
+    }
+}
+
+/* Naver Blog Modal */
+.maeum-wrapper .blog-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(16, 40, 40, 0.58);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.maeum-wrapper .blog-modal {
+    width: 100%;
+    max-width: 760px;
+    max-height: 88vh;
+    background: #fffefb;
+    border: 1px solid #dbe3d6;
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(10, 28, 28, 0.28);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.maeum-wrapper .blog-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--line);
+    background: #f8faf7;
+}
+
+.maeum-wrapper .blog-modal-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.maeum-wrapper .blog-modal-close:hover {
+    background: #eef3ee;
+}
+
+.maeum-wrapper .blog-modal-body {
+    padding: 26px 28px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.maeum-wrapper .blog-modal-title {
+    margin: 0 0 22px;
+    font-size: 24px;
+    line-height: 1.42;
+    font-weight: 800 !important;
+    color: var(--navy);
+}
+
+.maeum-wrapper .blog-modal-loading-msg {
+    margin: 0 0 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--teal);
+}
+
+.maeum-wrapper .blog-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.maeum-wrapper .blog-modal-heading {
+    margin: 10px 0 2px;
+    font-size: 18px;
+    line-height: 1.45;
+    font-weight: 700 !important;
+    color: var(--navy);
+}
+
+.maeum-wrapper .blog-modal-paragraph {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.85;
+    color: var(--ink);
+    white-space: pre-line;
+}
+
+.maeum-wrapper .blog-modal-quote {
+    margin: 6px 0;
+    padding: 14px 18px;
+    border-left: 3px solid var(--teal);
+    background: #f3f7f4;
+    border-radius: 0 10px 10px 0;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--navy);
+    white-space: pre-line;
+}
+
+.maeum-wrapper .blog-modal-hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 8px 0;
+}
+
+.maeum-wrapper .blog-modal-figure {
+    margin: 6px 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #f4f7f4;
+}
+
+.maeum-wrapper .blog-modal-figure img {
+    display: block;
+    width: 100%;
+    max-height: 460px;
+    object-fit: contain;
+    margin: 0 auto;
+}
+
+.maeum-wrapper .blog-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 28px;
+    border-top: 1px solid var(--line);
+    background: #f8faf7;
+}
+
+.maeum-wrapper .blog-modal-close-btn {
+    padding: 11px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.maeum-wrapper .blog-modal-close-btn:hover {
+    background: #eef3ee;
+}

@@ -34,6 +34,8 @@ export async function POST(request: Request) {
             accessPath,
             selectedGift,
             selectedGiftId,
+            landingKey,
+            landingUrl,
         } = body;
 
         const partnerId = (rawPartnerId || "").trim() || "ADMIN";
@@ -109,6 +111,8 @@ export async function POST(request: Request) {
             preferredContactTime: preferredTime || '',
             inquiry,
             accessPath,
+            landingKey: landingKey || '',
+            landingUrl: landingUrl || '',
             selectedGift: selectedGift || '',
             selectedGiftId: selectedGiftId || '',
             status: '접수대기',

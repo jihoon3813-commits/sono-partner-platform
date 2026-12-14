@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import type { MaeumGiftItem } from "./products/MaeumGiftEventSection";
+import { getCurrentLandingContext } from "@/lib/landingInfo";
 
 interface DaumPostcodeData {
     address: string;
@@ -30,6 +31,7 @@ interface InquiryModalProps {
     selectedGiftId?: string;
     onSelectGiftId?: (id: string) => void;
     isMilipassEvent?: boolean;
+    landingKey?: string;
 }
 
 const SMARTCARE_PRODUCT_TYPES = ["smartcare", "스마트케어", "스마트 케어", "스마트케어(광고)"];
@@ -59,6 +61,7 @@ export default function InquiryModal({
     selectedGiftId = "",
     onSelectGiftId,
     isMilipassEvent = false,
+    landingKey = "",
 }: InquiryModalProps) {
     // Convex 실시간 제품 정보 쿼리
     const rawProductsData = useQuery(api.products.get);
@@ -126,8 +129,13 @@ export default function InquiryModal({
                 const cp = filteredCareProducts.find(c => c._id === initialPlanId);
                 if (cp) setSelectedUnit(cp.slotCount.toString());
             } else if (initialUnit) {
-                setSelectedUnit(initialUnit);
-                const cp = filteredCareProducts.find(c => c.slotCount === Number(initialUnit));
+                const isHappy450Init = ["happy450", "더 해피 450", "더 해피 450 ONE"].includes(productType);
+                const resolvedInitUnit =
+                    isHappy450Init && !["1", "2", "3"].includes(initialUnit)
+                        ? "1"
+                        : initialUnit;
+                setSelectedUnit(resolvedInitUnit);
+                const cp = filteredCareProducts.find(c => c.slotCount === Number(resolvedInitUnit));
                 if (cp) setSelectedPlanId(cp._id);
             } else if (filteredCareProducts.length > 0) {
                 setSelectedPlanId(filteredCareProducts[0]._id);
@@ -399,6 +407,7 @@ export default function InquiryModal({
                     preferredTime: formData.preferredTime,
                     inquiry: formData.inquiry,
                     accessPath: "H",
+                    ...getCurrentLandingContext(landingKey || (isMilipassEvent ? "happy450-pass" : undefined)),
                     selectedGift: activeGift?.name || "",
                     selectedGiftId: activeGift?._id || "",
                 }),
@@ -516,14 +525,10 @@ export default function InquiryModal({
                         {isMilipassEvent ? (
                             <div className="rounded-[18px] overflow-hidden shadow-lg border border-[#0b4f78]/30 bg-[#073654]">
                                 <img
-                                    src="https://res.cloudinary.com/lyjyvy54/image/upload/v1796707406/banner_lyqwny.png"
-                                    alt="소노리조트·오션월드 혜택 다 누리고 상담만 받아도 커피 쿠폰 100% 증정"
+                                    src="/images/happy450-pass/milipass-consult-banner.png"
+                                    alt="소노호텔앤리조트·오션월드 다 누리고 만기 시 100% 환급, 상담 완료하면 스타벅스 커피 쿠폰 전원 증정"
                                     className="w-full h-auto block"
                                 />
-                                <div className="px-4 py-2.5 bg-[#062940] border-t border-white/10 flex items-center justify-between gap-2 text-[11px] sm:text-xs text-[#e0f2fe]">
-                                    <span className="font-bold">☕ 상담 완료 시 커피 쿠폰 100% 전원 증정</span>
-                                    <span className="text-[#fde047] font-extrabold shrink-0">밀리패스 단독</span>
-                                </div>
                             </div>
                         ) : productType === "happy450" ? (
                             <div className="rounded-[18px] bg-gradient-to-br from-[#111c33] via-[#182642] to-[#1e3a6d] text-white p-5 shadow-lg">
@@ -531,7 +536,7 @@ export default function InquiryModal({
                                     1분 간편 접수 · 전문 플래너 안내
                                 </span>
                                 <h2 className="text-[19px] sm:text-[21px] font-extrabold leading-snug tracking-tight mb-1.5">
-                                    소노 리조트 · GC헬스케어 혜택과<br />만기 100% 환급을 한 번에
+                                    소노호텔앤리조트 · GC헬스케어 혜택과<br />만기 100% 환급을 한 번에
                                 </h2>
                                 <p className="text-xs sm:text-[13px] text-[#c7d5ea] leading-relaxed">
                                     간단한 정보만 남겨주시면, 더 해피 450 ONE 상품 혜택과
@@ -576,19 +581,6 @@ export default function InquiryModal({
                                 >
                                     확인
                                 </button>
-                            </div>
-                        ) : productType === "happy450" ? (
-                            <div className="rounded-[18px] bg-gradient-to-br from-[#111c33] via-[#182642] to-[#1e3a6d] text-white p-5 shadow-lg">
-                                <span className="inline-block px-2.5 py-1 rounded-full bg-[#6899de]/20 border border-[#6899de]/40 text-[#9bc0f5] text-[11px] font-extrabold tracking-tight mb-2.5">
-                                    1분 간편 접수 · 전문 플래너 안내
-                                </span>
-                                <h2 className="text-[19px] sm:text-[21px] font-extrabold leading-snug tracking-tight mb-1.5">
-                                    소노 리조트 · GC헬스케어 혜택과<br />만기 100% 환급을 한 번에
-                                </h2>
-                                <p className="text-xs sm:text-[13px] text-[#c7d5ea] leading-relaxed">
-                                    간단한 정보만 남겨주시면, 더 해피 450 ONE 상품 혜택과
-                                    구좌별 납입 조건을 친절하게 안내해 드립니다.
-                                </p>
                             </div>
                         ) : (
                             <form id="inquiry-drawer-form" onSubmit={handleSubmit} className="rounded-[18px] bg-[#f9fbfe] border border-[#cfd8e6] p-4 sm:p-5 space-y-4 shadow-sm break-keep">
@@ -693,6 +685,33 @@ export default function InquiryModal({
                                         })}
                                     </div>
                                 </div>
+
+                                {["happy450", "더 해피 450", "더 해피 450 ONE"].includes(formData.selectedProduct || productType) && (
+                                    <div>
+                                        <span className="block text-xs font-bold text-[#111c33] mb-1.5">
+                                            가입 구좌 선택 <span className="text-[#2563eb] font-extrabold">*</span>
+                                        </span>
+                                        <div className="grid grid-cols-3 gap-1.5">
+                                            {["1", "2", "3"].map((u) => {
+                                                const active = selectedUnit === u;
+                                                return (
+                                                    <button
+                                                        key={u}
+                                                        type="button"
+                                                        onClick={() => setSelectedUnit(u)}
+                                                        className={`py-2.5 px-2 rounded-[11px] border-[1.5px] text-xs font-bold transition-all cursor-pointer ${
+                                                            active
+                                                                ? "bg-[#e7edf5] border-[#1e3a6d] text-[#111c33] shadow-[0_0_0_1px_#1e3a6d_inset]"
+                                                                : "bg-white border-[#cfd8e6] text-[#526077] hover:border-[#6899de]"
+                                                        }`}
+                                                    >
+                                                        {u}구좌
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
 
                                 {isSmartCareCurrent && (
                                     <div className="space-y-3.5">

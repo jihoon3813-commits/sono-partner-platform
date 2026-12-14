@@ -77,6 +77,8 @@ export default defineSchema({
         preferredContactTime: v.optional(v.string()),
         inquiry: v.optional(v.string()),
         accessPath: v.optional(v.string()), // 'H' for Homepage, 'D' for Direct
+        landingKey: v.optional(v.string()), // 유입 랜딩 키 (예: happy450-pass, happy450-new, smartcare 등)
+        landingUrl: v.optional(v.string()), // 유입 랜딩 경로 (예: /products/happy450-pass)
         status: v.string(), // '접수', '상담중', '가입완료', '취소' 등
         assignedTo: v.optional(v.string()),
         createdAt: v.string(),

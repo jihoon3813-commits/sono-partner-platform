@@ -100,6 +100,8 @@ export const createApplication = mutation({
         status: v.optional(v.string()),
         assignedTo: v.optional(v.string()),
         accessPath: v.optional(v.string()),
+        landingKey: v.optional(v.string()),
+        landingUrl: v.optional(v.string()),
         selectedGift: v.optional(v.string()),
         selectedGiftId: v.optional(v.string()),
     },
@@ -340,6 +342,8 @@ export const createApplications = mutation({
             status: v.optional(v.string()),
             assignedTo: v.optional(v.string()),
             accessPath: v.optional(v.string()),
+        landingKey: v.optional(v.string()),
+        landingUrl: v.optional(v.string()),
         })),
     },
     handler: async (ctx, args) => {

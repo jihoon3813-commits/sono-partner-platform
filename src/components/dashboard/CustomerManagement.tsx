@@ -33,6 +33,7 @@ import {
     formatDateTime,
 } from "@/lib/dateUtils";
 import { formatBytes } from "@/lib/downloadUtils";
+import { resolveLandingInfo, LANDING_FILTER_OPTIONS } from "@/lib/landingInfo";
 import { formatPhoneNumber } from "@/lib/phoneUtils";
 import { generateFilledContractPdf, triggerPdfDownload, ContractFieldDef } from "@/lib/maeumPdf";
 import { isHappy450ForSheet } from "@/lib/googleSheetsUtils";
@@ -342,7 +343,9 @@ export default function CustomerManagement({
     // Filters
     const [statusFilter, setStatusFilter] = useState<string>(initialStatusFilter);
     const [productFilter, setProductFilter] = useState<string>("all");
+    const [landingFilter, setLandingFilter] = useState<string>("all");
     const [partnersFilter, setPartnersFilter] = useState<string>("all");
+    const [landingModalApp, setLandingModalApp] = useState<Application | null>(null);
     const [_internalDateFilter, _setInternalDateFilter] = useState<string>("all");
     const [_internalCustomStartDate, _setInternalCustomStartDate] = useState("");
     const [_internalCustomEndDate, _setInternalCustomEndDate] = useState("");
@@ -373,6 +376,7 @@ export default function CustomerManagement({
         searchTerm,
         statusFilter,
         productFilter,
+        landingFilter,
         partnersFilter,
         dateFilter,
         customStartDate,
@@ -644,12 +648,13 @@ export default function CustomerManagement({
         initialFiltered.forEach((app) => {
             const appProductLabel = getProductTypeLabel(app.productType);
             if (productFilter !== "all" && appProductLabel !== productFilter) return;
+            if (landingFilter !== "all" && resolveLandingInfo(app).key !== landingFilter) return;
             counts.all = (counts.all || 0) + 1;
             const st = getDisplayStatus(app.status || "접수대기");
             counts[st] = (counts[st] || 0) + 1;
         });
         return counts;
-    }, [initialFiltered, productFilter, currentUser?.role]);
+    }, [initialFiltered, productFilter, landingFilter, currentUser?.role]);
 
     // 2. Status & Product Filter
     const filteredApplications = initialFiltered.filter((app) => {
@@ -664,8 +669,13 @@ export default function CustomerManagement({
         const appProductLabel = getProductTypeLabel(app.productType);
         const productMatch =
             productFilter === "all" || appProductLabel === productFilter;
+        if (!productMatch) return false;
 
-        return productMatch;
+        if (landingFilter !== "all" && resolveLandingInfo(app).key !== landingFilter) {
+            return false;
+        }
+
+        return true;
     });
 
     // 3. Sorting logic
@@ -886,6 +896,7 @@ export default function CustomerManagement({
         searchTerm !== "" ||
         statusFilter !== "all" ||
         productFilter !== "all" ||
+        landingFilter !== "all" ||
         partnersFilter !== "all" ||
         dateFilter !== "all";
 
@@ -893,6 +904,7 @@ export default function CustomerManagement({
         setSearchTerm("");
         setStatusFilter("all");
         setProductFilter("all");
+        setLandingFilter("all");
         setPartnersFilter("all");
         setDateFilter("all");
         setCustomStartDate("");
@@ -937,6 +949,7 @@ export default function CustomerManagement({
                             />
                         </th>
                         <th className="text-center w-[54px]">경로</th>
+                        <th className="text-center w-[96px]">유입 랜딩</th>
                         <th className="text-center w-[56px]">No.</th>
                         <th className="w-[125px]">접수 일시</th>
                         <th>상위 파트너</th>
@@ -1061,6 +1074,35 @@ export default function CustomerManagement({
                                         >
                                             {app.accessPath || "D"}
                                         </span>
+                                    </td>
+                                    <td
+                                        className="text-center"
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        {(() => {
+                                            const landing = resolveLandingInfo(app);
+                                            const toneClasses: Record<string, string> = {
+                                                amber: "bg-[#fef3c7] text-[#92400e] border-[#f59e0b]/40 hover:bg-[#fde68a]",
+                                                blue: "bg-[#dbeafe] text-[#1e40af] border-[#3b82f6]/40 hover:bg-[#bfdbfe]",
+                                                teal: "bg-[#ccfbf1] text-[#115e59] border-[#14b8a6]/40 hover:bg-[#99f6e4]",
+                                                navy: "bg-[#e2e8f0] text-[#1e293b] border-[#64748b]/40 hover:bg-[#cbd5e1]",
+                                                purple: "bg-[#ede9fe] text-[#5b21b6] border-[#8b5cf6]/40 hover:bg-[#ddd6fe]",
+                                                green: "bg-[#dcfce7] text-[#166534] border-[#22c55e]/40 hover:bg-[#bbf7d0]",
+                                                gray: "bg-[#f1f5f9] text-[#475569] border-[#cbd5e1] hover:bg-[#e2e8f0]",
+                                            };
+                                            return (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setLandingModalApp(app)}
+                                                    title={`${landing.label}${landing.url ? ` (${landing.url})` : ""} · 클릭하여 유입 정보 보기`}
+                                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                                                        toneClasses[landing.tone] || toneClasses.gray
+                                                    }`}
+                                                >
+                                                    <span>{landing.shortLabel}</span>
+                                                </button>
+                                            );
+                                        })()}
                                     </td>
                                     <td className="text-center text-xs text-[#788699] font-mono tabular-nums">
                                         {sortedApplications.length -
@@ -2010,6 +2052,20 @@ export default function CustomerManagement({
                                 ))}
                             </select>
 
+                            {/* 유입 랜딩 선택 */}
+                            <select
+                                value={landingFilter}
+                                onChange={(e) => setLandingFilter(e.target.value)}
+                                className="adm-select"
+                                aria-label="유입 랜딩 필터"
+                            >
+                                {LANDING_FILTER_OPTIONS.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                    </option>
+                                ))}
+                            </select>
+
                             {/* 파트너 선택 (어드민) */}
                             {isAdmin && partners.length > 0 && (
                                 <select
@@ -2204,6 +2260,183 @@ export default function CustomerManagement({
             )}
 
             {isWidget && renderTable()}
+
+            {landingModalApp && (() => {
+                const landing = resolveLandingInfo(landingModalApp);
+                const fullUrl =
+                    landing.url && typeof window !== "undefined"
+                        ? `${window.location.origin}${landing.url}`
+                        : landing.url;
+                const toneBadge: Record<string, string> = {
+                    amber: "bg-[#fef3c7] text-[#92400e] border-[#f59e0b]/40",
+                    blue: "bg-[#dbeafe] text-[#1e40af] border-[#3b82f6]/40",
+                    teal: "bg-[#ccfbf1] text-[#115e59] border-[#14b8a6]/40",
+                    navy: "bg-[#e2e8f0] text-[#1e293b] border-[#64748b]/40",
+                    purple: "bg-[#ede9fe] text-[#5b21b6] border-[#8b5cf6]/40",
+                    green: "bg-[#dcfce7] text-[#166534] border-[#22c55e]/40",
+                    gray: "bg-[#f1f5f9] text-[#475569] border-[#cbd5e1]",
+                };
+                return (
+                    <div
+                        className="fixed inset-0 z-[1050] bg-[#0b1220]/50 backdrop-blur-[2px] flex items-center justify-center p-4"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="유입 랜딩 상세 정보"
+                        onClick={() => setLandingModalApp(null)}
+                    >
+                        <div
+                            className="w-full max-w-[460px] rounded-2xl bg-white border border-[#d8e1ec] shadow-2xl overflow-hidden text-[#13294b]"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="px-5 py-4 bg-[#f8fafc] border-b border-[#e2e8f0] flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    <span className="text-sm font-black text-[#0f172a]">
+                                        유입 랜딩 상세 정보
+                                    </span>
+                                    <span
+                                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${
+                                            toneBadge[landing.tone] || toneBadge.gray
+                                        }`}
+                                    >
+                                        {landing.label}
+                                    </span>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setLandingModalApp(null)}
+                                    className="text-xs font-bold text-[#64748b] hover:text-[#0f172a] px-2 py-1 rounded-lg hover:bg-[#e2e8f0]/60 cursor-pointer"
+                                >
+                                    닫기 ✕
+                                </button>
+                            </div>
+
+                            <div className="p-5 space-y-4 text-xs">
+                                <div className="rounded-xl bg-[#f8fafc] border border-[#e2e8f0] p-3.5 space-y-2">
+                                    <div className="flex justify-between gap-2">
+                                        <span className="text-[#64748b] font-semibold">고객명</span>
+                                        <span className="font-bold text-[#0f172a]">
+                                            {landingModalApp.customerName || "-"}
+                                        </span>
+                                    </div>
+                                    <div className="flex justify-between gap-2">
+                                        <span className="text-[#64748b] font-semibold">연락처</span>
+                                        <span className="font-mono font-semibold text-[#0f172a]">
+                                            {landingModalApp.customerPhone || "-"}
+                                        </span>
+                                    </div>
+                                    <div className="flex justify-between gap-2">
+                                        <span className="text-[#64748b] font-semibold">접수번호</span>
+                                        <span className="font-mono text-[#475569]">
+                                            {landingModalApp.applicationNo}
+                                        </span>
+                                    </div>
+                                    <div className="flex justify-between gap-2">
+                                        <span className="text-[#64748b] font-semibold">접수일시</span>
+                                        <span className="tabular-nums text-[#475569]">
+                                            {formatDateTime(
+                                                landingModalApp.createdAt,
+                                                (landingModalApp as any)._creationTime
+                                            )}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="rounded-xl border border-[#dbe4f0] bg-[#f4f7fb] p-3.5 space-y-2.5">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[#64748b] font-semibold">랜딩 구분</span>
+                                        <span className="font-extrabold text-[#0f172a]">
+                                            {landing.label}
+                                            {landing.key && (
+                                                <span className="ml-1.5 font-mono text-[11px] font-semibold text-[#64748b]">
+                                                    ({landing.key})
+                                                </span>
+                                            )}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[#64748b] font-semibold">설명</span>
+                                        <span className="text-right text-[#334155]">
+                                            {landing.description}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[#64748b] font-semibold">접속 경로</span>
+                                        <span className="font-bold text-[#0f172a]">
+                                            {landingModalApp.accessPath === "H"
+                                                ? "홈페이지 유입 (H)"
+                                                : "직접 등록 (D)"}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[#64748b] font-semibold">가입 상품</span>
+                                        <span className="font-bold text-[#0f172a]">
+                                            {getProductTypeLabel(landingModalApp.productType)}
+                                        </span>
+                                    </div>
+                                    <div className="pt-2 border-t border-[#dbe4f0] space-y-1.5">
+                                        <span className="block text-[#64748b] font-semibold">
+                                            유입 URL 경로
+                                        </span>
+                                        {landing.url ? (
+                                            <div className="flex items-center justify-between gap-2 bg-white border border-[#cbd5e1] rounded-lg px-2.5 py-1.5">
+                                                <span className="font-mono text-[11px] text-[#1e3a6d] truncate">
+                                                    {landing.url}
+                                                </span>
+                                                <div className="flex items-center gap-1.5 shrink-0">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            navigator.clipboard?.writeText(fullUrl || landing.url);
+                                                        }}
+                                                        className="px-2 py-0.5 rounded bg-[#f1f5f9] hover:bg-[#e2e8f0] text-[#334155] font-bold text-[10px] cursor-pointer"
+                                                    >
+                                                        복사
+                                                    </button>
+                                                    <a
+                                                        href={landing.url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="px-2 py-0.5 rounded bg-[#13294b] hover:bg-[#1e3a6d] text-white font-bold text-[10px]"
+                                                    >
+                                                        열기 ↗
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <p className="text-[11px] text-[#64748b]">
+                                                {landing.isInferred
+                                                    ? "유입 URL 기록 기능 도입 이전의 기존 접수 건입니다."
+                                                    : "기록된 유입 URL 경로가 없습니다."}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="px-5 py-3.5 bg-[#f8fafc] border-t border-[#e2e8f0] flex items-center justify-end gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        const target = landingModalApp;
+                                        setLandingModalApp(null);
+                                        setSelectedApp(target);
+                                    }}
+                                    className="px-3.5 py-2 rounded-lg bg-[#13294b] hover:bg-[#1e3a6d] text-white text-xs font-bold cursor-pointer"
+                                >
+                                    고객 상세 정보 보기
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setLandingModalApp(null)}
+                                    className="px-3.5 py-2 rounded-lg border border-[#cbd5e1] bg-white hover:bg-[#f1f5f9] text-[#334155] text-xs font-bold cursor-pointer"
+                                >
+                                    닫기
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                );
+            })()}
 
             {activeSelectedApp && (
                 <CustomerDetailModal

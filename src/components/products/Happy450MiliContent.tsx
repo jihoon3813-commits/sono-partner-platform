@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Footer } from "@/components/layout";
+import { getCurrentLandingContext } from "@/lib/landingInfo";
 import ImportantNotice from "@/components/common/ImportantNotice";
 import { hybridDetails } from "./Happy450Content";
 import Happy450MiliConsultDrawer, {
@@ -213,6 +214,7 @@ export default function Happy450MiliContent({
                     preferredTime: inlineCallTime,
                     inquiry: `더 해피 450 ONE(밀리) 군장병 상담 신청 (${inlineTopic} / ${inlineUnit === "consult" ? "상담 후 결정" : `${inlineUnit}구좌`})`,
                     accessPath: "H",
+                    ...getCurrentLandingContext("happy450-mili"),
                     selectedGift: activeGift?.name || "",
                     selectedGiftId: activeGift?._id || "",
                 }),

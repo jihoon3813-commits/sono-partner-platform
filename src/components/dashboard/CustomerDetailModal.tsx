@@ -17,6 +17,7 @@ import { GoogleSyncBadge, isCustomerGoogleSynced } from "./GoogleSyncBadge";
 import { Application, ApplicationStatus } from "@/lib/types";
 import { getStatusBadgeProps } from "@/lib/statusUtils";
 import { formatDateTime } from "@/lib/dateUtils";
+import { resolveLandingInfo } from "@/lib/landingInfo";
 import RecordingModal from "./RecordingModal";
 import AdminDrawer from "./AdminDrawer";
 import { AdminIcon } from "./AdminIcons";
@@ -1786,6 +1787,24 @@ export default function CustomerDetailModal({
                                         {application.accessPath === "H"
                                             ? "홈페이지 (H)"
                                             : "직접등록 (D)"}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>유입 랜딩</dt>
+                                    <dd>
+                                        {(() => {
+                                            const landing = resolveLandingInfo(application);
+                                            return (
+                                                <span>
+                                                    {landing.label}
+                                                    {landing.url && (
+                                                        <span className="ml-1.5 font-mono text-[11px] text-[#64748b]">
+                                                            ({landing.url})
+                                                        </span>
+                                                    )}
+                                                </span>
+                                            );
+                                        })()}
                                     </dd>
                                 </div>
                                 <div>
