@@ -139,7 +139,6 @@ const ApplianceShortcutSlide = ({ allAppliances }: { allAppliances: Appliance[] 
 };
 
 export default function SmartCareLecturePage() {
-    const [modalUrl, setModalUrl] = useState<string | null>(null);
     const [showPromoModal, setShowPromoModal] = useState<boolean>(false);
 
     const productsData = useQuery(api.products.get);
@@ -970,26 +969,24 @@ export default function SmartCareLecturePage() {
                             </div>
                             <div className="grid grid-cols-4 gap-4">
                                 {[
-                                    { title: "여행", img: "https://raw.githubusercontent.com/jihoon3813-commits/img_sono/main/photo_best02_product01.jpg", url: "https://www.sonoimready.com/front/sc/chgServList?prdctCd=%EC%97%AC%ED%96%89" },
-                                    { title: "크루즈", img: "https://raw.githubusercontent.com/jihoon3813-commits/img_sono/main/photo_best02_product09.jpg", url: "https://www.sonoimready.com/front/sc/chgServList?prdctCd=%ED%81%AC%EB%A3%A8%EC%A6%88" },
-                                    { title: "골프", img: "https://raw.githubusercontent.com/jihoon3813-commits/img_sono/main/photo_best02_product02.jpg", url: "https://www.sonoimready.com/front/sc/chgServList?prdctCd=%EA%B3%A8%ED%94%84" },
-                                    { title: "교육/어학연수", img: "https://raw.githubusercontent.com/jihoon3813-commits/img_sono/main/photo_best02_product04.jpg", url: "https://www.sonoimready.com/front/sc/chgServList?prdctCd=%EA%B5%90%EC%9C%A1/%EC%96%B4%ED%95%99%EC%97%B0%EC%88%98" },
-                                    { title: "웨딩", img: "https://raw.githubusercontent.com/jihoon3813-commits/img_sono/main/photo_best02_product06.jpg", url: "https://www.sonoimready.com/front/sc/chgServList?prdctCd=%EC%9B%A8%EB%94%A9" },
-                                    { title: "리빙", img: "https://raw.githubusercontent.com/jihoon3813-commits/img_sono/main/photo_best02_product07.jpg", url: "https://www.sonoimready.com/front/sc/chgServList?prdctCd=%EB%A6%AC%EB%B9%99" },
-                                    { title: "명품케어", img: "https://github.com/jihoon3813-commits/img_sono/blob/main/photo_best02_product10.jpg?raw=true", url: "https://www.sonoimready.com/front/sc/chgServList?prdctCd=%EB%AA%85%ED%92%88%EC%BC%80%EC%96%B4" },
-                                    { title: "장지 시설", img: "https://github.com/jihoon3813-commits/img_sono/blob/main/photo_best02_product08.jpg?raw=true", url: "https://www.sonoimready.com/front/sc/chgServList?prdctCd=%EC%89%BC%EC%BC%80%EC%96%B4" }
+                                    { title: "여행", img: "https://raw.githubusercontent.com/jihoon3813-commits/img_sono/main/photo_best02_product01.jpg" },
+                                    { title: "크루즈", img: "https://raw.githubusercontent.com/jihoon3813-commits/img_sono/main/photo_best02_product09.jpg" },
+                                    { title: "골프", img: "https://raw.githubusercontent.com/jihoon3813-commits/img_sono/main/photo_best02_product02.jpg" },
+                                    { title: "교육/어학연수", img: "https://raw.githubusercontent.com/jihoon3813-commits/img_sono/main/photo_best02_product04.jpg" },
+                                    { title: "웨딩", img: "https://raw.githubusercontent.com/jihoon3813-commits/img_sono/main/photo_best02_product06.jpg" },
+                                    { title: "리빙", img: "https://raw.githubusercontent.com/jihoon3813-commits/img_sono/main/photo_best02_product07.jpg" },
+                                    { title: "명품케어", img: "https://github.com/jihoon3813-commits/img_sono/blob/main/photo_best02_product10.jpg?raw=true" },
+                                    { title: "장지 시설", img: "https://github.com/jihoon3813-commits/img_sono/blob/main/photo_best02_product08.jpg?raw=true" }
                                 ].map((h, i) => (
                                     <div 
                                         key={i} 
-                                        className="bg-white rounded-2xl overflow-hidden border border-gray-100 flex flex-col shadow-md hover:shadow-lg transition-all h-full cursor-pointer relative z-20"
-                                        onClick={() => setModalUrl(h.url)}
+                                        className="bg-white rounded-2xl overflow-hidden border border-gray-100 flex flex-col shadow-md h-full relative z-20"
                                     >
                                         <div className="h-48 overflow-hidden relative">
                                             <img src={h.img} className="w-full h-full object-cover" />
                                         </div>
                                         <div className="p-4 px-5 flex items-center justify-between">
                                             <span className="text-sm font-black text-sono-dark">{h.title}</span>
-                                            <svg className="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg>
                                         </div>
                                     </div>
                                 ))}
@@ -1154,23 +1151,7 @@ export default function SmartCareLecturePage() {
                             </div>
                         </div>
 
-                        {/* CTA Buttons */}
-                        <div className="flex justify-center gap-4 pt-2">
-                            <button 
-                                onClick={() => window.open("https://www.sonoimready.com/front/sc/membershipInfo?key=sonoresort", "_blank")}
-                                className="relative z-20 bg-sono-gold text-sono-dark px-10 py-4 rounded-full font-black text-lg shadow-2xl hover:bg-white hover:scale-105 transition-all flex items-center gap-3 group"
-                            >
-                                <span>멤버십 혜택 자세히 보기</span>
-                                <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg>
-                            </button>
-                            <button 
-                                onClick={() => window.open("https://www.sonohotelsresorts.com/", "_blank")}
-                                className="relative z-20 bg-white/10 border border-white/20 text-white px-10 py-4 rounded-full font-black text-lg shadow-2xl hover:bg-white hover:text-sono-dark hover:scale-105 transition-all flex items-center gap-3 group"
-                            >
-                                <span>소노 호텔&리조트 바로가기</span>
-                                <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M10 6l6 6-6 6" /></svg>
-                            </button>
-                        </div>
+
                     </div>
                 </div>
             )
@@ -1253,34 +1234,6 @@ export default function SmartCareLecturePage() {
     return (
         <div className="h-screen w-screen overflow-hidden relative">
             <LectureViewer slides={slides} productType="smartcare" />
-
-            {/* WebView Modal */}
-            {modalUrl && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-8 bg-black/60 backdrop-blur-md">
-                    <div className="w-full h-full bg-white rounded-3xl overflow-hidden relative flex flex-col shadow-2xl">
-                        {/* Modal Header */}
-                        <div className="h-14 bg-white border-b flex items-center justify-between px-6">
-                            <span className="text-sono-dark font-black tracking-tighter">소노아임레디 전환 서비스 상세</span>
-                            <button 
-                                onClick={() => setModalUrl(null)}
-                                className="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
-                            >
-                                <svg className="w-6 h-6 text-sono-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                            </button>
-                        </div>
-                        {/* Iframe Content */}
-                        <div className="flex-grow bg-gray-50">
-                            <iframe 
-                                src={modalUrl} 
-                                className="w-full h-full border-none"
-                                title="Sono Service Detail"
-                            />
-                        </div>
-                    </div>
-                </div>
-            )}
 
             {/* Promotion Modal */}
             {showPromoModal && (

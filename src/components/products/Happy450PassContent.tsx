@@ -1819,14 +1819,6 @@ export default function Happy450PassContent({
                                 소노아임레디 회원을 위한 전용 프라이빗 쇼핑몰!
                             </p>
                         </div>
-                        <a
-                            href="https://www.imreadymall.com/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="shrink-0 bg-[#1d4ed8] text-white font-bold text-xs px-3 py-2 rounded-lg"
-                        >
-                            소노아임레디몰 바로가기 →
-                        </a>
                     </div>
 
                     <div className="mt-5">
@@ -1987,7 +1979,11 @@ export default function Happy450PassContent({
                     }}
                 />
 
-                <Footer partnerMode={partnerMode} compact />
+                <Footer
+                    partnerMode={partnerMode}
+                    compact
+                    adReviewNumber={!isNewLanding ? "202612-라이프앤조이-001" : undefined}
+                />
             </div>
 
             <LandingGiftOverlays
@@ -2161,16 +2157,8 @@ export default function Happy450PassContent({
                                                 </div>
                                                 <div className="space-y-2">
                                                     {filteredHybridItems.map((subItem, subIdx) => (
-                                                        <a
+                                                        <div
                                                             key={subIdx}
-                                                            href={
-                                                                subItem.link ||
-                                                                `https://www.sonoimready.com/front/sc/chgServList?prdctCd=${encodeURIComponent(
-                                                                    selectedHybrid || ""
-                                                                )}`
-                                                            }
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
                                                             className="block bg-[#f8fafc] border border-[#dbe4f0] rounded-lg p-3"
                                                         >
                                                             <div className="font-bold text-xs text-[#0f172a]">
@@ -2185,7 +2173,7 @@ export default function Happy450PassContent({
                                                                     {subItem.status}
                                                                 </span>
                                                             </div>
-                                                        </a>
+                                                        </div>
                                                     ))}
                                                 </div>
                                             </div>
@@ -2260,17 +2248,9 @@ export default function Happy450PassContent({
                             </div>
                             <div>
                                 <h4 className="font-black text-sm mb-1">방법 02. 공식 홈페이지 직접 변경</h4>
-                                <p className="text-[#475569] mb-2">
+                                <p className="text-[#475569]">
                                     로그인 &gt; My아임레디 &gt; 결제수단 관리 &gt; 결제수단 변경 버튼을 선택하세요.
                                 </p>
-                                <a
-                                    href="https://www.sonoimready.com/front/login/login"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-block bg-[#1d4ed8] text-white font-bold px-4 py-2 rounded-lg"
-                                >
-                                    마이페이지 바로가기 →
-                                </a>
                             </div>
                         </div>
                     </div>

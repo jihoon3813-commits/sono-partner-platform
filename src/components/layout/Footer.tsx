@@ -7,9 +7,15 @@ interface FooterProps {
     partnerMode?: boolean;
     productType?: 'happy450' | 'smartcare';
     compact?: boolean;
+    adReviewNumber?: string;
 }
 
-export default function Footer({ partnerMode = false, productType, compact = false }: FooterProps) {
+export default function Footer({
+    partnerMode = false,
+    productType,
+    compact = false,
+    adReviewNumber = "202603-라이프앤조이-001",
+}: FooterProps) {
     const pathname = usePathname();
 
     // 본사 어드민(/admin) 및 파트너 어드민(/partner-center) 관련 모든 페이지에서는 푸터 안 보이게 처리
@@ -99,7 +105,7 @@ export default function Footer({ partnerMode = false, productType, compact = fal
                     <p>① 본 상품은 상조 상품이며, 계약체결 시 계약서 및 가입 녹취 내용 미인지에 따른 손실은 계약자 등에게 귀속됩니다.</p>
                     <p>② 가입 상품에 따라 혜택 및 서비스 보장 종류 등 차등이 있을 수 있습니다.</p>
                     <p>③ 본 광고는 비즈이노의 심의기준을 준수하였으며, 유효기간은 심의일로부터 1년입니다. (내용 변경 없을 시, 자동 연장)</p>
-                    <p className="pt-0.5 text-slate-500 font-medium">※ 광고 심의번호: 202603-라이프앤조이-001</p>
+                    <p className="pt-0.5 text-slate-500 font-medium">※ 광고 심의번호: {adReviewNumber}</p>
                 </div>
 
                 {/* Bottom Footer: Copyright & Legal Links */}

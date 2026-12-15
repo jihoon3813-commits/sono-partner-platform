@@ -2737,15 +2737,6 @@ export default function SmartCareContent({
                                             <svg className="w-5 h-5 text-sono-primary shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 004.587 4.587l.773-1.548a1 1 0 011.06-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" /></svg>
                                             <span>전환 전담 문의처: <strong>1833-6093</strong></span>
                                         </div>
-                                        <a 
-                                            href={selectedHybrid === "크루즈" ? "https://www.sonoimready.com/front/sc/chgServList?prdctCd=%ED%81%AC%EB%A3%A8%EC%A6%88" : "https://www.sonoimready.com"} 
-                                            target="_blank" 
-                                            rel="noopener noreferrer" 
-                                            className="text-sono-primary hover:text-indigo-600 font-bold flex items-center gap-1"
-                                        >
-                                            소노 공식 홈페이지 바로가기
-                                            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
-                                        </a>
                                     </div>
                                 </div>
 
@@ -2833,15 +2824,10 @@ export default function SmartCareContent({
                                                             subImg = detail?.img || "https://raw.githubusercontent.com/jihoon3813-commits/img_sono/main/photo_best02_product01.jpg";
                                                         }
 
-                                                        const targetUrl = subItem.link || `https://www.sonoimready.com/front/sc/chgServList?prdctCd=${encodeURIComponent(selectedHybrid || '')}`;
-
                                                         return (
-                                                            <a 
-                                                                key={subIdx} 
-                                                                href={targetUrl}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                className="bg-white border border-gray-200 hover:border-blue-500/50 rounded overflow-hidden flex flex-col group/item shadow-sm hover:shadow-md transition-all cursor-pointer text-inherit no-underline"
+                                                            <div
+                                                                key={subIdx}
+                                                                className="bg-white border border-gray-200 rounded overflow-hidden flex flex-col shadow-sm"
                                                             >
                                                                 <div className="relative aspect-[16/10] overflow-hidden bg-gray-50">
                                                                     <img 
@@ -2870,11 +2856,8 @@ export default function SmartCareContent({
                                                                     </span>
                                                                 </div>
                                                                 <div className="p-4 flex flex-col flex-grow text-left">
-                                                                    <h5 className="font-black text-slate-900 text-base mb-1 group-hover/item:text-blue-600 transition-colors leading-snug line-clamp-1 flex items-center justify-between" title={subItem.name}>
+                                                                    <h5 className="font-black text-slate-900 text-base mb-1 leading-snug line-clamp-1" title={subItem.name}>
                                                                         <span>{subItem.name}</span>
-                                                                        <svg className="w-4 h-4 text-slate-400 group-hover/item:text-blue-600 transition-colors shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                                                                        </svg>
                                                                     </h5>
                                                                     <p className="text-slate-500 text-xs font-medium mb-3 flex-grow line-clamp-2" title={subItem.desc}>{subItem.desc}</p>
                                                                     
@@ -2892,15 +2875,9 @@ export default function SmartCareContent({
                                                                                 {subItem.status}
                                                                             </span>
                                                                         )}
-                                                                        <span className="text-[11px] font-bold text-blue-600 group-hover/item:underline flex items-center gap-0.5">
-                                                                            자세히보기
-                                                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                                                                            </svg>
-                                                                        </span>
                                                                     </div>
                                                                 </div>
-                                                            </a>
+                                                            </div>
                                                         );
                                                     })}
                                                 </div>
@@ -3034,12 +3011,6 @@ export default function SmartCareContent({
                                             <p className="text-slate-600 text-sm md:text-base font-bold leading-relaxed break-keep">
                                                 로그인 {'>'} My아임레디 {'>'} 결제수단 관리 {'>'} <span className="text-sono-primary font-black underline underline-offset-4">결제수단 변경</span> 버튼을 선택하세요.
                                             </p>
-                                            <div className="flex flex-wrap gap-3">
-                                                <a href="https://www.sonoimready.com/front/login/login" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-slate-900 text-white px-5 py-2.5 rounded-none text-sm font-bold hover:bg-sono-primary transition-all">
-                                                    마이페이지 바로가기
-                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
-                                                </a>
-                                            </div>
                                             
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-4">
                                                 <div className="relative group overflow-hidden rounded-none border border-slate-200 shadow-md bg-slate-50 flex flex-col">
