@@ -526,7 +526,7 @@ export default function InquiryModal({
                             <div className="rounded-[18px] overflow-hidden shadow-lg border border-[#0b4f78]/30 bg-[#073654]">
                                 <img
                                     src="/images/happy450-pass/milipass-consult-banner.png"
-                                    alt="소노호텔앤리조트·오션월드 다 누리고 만기 시 100% 환급, 상담 완료하면 스타벅스 커피 쿠폰 전원 증정"
+                                    alt="소노호텔앤리조트·오션월드 다 누리고 만기 시 100% 환급, 상담 완료하면 메가커피 쿠폰 전원 증정"
                                     className="w-full h-auto block"
                                 />
                             </div>
