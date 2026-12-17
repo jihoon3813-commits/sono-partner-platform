@@ -504,8 +504,8 @@ export default function RetentionBoard({
         };
 
         return rawRecords.map((r: any) => {
-            const joinStatus = r.joinStatus || "";
-            const paymentStatus =
+            let joinStatus = r.joinStatus || "";
+            let paymentStatus =
                 joinStatus.includes("해약") || joinStatus === "해약"
                     ? "해약처리"
                     : r.paymentStatus || "";
@@ -540,6 +540,18 @@ export default function RetentionBoard({
                     birth = bestApp.customerBirth || r.birth || "";
                     mappedPartnerName = pName || "-";
                     matched = true;
+
+                    // 고객관리(applications)에서 <해약>으로 되어 있다면 엑셀 가입상태가 <가입> 등이라도 해약으로 반영
+                    const appStatus = (bestApp.status || "").trim();
+                    if (
+                        appStatus.includes("해약") &&
+                        !joinStatus.includes("해약") &&
+                        !joinStatus.includes("철회") &&
+                        !joinStatus.includes("대기")
+                    ) {
+                        joinStatus = "해약";
+                        paymentStatus = "해약처리";
+                    }
                 }
             }
 
@@ -581,6 +593,7 @@ export default function RetentionBoard({
 
             return {
                 ...r,
+                joinStatus,
                 paymentStatus,
                 joinDate,
                 joinYM: joinDate.substring(0, 6),

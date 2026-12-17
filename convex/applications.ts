@@ -55,6 +55,7 @@ export const getApplicationsForRetentionMatching = query({
                 products: a.products,
                 productType: a.productType,
                 planType: a.planType,
+                status: a.status,
                 createdAt: a.createdAt,
                 registrationDate: a.registrationDate,
                 contractDate: a.contractDate,
