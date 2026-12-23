@@ -476,6 +476,7 @@ export default defineSchema({
         cardDiscountPayment: v.optional(v.number()), // 제휴카드 할인금액
         features: v.array(v.string()), // 특장점 3개
         syncUrl: v.optional(v.string()), // 제품 동기화 URL
+        backupSyncUrl: v.optional(v.string()), // 이전 동기화 URL 백업 (예: 비즈이노 복구용)
         paymentCount: v.optional(v.string()), // 납입회차
         defermentPeriod: v.optional(v.string()), // 거치기간
         maturityCount: v.optional(v.string()), // 만기회차

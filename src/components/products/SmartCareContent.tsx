@@ -1134,7 +1134,18 @@ export default function SmartCareContent({
 
                                                 {/* Image Container */}
                                                 <div className="aspect-square bg-[#f9fafb] p-4 md:p-10 flex items-center justify-center relative overflow-hidden group-hover:bg-white transition-colors duration-500">
-                                                    <img src={item.image} alt={item.name} className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-110" />
+                                                    <img
+                                                        src={item.image || "/images/benefits/benefit_appliance.png"}
+                                                        alt={item.name}
+                                                        onError={(e) => {
+                                                            const target = e.currentTarget;
+                                                            if (!target.dataset.fallbackApplied) {
+                                                                target.dataset.fallbackApplied = "1";
+                                                                target.src = "/images/benefits/benefit_appliance.png";
+                                                            }
+                                                        }}
+                                                        className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-110"
+                                                    />
                                                     
                                                     {/* Promotion Gift Image (Bottom Right) */}
                                                     {promotion?.imageUrl && (
@@ -1342,8 +1353,15 @@ export default function SmartCareContent({
                                             {/* Image Container (White Background) */}
                                             <div className="aspect-square bg-white p-2.5 md:p-6 flex items-center justify-center relative overflow-hidden transition-colors duration-300">
                                                 <img
-                                                    src={item.image}
+                                                    src={item.image || "/images/benefits/benefit_appliance.png"}
                                                     alt={item.name}
+                                                    onError={(e) => {
+                                                        const target = e.currentTarget;
+                                                        if (!target.dataset.fallbackApplied) {
+                                                            target.dataset.fallbackApplied = "1";
+                                                            target.src = "/images/benefits/benefit_appliance.png";
+                                                        }
+                                                    }}
                                                     className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
                                                 />
                                                 
@@ -1480,8 +1498,15 @@ export default function SmartCareContent({
                                                                     : "border-gray-50 group-hover:border-sono-primary/30")
                                                         }`}>
                                                             <img
-                                                                src={item.image}
+                                                                src={item.image || "/images/benefits/benefit_appliance.png"}
                                                                 alt={item.name}
+                                                                onError={(e) => {
+                                                                    const target = e.currentTarget;
+                                                                    if (!target.dataset.fallbackApplied) {
+                                                                        target.dataset.fallbackApplied = "1";
+                                                                        target.src = "/images/benefits/benefit_appliance.png";
+                                                                    }
+                                                                }}
                                                                 className="absolute inset-0 w-full h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105"
                                                             />
                                                             <div className="absolute top-3 left-3 bg-white/80 backdrop-blur-sm text-[10px] font-bold px-2 py-1 rounded-none border border-gray-100">

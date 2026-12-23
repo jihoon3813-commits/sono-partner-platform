@@ -39,6 +39,7 @@ interface CareProduct {
     cardDiscountPayment?: number;
     features: string[];
     syncUrl?: string;
+    backupSyncUrl?: string;
     paymentCount?: string;
     defermentPeriod?: string;
     maturityCount?: string;
@@ -500,6 +501,7 @@ export default function ProductManagement() {
                 cardDiscountPayment: Number(editingCareProduct.cardDiscountPayment) || 0,
                 features: editingCareProduct.features || ["", "", ""],
                 syncUrl: editingCareProduct.syncUrl || "",
+                ...(editingCareProduct.backupSyncUrl !== undefined ? { backupSyncUrl: editingCareProduct.backupSyncUrl } : {}),
                 paymentCount: editingCareProduct.paymentCount || "",
                 defermentPeriod: editingCareProduct.defermentPeriod || "",
                 maturityCount: editingCareProduct.maturityCount || "",
@@ -2032,8 +2034,50 @@ export default function ProductManagement() {
                                             })
                                         }
                                         className="adm-textarea w-full font-mono text-xs"
-                                        placeholder={`https://domain.com/api/v2/models?code=008001`}
+                                        placeholder={`https://anzdream00.cafe24.com/?tab=tabContent2`}
                                     />
+
+                                    <div className="adm-note-card space-y-2">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <div>
+                                                <strong className="text-xs font-bold text-[#162438] block">
+                                                    백업 동기화 URL (비즈이노 복구용)
+                                                </strong>
+                                                <small className="text-[11px] text-[#788699]">
+                                                    기존 비즈이노 Supabase 복구 시 아래 버튼으로 현재 URL과 맞바꾸고 동기화하세요.
+                                                </small>
+                                            </div>
+                                            {editingCareProduct.backupSyncUrl && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        const prevSync = editingCareProduct.syncUrl || "";
+                                                        const prevBackup = editingCareProduct.backupSyncUrl || "";
+                                                        setEditingCareProduct({
+                                                            ...editingCareProduct,
+                                                            syncUrl: prevBackup,
+                                                            backupSyncUrl: prevSync,
+                                                        });
+                                                    }}
+                                                    className="adm-btn small"
+                                                >
+                                                    백업 URL과 맞바꾸기 (복구)
+                                                </button>
+                                            )}
+                                        </div>
+                                        <textarea
+                                            rows={2}
+                                            value={editingCareProduct.backupSyncUrl || ""}
+                                            onChange={(e) =>
+                                                setEditingCareProduct({
+                                                    ...editingCareProduct,
+                                                    backupSyncUrl: e.target.value,
+                                                })
+                                            }
+                                            className="adm-textarea w-full font-mono text-[11px]"
+                                            placeholder="https://www.bizinno.kr/?accounts=..."
+                                        />
+                                    </div>
 
                                     <div className="adm-note-card space-y-3">
                                         <div className="flex justify-between items-center">

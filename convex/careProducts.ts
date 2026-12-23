@@ -36,6 +36,7 @@ export const upsert = mutation({
         cardDiscountPayment: v.optional(v.number()),
         features: v.array(v.string()),
         syncUrl: v.optional(v.string()),
+        backupSyncUrl: v.optional(v.string()),
         paymentCount: v.optional(v.string()),
         defermentPeriod: v.optional(v.string()),
         maturityCount: v.optional(v.string()),
@@ -298,5 +299,42 @@ export const reorderCareProducts = mutation({
                 updatedAt: now,
             });
         }
+    },
+});
+
+// 동기화 소스 URL 백업 / 복구(스왑) 처리
+export const setSyncUrls = mutation({
+    args: {
+        id: v.id("careProducts"),
+        syncUrl: v.string(),
+        backupSyncUrl: v.optional(v.string()),
+    },
+    handler: async (ctx, args) => {
+        const product = await ctx.db.get(args.id);
+        if (!product) throw new Error("상품을 찾을 수 없습니다.");
+        await ctx.db.patch(args.id, {
+            syncUrl: args.syncUrl,
+            backupSyncUrl: args.backupSyncUrl,
+            updatedAt: new Date().toISOString(),
+        });
+    },
+});
+
+export const swapSyncUrlWithBackup = mutation({
+    args: {
+        id: v.id("careProducts"),
+    },
+    handler: async (ctx, args) => {
+        const product = await ctx.db.get(args.id);
+        if (!product) throw new Error("상품을 찾을 수 없습니다.");
+        if (!product.backupSyncUrl) throw new Error("백업된 동기화 URL이 없습니다.");
+        const prevSyncUrl = product.syncUrl || "";
+        const nextSyncUrl = product.backupSyncUrl;
+        await ctx.db.patch(args.id, {
+            syncUrl: nextSyncUrl,
+            backupSyncUrl: prevSyncUrl,
+            updatedAt: new Date().toISOString(),
+        });
+        return { syncUrl: nextSyncUrl, backupSyncUrl: prevSyncUrl };
     },
 });

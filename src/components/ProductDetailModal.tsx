@@ -198,8 +198,15 @@ export default function ProductDetailModal({
                                         {/* 썸네일 이미지 */}
                                         <div className="md:col-span-5 flex items-center justify-center bg-white p-3 sm:p-6 border border-gray-200 h-[140px] sm:h-[180px] md:h-[220px] relative w-full min-w-0">
                                             <img
-                                                src={item.image}
+                                                src={item.image || "/images/benefits/benefit_appliance.png"}
                                                 alt={item.name}
+                                                onError={(e) => {
+                                                    const target = e.currentTarget;
+                                                    if (!target.dataset.fallbackApplied) {
+                                                        target.dataset.fallbackApplied = "1";
+                                                        target.src = "/images/benefits/benefit_appliance.png";
+                                                    }
+                                                }}
                                                 className="w-full h-full object-contain"
                                             />
                                             {appliance.isBest && (
