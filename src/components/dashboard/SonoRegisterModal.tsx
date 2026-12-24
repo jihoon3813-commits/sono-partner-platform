@@ -1,12 +1,18 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
-import { useQuery } from "convex/react";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { Application } from "@/lib/types";
 import { getDefaultCallDateTime, getSonoBusinessHoursStatus } from "@/lib/callTimeUtils";
+import { formatPhoneNumber } from "@/lib/phoneUtils";
 import AdminDrawer from "./AdminDrawer";
 import { AdminIcon } from "./AdminIcons";
+
+const SONO_WEB_WRITE_URL = "https://direct.sonoimready.com/THEHAPPYONE/write";
+const DEFAULT_SELLER_NAME = "김지훈";
+const DEFAULT_SELLER_PHONE = "01043223813";
+const DEFAULT_SELLER_BIRTHDAY = "19811115";
 
 interface SonoRegisterModalProps {
     isOpen: boolean;
@@ -24,6 +30,7 @@ export default function SonoRegisterModal({
     onSuccess,
 }: SonoRegisterModalProps) {
     const partnersData = useQuery(api.partners.getAllPartners);
+    const updateSonoStatusMutation = useMutation(api.applications.updateSonoRegisterStatus);
     const [authCode, setAuthCode] = useState("BIZI0011");
     const [partnerBadgeText, setPartnerBadgeText] = useState("");
     const [orderQty, setOrderQty] = useState("1");
@@ -32,9 +39,18 @@ export default function SonoRegisterModal({
     const [memo, setMemo] = useState("");
     const [allowDuplicate, setAllowDuplicate] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [isMarkingManual, setIsMarkingManual] = useState(false);
+    const [copiedKey, setCopiedKey] = useState<string | null>(null);
+    const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const [resultBanner, setResultBanner] = useState<{ type: 'success' | 'duplicate' | 'error'; message: string } | null>(null);
 
     const businessHours = useMemo(() => getSonoBusinessHoursStatus(), [isOpen]);
+
+    useEffect(() => {
+        return () => {
+            if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+        };
+    }, []);
 
     useEffect(() => {
         if (isOpen && application) {
@@ -122,6 +138,88 @@ export default function SonoRegisterModal({
 
     if (!isOpen || !application) return null;
 
+    const formattedCustomerPhone = formatPhoneNumber(application.customerPhone || "");
+
+    const handleCopy = async (key: string, value: string) => {
+        const text = (value || "").trim();
+        if (!text) return;
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand("copy");
+                document.body.removeChild(ta);
+            }
+            setCopiedKey(key);
+            if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+            copyTimerRef.current = setTimeout(() => setCopiedKey(null), 1500);
+        } catch {
+            alert("복사에 실패했습니다. 직접 선택해 복사해 주세요.");
+        }
+    };
+
+    const renderCopyBtn = (key: string, value: string, ariaLabel: string) => {
+        const isCopied = copiedKey === key;
+        const isEmpty = !(value || "").trim();
+        return (
+            <button
+                type="button"
+                onClick={() => handleCopy(key, value)}
+                disabled={isEmpty}
+                aria-label={`${ariaLabel} 복사`}
+                title={isEmpty ? "복사할 내용이 없습니다" : `${ariaLabel} 복사`}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-bold transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed ${
+                    isCopied
+                        ? "bg-[#e6f4ea] border-[#cce8d5] text-[#137333]"
+                        : "bg-white border-[#d6dde6] text-[#3b4a5e] hover:bg-[#f2f5f9]"
+                }`}
+            >
+                <AdminIcon name={isCopied ? "check" : "copy"} className="w-3 h-3" />
+                <span>{isCopied ? "복사됨" : "복사"}</span>
+            </button>
+        );
+    };
+
+    const handleMarkManualComplete = async () => {
+        if (!confirm(`${application.customerName} 고객의 소노 수동 접수를 완료 처리하시겠습니까?\n\n(소노 웹 접수 페이지에서 직접 접수를 끝낸 경우에만 눌러 주세요.)`)) {
+            return;
+        }
+
+        setIsMarkingManual(true);
+        setResultBanner(null);
+        try {
+            const usedCode = authCode.trim() || "BIZI0011";
+            const nowIso = new Date(Date.now() + 9 * 3600000).toISOString().replace("Z", "+09:00");
+            await updateSonoStatusMutation({
+                applicationNo: application.applicationNo,
+                status: "SUCCESS",
+                message: "소노 웹 페이지에서 수동 접수 완료 처리됨",
+                authCodeUsed: usedCode,
+                registeredAt: nowIso,
+            });
+            setResultBanner({
+                type: "success",
+                message: `✅ 수동 접수 완료 처리되었습니다. (인증코드: ${usedCode})`
+            });
+            onSuccess();
+        } catch (err: any) {
+            setResultBanner({
+                type: "error",
+                message: `⚠️ 수동 접수 완료 처리 중 오류: ${err.message || String(err)}`
+            });
+        } finally {
+            setIsMarkingManual(false);
+        }
+    };
+
     const handleSubmit = async () => {
         setIsLoading(true);
         setResultBanner(null);
@@ -183,7 +281,7 @@ export default function SonoRegisterModal({
                     <button
                         type="button"
                         onClick={onClose}
-                        disabled={isLoading}
+                        disabled={isLoading || isMarkingManual}
                         className="adm-btn"
                     >
                         취소
@@ -191,7 +289,7 @@ export default function SonoRegisterModal({
                     <button
                         type="button"
                         onClick={handleSubmit}
-                        disabled={isLoading || !businessHours.isOpen}
+                        disabled={isLoading || isMarkingManual || !businessHours.isOpen}
                         title={!businessHours.isOpen ? businessHours.reason : undefined}
                         className="adm-btn primary"
                     >
@@ -244,30 +342,74 @@ export default function SonoRegisterModal({
                         </span>
                     </div>
 
+                    {/* 수동 접수 보조 도구 (본인 PC 브라우저) */}
+                    <div className="adm-note-card !bg-[#f6f8fb] !border-[#d8e0eb] space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <div className="text-xs font-bold text-[#162438]">
+                                직접 수동 접수 (방화벽 차단 시 비상용)
+                            </div>
+                            <span className="text-[11px] text-[#5c6b7e]">
+                                본인 PC 브라우저에서 열면 서버 IP 차단 영향을 받지 않습니다.
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <a
+                                href={SONO_WEB_WRITE_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="adm-btn small !bg-[#dce7f7] !border-[#c4d5ee] !text-[#0c2340]"
+                            >
+                                <AdminIcon name="external" />
+                                <span>소노 웹 접수 페이지 열기</span>
+                            </a>
+                            <button
+                                type="button"
+                                onClick={handleMarkManualComplete}
+                                disabled={isLoading || isMarkingManual}
+                                className="adm-btn small !bg-[#e6f4ea] !border-[#cce8d5] !text-[#137333]"
+                            >
+                                <AdminIcon name="check-circle" />
+                                <span>{isMarkingManual ? "처리 중..." : "수동 접수 완료 처리"}</span>
+                            </button>
+                        </div>
+                    </div>
+
                     {/* 섹션 1: 판매사(대리점) 인증 정보 */}
                     <div className="adm-section-label">1. 판매사 정보 (소노 인증 계정)</div>
                     <div className="adm-details-list">
                         <div className="adm-detail-item">
                             <span>판매사원 성명</span>
-                            <strong>김지훈</strong>
+                            <div className="flex items-center gap-2">
+                                <strong>{DEFAULT_SELLER_NAME}</strong>
+                                {renderCopyBtn("sellerName", DEFAULT_SELLER_NAME, "판매사원 성명")}
+                            </div>
                         </div>
                         <div className="adm-detail-item">
                             <span>판매자 연락처</span>
-                            <strong className="font-mono">01043223813</strong>
+                            <div className="flex items-center gap-2">
+                                <strong className="font-mono">{DEFAULT_SELLER_PHONE}</strong>
+                                {renderCopyBtn("sellerPhone", DEFAULT_SELLER_PHONE, "판매자 연락처")}
+                            </div>
                         </div>
                         <div className="adm-detail-item">
                             <span>생년월일</span>
-                            <strong className="font-mono">19811115</strong>
+                            <div className="flex items-center gap-2">
+                                <strong className="font-mono">{DEFAULT_SELLER_BIRTHDAY}</strong>
+                                {renderCopyBtn("sellerBirthDay", DEFAULT_SELLER_BIRTHDAY, "판매자 생년월일")}
+                            </div>
                         </div>
                     </div>
 
                     {/* 섹션 2: 웹 접수 인증코드 (authCd) */}
                     <div className="adm-field">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                             <label>2. 소노접수 인증코드 (authCd)</label>
-                            <span className="text-[11px] text-[#163a6b] font-bold truncate max-w-[300px]" title={partnerBadgeText}>
-                                파트너: {partnerBadgeText || application.partnerName || application.partnerId}
-                            </span>
+                            <div className="flex items-center gap-2 min-w-0">
+                                <span className="text-[11px] text-[#163a6b] font-bold truncate max-w-[230px]" title={partnerBadgeText}>
+                                    파트너: {partnerBadgeText || application.partnerName || application.partnerId}
+                                </span>
+                                {renderCopyBtn("authCode", authCode, "인증코드")}
+                            </div>
                         </div>
                         <input
                             type="text"
@@ -283,11 +425,17 @@ export default function SonoRegisterModal({
                     <div className="adm-details-list">
                         <div className="adm-detail-item">
                             <span>고객명</span>
-                            <strong>{application.customerName}</strong>
+                            <div className="flex items-center gap-2">
+                                <strong>{application.customerName}</strong>
+                                {renderCopyBtn("customerName", application.customerName || "", "고객명")}
+                            </div>
                         </div>
                         <div className="adm-detail-item">
                             <span>고객 연락처</span>
-                            <strong className="font-mono text-[#163a6b]">{application.customerPhone}</strong>
+                            <div className="flex items-center gap-2">
+                                <strong className="font-mono text-[#163a6b]">{formattedCustomerPhone}</strong>
+                                {renderCopyBtn("customerPhone", formattedCustomerPhone, "고객 연락처")}
+                            </div>
                         </div>
                         <div className="adm-detail-item">
                             <span>상품명 (고정)</span>
@@ -317,7 +465,10 @@ export default function SonoRegisterModal({
                         </div>
 
                         <div className="adm-field">
-                            <label>통화 요청 날짜</label>
+                            <div className="flex items-center justify-between gap-2">
+                                <label>통화 요청 날짜</label>
+                                {renderCopyBtn("callDate", callDate, "통화 요청 날짜")}
+                            </div>
                             <input
                                 type="date"
                                 value={callDate}
@@ -327,7 +478,10 @@ export default function SonoRegisterModal({
                         </div>
 
                         <div className="adm-field">
-                            <label>통화 요청 시간</label>
+                            <div className="flex items-center justify-between gap-2">
+                                <label>통화 요청 시간</label>
+                                {renderCopyBtn("callTime", callTime, "통화 요청 시간")}
+                            </div>
                             <select
                                 value={callTime}
                                 onChange={(e) => setCallTime(e.target.value)}
@@ -343,9 +497,12 @@ export default function SonoRegisterModal({
                         </div>
 
                         <div className="adm-field full">
-                            <div className="flex justify-between">
+                            <div className="flex items-center justify-between gap-2">
                                 <label>특이사항 (비고)</label>
-                                <span className="text-[10px] text-[#788699] font-mono">{memo.length}/240</span>
+                                <div className="flex items-center gap-2">
+                                    <span className="text-[10px] text-[#788699] font-mono">{memo.length}/240</span>
+                                    {renderCopyBtn("memo", memo, "특이사항")}
+                                </div>
                             </div>
                             <textarea
                                 value={memo}
