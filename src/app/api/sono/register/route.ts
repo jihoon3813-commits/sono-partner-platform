@@ -66,7 +66,8 @@ export async function POST(request: Request) {
             message: sonoResult.message,
             agentNm: sonoResult.agentNm,
             authCodeUsed: sonoResult.authCodeUsed,
-            timestamp: sonoResult.timestamp
+            timestamp: sonoResult.timestamp,
+            wafBlocked: Boolean(sonoResult.wafBlocked)
         });
 
     } catch (error: any) {

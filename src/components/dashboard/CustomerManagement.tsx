@@ -301,6 +301,7 @@ export default function CustomerManagement({
 
     // 소노아임레디(THEHAPPYONE) 등록 상태 관리
     const [isBulkRegisteringSono, setIsBulkRegisteringSono] = useState(false);
+    const [bulkSonoProgress, setBulkSonoProgress] = useState<{ current: number; total: number } | null>(null);
     const [sonoTargetApp, setSonoTargetApp] = useState<Application | null>(null);
     const [isSonoModalOpen, setIsSonoModalOpen] = useState(false);
 
@@ -716,22 +717,37 @@ export default function CustomerManagement({
             return;
         }
 
+        const BULK_SONO_INTERVAL_MS = 3000;
+        const targetIds = [...selectedAppIds];
+        const total = targetIds.length;
+
         if (
             !confirm(
-                `선택한 ${selectedAppIds.length}명의 고객을 소노아임레디로 일괄 접수하시겠습니까?`
+                `선택한 ${total}명의 고객을 소노아임레디로 일괄 접수하시겠습니까?\n\n※ 소노 서버 부하 및 방화벽 차단 방지를 위해 건당 ${BULK_SONO_INTERVAL_MS / 1000}초 간격으로 순차 전송합니다.`
             )
         ) {
             return;
         }
 
         setIsBulkRegisteringSono(true);
+        setBulkSonoProgress({ current: 0, total });
         let successCount = 0;
         let duplicateCount = 0;
         let failCount = 0;
+        let stoppedReason: "business_hours" | "waf" | null = null;
         let blockedMessage = "";
+        let processedCount = 0;
 
         try {
-            for (const appNo of selectedAppIds) {
+            for (let i = 0; i < total; i++) {
+                if (i > 0) {
+                    await new Promise((resolve) => setTimeout(resolve, BULK_SONO_INTERVAL_MS));
+                }
+
+                const appNo = targetIds[i];
+                setBulkSonoProgress({ current: i + 1, total });
+                processedCount++;
+
                 try {
                     const res = await fetch("/api/sono/register", {
                         method: "POST",
@@ -744,7 +760,13 @@ export default function CustomerManagement({
                     else {
                         failCount++;
                         if (data.code === -403) {
+                            stoppedReason = "business_hours";
                             blockedMessage = data.message || "소노아임레디 접수 가능 시간(평일 09:00~18:00)이 아닙니다.";
+                            break;
+                        }
+                        if (data.wafBlocked || data.code === -429) {
+                            stoppedReason = "waf";
+                            blockedMessage = data.message || "소노아임레디 웹 방화벽(WAF)에 의해 요청이 차단되었습니다.";
                             break;
                         }
                     }
@@ -753,8 +775,15 @@ export default function CustomerManagement({
                 }
             }
 
-            if (blockedMessage) {
-                alert(`[접수 중단]\n${blockedMessage}\n\n- 신규 성공: ${successCount}건\n- 당일 기접수: ${duplicateCount}건\n- 실패: ${failCount}건`);
+            const remainingCount = total - processedCount;
+            if (stoppedReason === "waf") {
+                alert(
+                    `[접수 즉시 중단 - 웹 방화벽 차단]\n${blockedMessage}\n\n- 신규 성공: ${successCount}건\n- 당일 기접수: ${duplicateCount}건\n- 실패: ${failCount}건\n- 미처리(중단): ${remainingCount}건`
+                );
+            } else if (stoppedReason === "business_hours") {
+                alert(
+                    `[접수 중단]\n${blockedMessage}\n\n- 신규 성공: ${successCount}건\n- 당일 기접수: ${duplicateCount}건\n- 실패: ${failCount}건\n- 미처리(중단): ${remainingCount}건`
+                );
             } else {
                 alert(
                     `[소노아임레디 일괄 접수 완료]\n- 신규 성공: ${successCount}건\n- 당일 기접수: ${duplicateCount}건\n- 실패: ${failCount}건`
@@ -765,6 +794,7 @@ export default function CustomerManagement({
         } catch (err: any) {
             alert(`일괄 처리 중 오류 발생: ${err.message || String(err)}`);
         } finally {
+            setBulkSonoProgress(null);
             setIsBulkRegisteringSono(false);
         }
     };
@@ -1840,7 +1870,9 @@ export default function CustomerManagement({
                                         <AdminIcon name="external" />
                                         <span>
                                             {isBulkRegisteringSono
-                                                ? "접수 중..."
+                                                ? bulkSonoProgress
+                                                    ? `접수 중... (${bulkSonoProgress.current}/${bulkSonoProgress.total})`
+                                                    : "접수 중..."
                                                 : `소노 일괄 접수 (${selectedAppIds.length})`}
                                         </span>
                                     </button>
