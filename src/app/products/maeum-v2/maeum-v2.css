@@ -47,7 +47,8 @@ html:has(.mv2-root){font-size:87.5%;scroll-behavior:smooth;scroll-padding-top:76
 .mv2-head{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
 .mv2-nav{display:flex;align-items:center;gap:clamp(18px,2.7vw,46px);font-weight:600}
 .mv2-nav a:hover{color:var(--teal)}
-.mv2-head .mv2-btn{border-radius:40px;padding-inline:1.5em}
+.mv2-head .mv2-btn{border-radius:40px;padding-inline:1.25em}
+.mv2-head-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .mv2-menu{display:none;color:var(--ink)}
 
 /* Hero + Eyelid Blink + Petals Scene */
@@ -312,7 +313,8 @@ html:has(.mv2-root){font-size:87.5%;scroll-behavior:smooth;scroll-padding-top:76
 }
 @media(max-width:960px){
   .mv2-head{height:64px}
-  .mv2-head .mv2-btn{margin-left:auto}
+  .mv2-head-actions{margin-left:auto;gap:6px}
+  .mv2-head .mv2-btn{margin-left:0}
   .mv2-menu{display:inline-flex;padding:6px}
   .mv2-nav{display:none}
   .mv2-nav.show{position:absolute;display:grid;top:100%;inset-inline:0;background:#fff;padding:10px 5% 18px;gap:0;box-shadow:0 12px 22px #1438371c;font-size:1rem}
@@ -334,9 +336,10 @@ html:has(.mv2-root){font-size:87.5%;scroll-behavior:smooth;scroll-padding-top:76
 @media(max-width:760px){
   .mv2-wrap{width:89%;max-width:544px}
   .mv2-mobile-br{display:block}
-  .mv2-head{height:60px;gap:6px;width:92%;max-width:none}
-  .mv2-brand{font-size:1.03rem}
-  .mv2-head .mv2-btn{min-height:36px;padding-inline:13px;font-size:.875rem}
+  .mv2-head{height:60px;gap:5px;width:93%;max-width:none}
+  .mv2-brand{font-size:.98rem;gap:4px;white-space:nowrap}
+  .mv2-head .mv2-btn{min-height:33px;padding-inline:9px;font-size:.79rem;gap:.3em;white-space:nowrap}
+  .mv2-hide-mobile{display:none}
   .mv2-hero{min-height:0;text-align:center;display:block}
   .mv2-hero picture img{object-position:center bottom;height:auto;top:auto;bottom:0;width:100%}
   .mv2-hero picture:after{background:linear-gradient(#d1fcf7,transparent 30%)}

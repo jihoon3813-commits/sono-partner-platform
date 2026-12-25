@@ -15,7 +15,7 @@ interface MaeumEcontractDrawerProps {
     isOpen?: boolean;
     onClose?: () => void;
     initialPlan?: "3" | "4" | "5";
-    theme?: "green" | "beige";
+    theme?: "green" | "beige" | "maeum-v2";
     partnerId?: string;
     partnerUrl?: string;
     partnerName?: string;
@@ -925,31 +925,57 @@ export default function MaeumEcontractDrawer({
     const containerContent = (
         <>
             {/* Top Header */}
-            <header className="ec-topbar">
-                <div className="ec-brand">
-                    <span className="ec-brand-mark">im</span>
-                    <span>
-                        소노아임레디 <span style={{ color: "#c5c9bd", margin: "0 4px" }}>|</span> 마음든든
-                    </span>
+            {theme === "maeum-v2" ? (
+                <div className="ec-v2-banner">
+                    <div className="ec-v2-banner-char" aria-hidden="true">
+                        <div className="ec-v2-banner-stage">
+                            <img src="/maeum-v2/assets/family.webp" alt="" decoding="async" draggable={false} />
+                            <img src="/maeum-v2/assets/smile.webp" alt="" className="ec-v2-eyelid ec-v2-mother" decoding="async" draggable={false} />
+                            <img src="/maeum-v2/assets/smile.webp" alt="" className="ec-v2-eyelid ec-v2-daughter" decoding="async" draggable={false} />
+                        </div>
+                    </div>
+                    <div className="ec-v2-banner-veil" aria-hidden="true" />
+                    <div className="ec-v2-banner-shimmer" aria-hidden="true" />
+                    {!isPage && onClose && (
+                        <button type="button" className="ec-v2-close" onClick={onClose} aria-label="전자계약 창 닫기">
+                            ✕
+                        </button>
+                    )}
+                    <div className="ec-v2-banner-copy">
+                        <span className="ec-v2-badge"><span className="ec-v2-dot" /> 모바일 간편 전자계약</span>
+                        <h2>마음든든 5 전자계약</h2>
+                        <p>약 3분이면 정보 입력부터<br />계약서 PDF 저장까지 한 번에</p>
+                    </div>
                 </div>
-                {!isPage && onClose && (
-                    <button type="button" className="ec-close-btn" onClick={onClose} aria-label="전자계약 창 닫기">
-                        닫기 ✕
-                    </button>
-                )}
-            </header>
+            ) : (
+                <header className="ec-topbar">
+                    <div className="ec-brand">
+                        <span className="ec-brand-mark">im</span>
+                        <span>
+                            소노아임레디 <span style={{ color: "#c5c9bd", margin: "0 4px" }}>|</span> 마음든든
+                        </span>
+                    </div>
+                    {!isPage && onClose && (
+                        <button type="button" className="ec-close-btn" onClick={onClose} aria-label="전자계약 창 닫기">
+                            닫기 ✕
+                        </button>
+                    )}
+                </header>
+            )}
 
                 {/* Scrollable Body */}
                 <div className="ec-scroll" ref={scrollRef}>
-                    <div className="ec-intro">
-                        <div className="ec-eyebrow">MAEUM DEUNDEUN · E-CONTRACT</div>
-                        <h1>마음든든 전자계약</h1>
-                        <p>
-                            가입 정보를 차례로 입력하고 계약 내용을 확인해 주세요.
-                            <br />
-                            약 3분이면 작성할 수 있어요.
-                        </p>
-                    </div>
+                    {theme !== "maeum-v2" && (
+                        <div className="ec-intro">
+                            <div className="ec-eyebrow">MAEUM DEUNDEUN · E-CONTRACT</div>
+                            <h1>마음든든 전자계약</h1>
+                            <p>
+                                가입 정보를 차례로 입력하고 계약 내용을 확인해 주세요.
+                                <br />
+                                약 3분이면 작성할 수 있어요.
+                            </p>
+                        </div>
+                    )}
 
                     {/* Stepper */}
                     {isPhoneVerified && (
@@ -2261,7 +2287,8 @@ export default function MaeumEcontractDrawer({
         </>
     );
 
-    const themeClass = theme === "beige" ? "theme-beige" : "";
+    const themeClass =
+        theme === "beige" ? "theme-beige" : theme === "maeum-v2" ? "theme-maeum-v2" : "";
 
     if (isPage) {
         return <div className="ec-page-shell"><div className={`ec-drawer ec-page-container ${themeClass}`}>{containerContent}</div></div>;

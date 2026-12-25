@@ -96,7 +96,7 @@ function calcBalance(n: number) {
     };
 }
 
-function Icon({ name }: { name: "logo" | "heart" | "call" | "spark" | "bubble" | "menu" | "sun" | "send" }) {
+function Icon({ name }: { name: "logo" | "heart" | "call" | "spark" | "bubble" | "menu" | "sun" | "send" | "doc" }) {
     const paths: Record<string, React.ReactNode> = {
         logo: (
             <>
@@ -121,6 +121,7 @@ function Icon({ name }: { name: "logo" | "heart" | "call" | "spark" | "bubble" |
         menu: <path d="M3 6h18M3 12h18M3 18h18" />,
         sun: <path d="M2 17h20M5 21h14M6 16a6 6 0 0 1 12 0M12 3v3m-9 4 2 1m16-1-2 1M5 5l2 2m12-2-2 2" />,
         send: <path d="m3 3 19 9-19 9 3-9Zm3 9h15" />,
+        doc: <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M9 13h6M9 17h4" />,
     };
     return (
         <svg viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.9" fill="none" strokeLinecap="round" strokeLinejoin="round" width="1.2em" height="1.2em" aria-hidden="true">
@@ -518,10 +519,6 @@ export default function MaeumV2Landing({
         }
     };
 
-    const contractHref = partnerMode && partnerUrl
-        ? `/${partnerUrl}/maeum/contract?plan=5`
-        : "/products/maeum/contract?plan=5";
-
     const contextTags = [
         chatState.person !== "미선택" ? chatState.person : "",
         chatState.paid ? `${chatState.paid}회 예시` : "",
@@ -564,9 +561,14 @@ export default function MaeumV2Landing({
                         <a href="#refund" onClick={() => setNavOpen(false)}>해약환급금</a>
                         <a href="#faq" onClick={() => setNavOpen(false)}>자주 묻는 질문</a>
                     </nav>
-                    <button className="mv2-btn mv2-dark mv2-small" onClick={() => openLead(false)}>
-                        <Icon name="call" />상담 신청
-                    </button>
+                    <div className="mv2-head-actions">
+                        <button className="mv2-btn mv2-dark mv2-small" onClick={() => openLead(false)}>
+                            <Icon name="call" />상담 신청
+                        </button>
+                        <button className="mv2-btn mv2-primary mv2-small" onClick={() => setIsEcontractOpen(true)}>
+                            <Icon name="doc" /><span>전자계약<span className="mv2-hide-mobile"> 바로 진행</span></span>
+                        </button>
+                    </div>
                     <button
                         className="mv2-menu"
                         aria-label={navOpen ? "메뉴 닫기" : "메뉴 열기"}
@@ -890,6 +892,9 @@ export default function MaeumV2Landing({
                             <button className="mv2-btn mv2-light" onClick={() => openLead(false)}>
                                 <Icon name="call" />상담 신청하기
                             </button>
+                            <button className="mv2-btn mv2-dark" onClick={() => setIsEcontractOpen(true)}>
+                                <Icon name="doc" />전자계약 바로 진행
+                            </button>
                         </div>
                     </div>
                 </section>
@@ -898,10 +903,6 @@ export default function MaeumV2Landing({
             <footer className="mv2-footer">
                 <div className="mv2-wrap">
                     <b>소노아임레디 마음든든 5</b>
-                    <button type="button" onClick={() => setIsEcontractOpen(true)}>전자계약 바로 진행</button>
-                    <Link href={contractHref} style={{ marginLeft: 12, textDecoration: "underline", color: "#007f72", fontWeight: 700 }}>
-                        전자계약 페이지 열기
-                    </Link>
                     <p>
                         소노아임레디 마음든든 5 상품 안내 · 실제 적용 조건과 해약환급금은 가입 시 계약서와 약관을 따릅니다.<br />
                         상담 신청은 기존 파트너 플랫폼 CRM으로 연동되며, AI 상담은 승인된 상품 정보에 근거해 안내합니다.
@@ -1232,6 +1233,7 @@ export default function MaeumV2Landing({
                 partnerId={partnerId}
                 partnerPhone={partnerPhone}
                 initialPlan="5"
+                theme="maeum-v2"
             />
         </div>
     );
