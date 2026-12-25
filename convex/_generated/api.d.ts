@@ -18,6 +18,7 @@ import type * as dashboard from "../dashboard.js";
 import type * as dataManagement from "../dataManagement.js";
 import type * as googleSheets from "../googleSheets.js";
 import type * as http from "../http.js";
+import type * as maeumChatbot from "../maeumChatbot.js";
 import type * as maeumContracts from "../maeumContracts.js";
 import type * as maeumGifts from "../maeumGifts.js";
 import type * as maeumRetention from "../maeumRetention.js";
@@ -53,6 +54,7 @@ declare const fullApi: ApiFromModules<{
   dataManagement: typeof dataManagement;
   googleSheets: typeof googleSheets;
   http: typeof http;
+  maeumChatbot: typeof maeumChatbot;
   maeumContracts: typeof maeumContracts;
   maeumGifts: typeof maeumGifts;
   maeumRetention: typeof maeumRetention;

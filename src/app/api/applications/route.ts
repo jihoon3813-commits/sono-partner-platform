@@ -36,6 +36,7 @@ export async function POST(request: Request) {
             selectedGiftId,
             landingKey,
             landingUrl,
+            idempotencyKey,
         } = body;
 
         const partnerId = (rawPartnerId || "").trim() || "ADMIN";
@@ -115,6 +116,7 @@ export async function POST(request: Request) {
             landingUrl: landingUrl || '',
             selectedGift: selectedGift || '',
             selectedGiftId: selectedGiftId || '',
+            ...(idempotencyKey ? { idempotencyKey: String(idempotencyKey).slice(0, 120) } : {}),
             status: '접수대기',
             assignedTo: '',
         };

@@ -132,9 +132,19 @@ export const createApplication = mutation({
         landingUrl: v.optional(v.string()),
         selectedGift: v.optional(v.string()),
         selectedGiftId: v.optional(v.string()),
+        idempotencyKey: v.optional(v.string()),
     },
     handler: async (ctx, args) => {
         console.log(`[Convex] createApplication called with: ${JSON.stringify(args)}`);
+        if (args.idempotencyKey) {
+            const existingByKey = await ctx.db
+                .query("applications")
+                .withIndex("by_idempotencyKey", (q) => q.eq("idempotencyKey", args.idempotencyKey))
+                .first();
+            if (existingByKey) {
+                return existingByKey;
+            }
+        }
         const dateStr = todayKSTStr();
         const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
         const generatedNo = `SA-${dateStr}-${random}`;

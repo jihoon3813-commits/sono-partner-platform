@@ -1,111 +1,198 @@
 import { NextResponse } from "next/server";
 
+const SONO_ORIGIN = "https://www.sonoimready.com";
+const DEFAULT_SCRIPT_PATH = "/assets/scripts/conversion-services.js";
+
+// https://www.sonoimready.com/submain/sc/chgServMain 의 전환서비스 카테고리 slug 매핑
+const CATEGORY_SLUG_MAP: Record<string, string> = {
+    "여행": "travel",
+    "크루즈": "cruise",
+    "골프": "golf",
+    "교육/어학연수": "edu",
+    "웨딩": "wedding",
+    "쇼핑": "shopping",
+    "리빙": "living",
+    "장지": "funeral",
+    "쉼케어": "funeral",
+    travel: "travel",
+    cruise: "cruise",
+    golf: "golf",
+    edu: "edu",
+    wedding: "wedding",
+    shopping: "shopping",
+    living: "living",
+    funeral: "funeral",
+};
+
+const CATEGORY_ALIAS_MAP: Record<string, string> = {
+    "쉼케어": "장지",
+    travel: "여행",
+    cruise: "크루즈",
+    golf: "골프",
+    edu: "교육/어학연수",
+    wedding: "웨딩",
+    shopping: "쇼핑",
+    living: "리빙",
+    funeral: "장지",
+};
+
+interface SonoConversionProduct {
+    category?: string;
+    title?: string;
+    description?: string;
+    promotion?: string;
+    conversion?: boolean;
+    readycash?: boolean;
+    price?: string | number;
+    always?: boolean;
+    start?: string;
+    end?: string;
+    image?: string;
+    href?: string;
+}
+
+const REQUEST_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "Referer": `${SONO_ORIGIN}/submain/sc/chgServMain`,
+    "Accept": "text/html,application/javascript,application/json,*/*",
+};
+
+function toAbsoluteSonoUrl(path?: string): string {
+    if (!path) return "";
+    if (/^https?:\/\//i.test(path)) return path;
+    return `${SONO_ORIGIN}${path.startsWith("/") ? "" : "/"}${path}`;
+}
+
+function formatPrice(raw?: string | number): string {
+    if (raw === undefined || raw === null || raw === "") return "가격 문의";
+    const str = String(raw).trim();
+    const cleaned = str.replace(/[,\s~]/g, "");
+    if (/^\d+$/.test(cleaned)) {
+        return `${Number(cleaned).toLocaleString("ko-KR")}원~`;
+    }
+    return str.endsWith("원") || str.endsWith("원~") ? str : `${str}`;
+}
+
+function getTodayKst(): string {
+    return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
+}
+
+function extractConversionProducts(scriptSource: string): SonoConversionProduct[] {
+    const marker = "const conversionProducts =";
+    const markerIdx = scriptSource.indexOf(marker);
+    if (markerIdx === -1) {
+        throw new Error("conversionProducts array not found in script");
+    }
+    const startIdx = scriptSource.indexOf("[", markerIdx);
+    const endIdx = scriptSource.indexOf("];", startIdx);
+    if (startIdx === -1 || endIdx === -1) {
+        throw new Error("Invalid conversionProducts array boundaries");
+    }
+    const jsonText = scriptSource.slice(startIdx, endIdx + 1);
+    const parsed = JSON.parse(jsonText);
+    return Array.isArray(parsed) ? parsed : [];
+}
+
 export async function GET(request: Request) {
     try {
         const { searchParams } = new URL(request.url);
-        const category = searchParams.get("category") || "크루즈";
-        
-        const apiUrl = 'https://www.sonoimready.com/service/sc/selectChgServList';
-        const apiRes = await fetch(apiUrl, {
-            method: 'POST',
-            cache: 'no-store',
-            headers: {
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                'Referer': 'https://www.sonoimready.com/front/sc/chgServList',
-                'Origin': 'https://www.sonoimready.com',
-                'Accept': 'application/json, text/plain, */*',
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                prdctCd: category,
-                paging: {
-                    pageNo: 1,
-                    pageSize: 30
-                }
-            })
+        const requestedCategory = (searchParams.get("category") || "크루즈").trim();
+        const slug = CATEGORY_SLUG_MAP[requestedCategory];
+        const listPageUrl = slug
+            ? `${SONO_ORIGIN}/front/sc/chgServList/${slug}`
+            : `${SONO_ORIGIN}/front/sc/chgServList`;
+
+        const pageRes = await fetch(listPageUrl, {
+            method: "GET",
+            cache: "no-store",
+            headers: REQUEST_HEADERS,
         });
 
-        if (!apiRes.ok) {
-            return NextResponse.json({ success: false, message: "Failed to fetch from external API" }, { status: 500 });
+        if (!pageRes.ok) {
+            return NextResponse.json(
+                { success: false, message: `Failed to fetch Sono list page (${pageRes.status})` },
+                { status: 502 }
+            );
         }
 
-        const resObj = await apiRes.json();
-        if (!resObj.data || !resObj.data.chngPrdctVOList) {
-            return NextResponse.json({ success: true, items: [] });
+        const html = await pageRes.text();
+        const scriptMatch = html.match(/\/assets\/scripts\/conversion-services\.js(?:\?[^"'\s<>]*)?/);
+        const scriptPath = scriptMatch ? scriptMatch[0] : DEFAULT_SCRIPT_PATH;
+        const pageCategoryMatch = html.match(/data-category="([^"]+)"/);
+        const targetCategory =
+            pageCategoryMatch?.[1]?.trim() ||
+            CATEGORY_ALIAS_MAP[requestedCategory] ||
+            requestedCategory;
+
+        const scriptRes = await fetch(toAbsoluteSonoUrl(scriptPath), {
+            method: "GET",
+            cache: "no-store",
+            headers: REQUEST_HEADERS,
+        });
+
+        if (!scriptRes.ok) {
+            return NextResponse.json(
+                { success: false, message: `Failed to fetch Sono conversion script (${scriptRes.status})` },
+                { status: 502 }
+            );
         }
 
-        const list = resObj.data.chngPrdctVOList;
-        const mappedItems = list.map((item: any) => {
-            const formatDt = (str: string) => {
-                if (!str || str.length !== 8) return str;
-                return `${str.slice(0, 4)}-${str.slice(4, 6)}-${str.slice(6)}`;
-            };
+        const scriptText = await scriptRes.text();
+        const products = extractConversionProducts(scriptText);
+        const filtered = targetCategory
+            ? products.filter((item) => item.category === targetCategory)
+            : products;
 
+        const todayKst = getTodayKst();
+
+        const mappedItems = filtered.map((item) => {
             let period = "상시";
-            if (item.regularPriceAllDtYn === "Y") {
+            if (item.always) {
                 period = "상시";
-            } else if (item.regularPriceStDt || item.regularPriceEndDt) {
-                const st = formatDt(item.regularPriceStDt);
-                const end = formatDt(item.regularPriceEndDt);
-                if (st && end) period = `${st} ~ ${end}`;
-                else if (st) period = `${st} ~`;
-                else if (end) period = `~ ${end}`;
+            } else if (item.start || item.end) {
+                if (item.start && item.end) period = `${item.start} ~ ${item.end}`;
+                else if (item.start) period = `${item.start} ~`;
+                else if (item.end) period = `~ ${item.end}`;
             }
 
-            const priceVal = item.eventPrice || item.regularPrice;
-            const formattedPrice = priceVal
-                ? `${Number(priceVal).toLocaleString()}원~`
-                : "가격 문의";
-
             let status = "접수중";
-            if (item.prcsCd === "E" || item.prcsNm === "접수마감" || item.prcsNm === "마감") {
-                status = "접수마감";
-            } else if (item.regularPriceAllDtYn === "Y" || item.prcsNm === "상시" || item.prcsNm === "대기") {
+            if (item.always) {
                 status = "접수중";
-            } else {
-                status = item.prcsNm || "접수중";
+            } else if (item.end && item.end < todayKst) {
+                status = "접수마감";
+            } else if (item.start && item.start > todayKst) {
+                status = "대기";
             }
 
             const tags: string[] = [];
-            if (item.promotionType === "N" || item.promotionType === "NEW") tags.push("신규");
-            if (item.promotionType === "E" || item.promotionType === "EVENT") tags.push("이벤트");
-            if (item.promotionType === "R" || item.promotionType === "RECOMMEND") tags.push("추천");
-            if (item.categoryTxt2 === "Y") tags.push("전환");
-            if (item.categoryTxt3 === "Y") tags.push("레디캐시");
+            if (item.promotion === "P" || item.promotion === "N" || item.promotion === "NEW") tags.push("신규");
+            if (item.promotion === "R" || item.promotion === "RECOMMEND") tags.push("추천");
+            if (item.promotion === "E" || item.promotion === "EVENT") tags.push("이벤트");
+            if (item.conversion) tags.push("전환");
+            if (item.readycash) tags.push("레디캐시");
             if (tags.length === 0) tags.push("전환", "레디캐시");
 
-            let fileUrl = "";
-            if (item.thumbnailImgFile && item.thumbnailImgFile.phyPath && item.thumbnailImgFile.saveFileNm) {
-                const pathPartIdx = item.thumbnailImgFile.phyPath.indexOf("/attach");
-                if (pathPartIdx !== -1) {
-                    const relativePath = item.thumbnailImgFile.phyPath.slice(pathPartIdx);
-                    fileUrl = `${relativePath}/${item.thumbnailImgFile.saveFileNm}`;
-                }
-            }
-
-            const imgUrl = fileUrl
-                ? `https://www.sonoimready.com/service/file/fileView?fileUrl=${fileUrl}`
-                : "";
-
-            const detailUrl = item.prdctSeq
-                ? `https://www.sonoimready.com/front/sc/chgServDetail?prdctSeq=${item.prdctSeq}&prdctCd=${encodeURIComponent(category)}`
-                : `https://www.sonoimready.com/front/sc/chgServList?prdctCd=${encodeURIComponent(category)}`;
-
             return {
-                name: item.prdctServNm || item.prdctNm || "전환 상품",
-                desc: item.prdctCntn || "",
-                price: formattedPrice,
-                period: period,
-                tags: tags,
-                img: imgUrl,
-                status: status,
-                link: detailUrl
+                name: item.title || "전환 상품",
+                desc: item.description || "",
+                price: formatPrice(item.price),
+                period,
+                tags,
+                img: toAbsoluteSonoUrl(item.image),
+                status,
+                link: toAbsoluteSonoUrl(item.href) || listPageUrl,
             };
         });
 
-        return NextResponse.json({ success: true, items: mappedItems });
-    } catch (error: any) {
+        return NextResponse.json({
+            success: true,
+            category: targetCategory,
+            sourceUrl: listPageUrl,
+            items: mappedItems,
+        });
+    } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : "Unknown error";
         console.error("Hybrid products fetch API error:", error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+        return NextResponse.json({ success: false, error: message }, { status: 500 });
     }
 }

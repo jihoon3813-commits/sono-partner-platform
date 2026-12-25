@@ -121,11 +121,13 @@ export default defineSchema({
         googleSheetJoinedSlots: v.optional(v.string()), // 가입구좌
         googleSheetTransferDate: v.optional(v.string()), // 이체일자
         googleContactsSyncedAt: v.optional(v.number()), // 구글 주소록 동기화 일시
+        idempotencyKey: v.optional(v.string()), // 중복 접수 방지 키
     })
         .index("by_applicationNo", ["applicationNo"])
         .index("by_partnerId", ["partnerId"])
         .index("by_createdAt", ["createdAt"])
-        .index("by_customer_sync", ["customerName", "customerPhone", "partnerName"]),
+        .index("by_customer_sync", ["customerName", "customerPhone", "partnerName"])
+        .index("by_idempotencyKey", ["idempotencyKey"]),
 
     // 상품 테이블 
     products: defineTable({
@@ -709,5 +711,146 @@ export default defineSchema({
         .index("by_isRead", ["isRead"])
         .index("by_createdAt", ["createdAt"])
         .index("by_applicationNo", ["applicationNo"]),
+
+    // 마음든든 5 AI 챗봇 승인 상품 버전 테이블
+    maeumChatProductVersions: defineTable({
+        product: v.string(),
+        version: v.string(),
+        monthly: v.number(),
+        months: v.number(),
+        benefitStart: v.number(),
+        benefitEnd: v.number(),
+        total: v.number(),
+        sourceVersion: v.string(),
+        approvalStatus: v.string(),
+        approvedBy: v.optional(v.string()),
+        validFrom: v.string(),
+        isActive: v.boolean(),
+        updatedAt: v.string(),
+    }).index("by_product", ["product"]),
+
+    // 마음든든 5 AI 챗봇 지식베이스 테이블
+    maeumChatKnowledge: defineTable({
+        product: v.string(),
+        logicalId: v.string(),
+        version: v.number(),
+        category: v.string(),
+        title: v.string(),
+        keywords: v.string(),
+        answer: v.string(),
+        source: v.string(),
+        priority: v.number(),
+        status: v.string(),
+        active: v.boolean(),
+        fromSlack: v.optional(v.boolean()),
+        authoredBy: v.optional(v.string()),
+        approvedBy: v.optional(v.string()),
+        approvedAt: v.optional(v.string()),
+        effectiveFrom: v.optional(v.string()),
+        effectiveUntil: v.optional(v.string()),
+        createdAt: v.string(),
+        updatedAt: v.string(),
+    })
+        .index("by_product", ["product"])
+        .index("by_product_logicalId", ["product", "logicalId"])
+        .index("by_product_status", ["product", "status"]),
+
+    // 마음든든 5 슬랙/외부 상담 전사 검수함
+    maeumChatReviews: defineTable({
+        product: v.string(),
+        sourceType: v.string(),
+        dedupeId: v.string(),
+        sourceLabel: v.string(),
+        maskedQuestion: v.string(),
+        maskedAnswer: v.string(),
+        category: v.string(),
+        keywords: v.string(),
+        priority: v.number(),
+        state: v.string(),
+        reviewerId: v.optional(v.string()),
+        reasonCode: v.optional(v.string()),
+        reviewedAt: v.optional(v.string()),
+        knowledgeLogicalId: v.optional(v.string()),
+        createdAt: v.string(),
+    })
+        .index("by_product_state", ["product", "state"])
+        .index("by_source_dedupe", ["sourceType", "dedupeId"]),
+
+    // 마음든든 5 익명 답변 만족도 피드백 (원문/PII 저장 금지)
+    maeumChatFeedback: defineTable({
+        product: v.string(),
+        eventKey: v.string(),
+        dayKST: v.string(),
+        intent: v.string(),
+        mode: v.string(),
+        campaignCode: v.optional(v.string()),
+        rating: v.number(),
+        reasonTag: v.optional(v.string()),
+        knowledgeId: v.optional(v.string()),
+        knowledgeVersion: v.optional(v.number()),
+        createdAt: v.string(),
+    })
+        .index("by_eventKey", ["eventKey"])
+        .index("by_product_day", ["product", "dayKST"]),
+
+    // 마음든든 5 명시적 가입 의향/상담 전환 신호 (원문/PII 저장 금지)
+    maeumChatSignals: defineTable({
+        product: v.string(),
+        eventKey: v.string(),
+        dayKST: v.string(),
+        stage: v.string(),
+        person: v.optional(v.string()),
+        callWindow: v.optional(v.string()),
+        exampleRound: v.optional(v.number()),
+        convertedToLead: v.boolean(),
+        applicationNo: v.optional(v.string()),
+        campaignCode: v.optional(v.string()),
+        createdAt: v.string(),
+    })
+        .index("by_eventKey", ["eventKey"])
+        .index("by_product_day", ["product", "dayKST"]),
+
+    // 마음든든 5 AI 설정 (비밀키 저장 금지)
+    maeumChatSettings: defineTable({
+        product: v.string(),
+        aiEnabled: v.boolean(),
+        model: v.string(),
+        budget: v.number(),
+        alertThreshold: v.number(),
+        hardLimit: v.boolean(),
+        lastTestedAt: v.optional(v.string()),
+        lastTestStatus: v.optional(v.string()),
+        updatedAt: v.string(),
+        updatedBy: v.optional(v.string()),
+    }).index("by_product", ["product"]),
+
+    // 마음든든 5 AI 토큰 사용량 일별 집계 (원문 제외)
+    maeumChatUsageDaily: defineTable({
+        product: v.string(),
+        dayKST: v.string(),
+        monthKST: v.string(),
+        feature: v.string(),
+        model: v.string(),
+        responseMode: v.string(),
+        inputTokens: v.number(),
+        outputTokens: v.number(),
+        requestCount: v.number(),
+        failureCode: v.optional(v.string()),
+        updatedAt: v.string(),
+    })
+        .index("by_product_month", ["product", "monthKST"])
+        .index("by_product_day", ["product", "dayKST"]),
+
+    // 마음든든 5 지식/설정 감사 로그
+    maeumChatAudit: defineTable({
+        product: v.string(),
+        adminId: v.string(),
+        operation: v.string(),
+        entityId: v.string(),
+        oldVersion: v.optional(v.number()),
+        newVersion: v.optional(v.number()),
+        reasonCode: v.optional(v.string()),
+        createdAt: v.string(),
+    }).index("by_product", ["product"]),
 });
 

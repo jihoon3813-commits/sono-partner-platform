@@ -19,6 +19,7 @@ import RetentionManagementPostAug from "@/components/dashboard/RetentionManageme
 import MaeumRetentionManagement from "@/components/dashboard/MaeumRetentionManagement";
 import MaeumContractTemplateEditor from "@/components/dashboard/MaeumContractTemplateEditor";
 import MaeumGiftManagement from "@/components/dashboard/MaeumGiftManagement";
+import MaeumChatbotManagement from "@/components/dashboard/MaeumChatbotManagement";
 import TMManagement from "@/components/dashboard/TMManagement";
 import AccountManagement from "@/components/dashboard/AccountManagement";
 import ChannelMappingManagement from "@/components/dashboard/ChannelMappingManagement";
@@ -59,6 +60,7 @@ type Tab =
     | "maeumRetention"
     | "maeumContractTemplate"
     | "maeumGifts"
+    | "maeumChatbot"
     | "tms"
     | "reset";
 
@@ -76,6 +78,7 @@ const TAB_TITLES: Record<Tab, string> = {
     maeumRetention: "연체 관리 · 마음든든",
     maeumContractTemplate: "전자계약 양식 관리 · 마음든든",
     maeumGifts: "사은품 이벤트 관리 · 마음든든",
+    maeumChatbot: "챗봇 지식관리 · 마음든든 5",
     products: "상품관리",
     promotions: "프로모션",
     stats: "통계",
@@ -1543,6 +1546,7 @@ export default function PartnerDashboard() {
                         <>
                             <SidebarNavButton id="products" label="상품관리" icon="box" />
                             <SidebarNavButton id="promotions" label="프로모션" icon="gift" />
+                            <SidebarNavButton id="maeumChatbot" label="챗봇 지식관리" icon="info" />
                             <SidebarNavButton id="stats" label="통계" icon="chart" />
                         </>
                     )}
@@ -2588,6 +2592,10 @@ export default function PartnerDashboard() {
 
                     {activeTab === "maeumGifts" && isAdmin && (
                         <MaeumGiftManagement />
+                    )}
+
+                    {activeTab === "maeumChatbot" && isAdmin && (
+                        <MaeumChatbotManagement />
                     )}
                 </main>
 
