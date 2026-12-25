@@ -5,7 +5,7 @@ import Link from "next/link";
 import MaeumEcontractDrawer from "./MaeumEcontractDrawer";
 import MaeumNaverBlogSection from "./MaeumNaverBlogSection";
 import { DIALOGUE_ALIASES } from "@/lib/maeum-v2/dialogue";
-import { MAEUM_PLAN } from "@/lib/maeum-v2/types";
+import { MAEUM_CATEGORIES, MAEUM_PLAN } from "@/lib/maeum-v2/types";
 
 interface MaeumV2LandingProps {
     partnerMode?: boolean;
@@ -159,6 +159,9 @@ export default function MaeumV2Landing({
 
     // Approved FAQ from Convex
     const [publicFaqs, setPublicFaqs] = useState<PublicFaqItem[]>([]);
+    const [chatView, setChatView] = useState<"chat" | "faq">("chat");
+    const [faqCategory, setFaqCategory] = useState<string>("전체");
+    const [faqSearch, setFaqSearch] = useState("");
     useEffect(() => {
         fetch("/api/maeum/faq")
             .then((r) => r.json())
@@ -175,6 +178,30 @@ export default function MaeumV2Landing({
         ) as PublicFaqItem[];
         return picked.length ? picked : publicFaqs.slice(0, 7);
     }, [publicFaqs]);
+
+    const faqCategoryGroups = useMemo(() => {
+        const counts = new Map<string, number>();
+        for (const item of publicFaqs) {
+            counts.set(item.category, (counts.get(item.category) || 0) + 1);
+        }
+        const ordered = MAEUM_CATEGORIES.filter((c) => counts.has(c)).map((c) => ({
+            name: c,
+            count: counts.get(c) || 0,
+        }));
+        const extras = [...counts.entries()]
+            .filter(([name]) => !(MAEUM_CATEGORIES as readonly string[]).includes(name))
+            .map(([name, count]) => ({ name, count }));
+        return [...ordered, ...extras];
+    }, [publicFaqs]);
+
+    const filteredModalFaqs = useMemo(() => {
+        const q = faqSearch.trim().toLowerCase();
+        return publicFaqs.filter(
+            (item) =>
+                (faqCategory === "전체" || item.category === faqCategory) &&
+                (!q || `${item.title} ${item.category} ${item.answer}`.toLowerCase().includes(q))
+        );
+    }, [publicFaqs, faqCategory, faqSearch]);
 
     // Analytics view beacon
     useEffect(() => {
@@ -956,6 +983,95 @@ export default function MaeumV2Landing({
                             </div>
                             <div className="mv2-safety">이름·연락처 등 개인정보는 채팅에 적지 마세요.</div>
 
+                            <div className="mv2-chatTabs" role="tablist" aria-label="상담 보기 전환">
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={chatView === "chat"}
+                                    className={chatView === "chat" ? "active" : ""}
+                                    onClick={() => setChatView("chat")}
+                                >
+                                    대화 상담
+                                </button>
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={chatView === "faq"}
+                                    className={chatView === "faq" ? "active" : ""}
+                                    onClick={() => setChatView("faq")}
+                                >
+                                    카테고리별 질문{publicFaqs.length > 0 ? ` (${publicFaqs.length})` : ""}
+                                </button>
+                            </div>
+
+                            {chatView === "faq" ? (
+                                <div className="mv2-faqBrowser" role="tabpanel" aria-label="카테고리별 질문 목록">
+                                    <div className="mv2-faqSearchWrap">
+                                        <input
+                                            type="search"
+                                            value={faqSearch}
+                                            onChange={(e) => setFaqSearch(e.target.value)}
+                                            placeholder="궁금한 질문 키워드 검색"
+                                            aria-label="질문 키워드 검색"
+                                        />
+                                        {faqSearch && (
+                                            <button type="button" onClick={() => setFaqSearch("")} aria-label="검색어 지우기">×</button>
+                                        )}
+                                    </div>
+
+                                    {faqCategoryGroups.length > 0 && (
+                                        <div className="mv2-faqCats">
+                                            <button
+                                                type="button"
+                                                className={faqCategory === "전체" ? "active" : ""}
+                                                onClick={() => setFaqCategory("전체")}
+                                            >
+                                                전체 <span>{publicFaqs.length}</span>
+                                            </button>
+                                            {faqCategoryGroups.map((cat) => (
+                                                <button
+                                                    key={cat.name}
+                                                    type="button"
+                                                    className={faqCategory === cat.name ? "active" : ""}
+                                                    onClick={() => setFaqCategory(cat.name)}
+                                                >
+                                                    {cat.name} <span>{cat.count}</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    <div className="mv2-faqList">
+                                        {publicFaqs.length === 0 ? (
+                                            <div className="mv2-faqEmpty">
+                                                현재 검수·활성화된 질문이 없습니다.<br />
+                                                관리자 챗봇 지식관리에서 질문을 활성화하면 이곳에 카테고리별로 표시됩니다.
+                                            </div>
+                                        ) : filteredModalFaqs.length === 0 ? (
+                                            <div className="mv2-faqEmpty">
+                                                검색어와 일치하는 질문이 없습니다.
+                                            </div>
+                                        ) : (
+                                            filteredModalFaqs.map((item) => (
+                                                <button
+                                                    key={item.id}
+                                                    type="button"
+                                                    className="mv2-faqItem"
+                                                    onClick={() => {
+                                                        setChatView("chat");
+                                                        void sendMessage(item.title, item.id);
+                                                    }}
+                                                >
+                                                    <span className="mv2-faqItemCat">{item.category}</span>
+                                                    <span className="mv2-faqItemTitle">{item.title}</span>
+                                                    <span className="mv2-faqItemArrow" aria-hidden="true">›</span>
+                                                </button>
+                                            ))
+                                        )}
+                                    </div>
+                                </div>
+                            ) : (
+                                <>
                             {contextTags.length > 0 && (
                                 <div className="mv2-contextBar">
                                     {contextTags.map((t) => (
@@ -1056,10 +1172,19 @@ export default function MaeumV2Landing({
                                         );
                                     })
                                 )}
-                                <button type="button" className="toggle" onClick={() => setMorePrompts((v) => !v)}>
-                                    {morePrompts ? "접기" : "다른 질문"}
+                                <button
+                                    type="button"
+                                    className="toggle"
+                                    onClick={() => {
+                                        if (publicFaqs.length > 0) setChatView("faq");
+                                        else setMorePrompts((v) => !v);
+                                    }}
+                                >
+                                    {publicFaqs.length > 0 ? "카테고리별 전체 질문 ›" : morePrompts ? "접기" : "다른 질문"}
                                 </button>
                             </div>
+                                </>
+                            )}
 
                             <form
                                 className="mv2-askForm"

@@ -253,6 +253,27 @@ html:has(.mv2-root){font-size:87.5%;scroll-behavior:smooth;scroll-padding-top:76
 .mv2-modal-banner p{font-size:.86rem;color:rgba(235,252,248,.92);margin-top:4px;line-height:1.45;font-weight:450}
 
 .mv2-safety{font-size:.78rem;background:#e4f4f1;color:#1b5e57;text-align:center;padding:6px 12px;font-weight:600;border-bottom:1px solid #d2eae5;flex-shrink:0}
+.mv2-chatTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 14px;background:#fff;border-bottom:1px solid #e6f0ef;flex-shrink:0}
+.mv2-chatTabs button{padding:8px 10px;border-radius:11px;font-size:.84rem;font-weight:700;color:#526b78;background:#f2f6f6;transition:all .16s}
+.mv2-chatTabs button.active{color:#fff;background:linear-gradient(135deg,#009383,#006f64);box-shadow:0 3px 10px rgba(0,111,100,.2)}
+.mv2-faqBrowser{flex:1;min-height:0;display:flex;flex-direction:column;background:#f6fafa;overflow:hidden}
+.mv2-faqSearchWrap{display:flex;align-items:center;gap:6px;margin:10px 14px 8px;background:#fff;border:1.5px solid #cde0df;border-radius:12px;padding:0 10px 0 12px;flex-shrink:0;transition:border-color .16s,box-shadow .16s}
+.mv2-faqSearchWrap:focus-within{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,127,114,.12)}
+.mv2-faqSearchWrap input{flex:1;border:0;outline:0;box-shadow:none;background:transparent;padding:9px 2px;font-size:16px;min-width:0;appearance:none;-webkit-appearance:none}
+.mv2-root .mv2-faqSearchWrap input:is(:focus,:focus-visible){outline:0;outline-offset:0;box-shadow:none;border:0}
+.mv2-faqSearchWrap button{color:#6b808c;font-size:1.1rem;line-height:1;padding:4px 6px;border-radius:8px}
+.mv2-faqCats{display:flex;gap:6px;overflow-x:auto;padding:2px 14px 10px;flex-shrink:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mv2-faqCats::-webkit-scrollbar{display:none}
+.mv2-faqCats button{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:999px;font-size:.78rem;font-weight:700;background:#fff;border:1px solid #c9dfdd;color:#3d5c66;white-space:nowrap;transition:all .15s}
+.mv2-faqCats button span{font-weight:600;opacity:.75;font-size:.74rem}
+.mv2-faqCats button.active{background:#007f72;border-color:#007f72;color:#fff}
+.mv2-faqList{flex:1;min-height:0;overflow-y:auto;padding:0 14px 12px;display:grid;gap:7px;align-content:start;overscroll-behavior:contain;scrollbar-width:thin}
+.mv2-faqItem{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:8px;row-gap:2px;align-items:center;text-align:left;width:100%;padding:11px 13px;border-radius:13px;background:#fff;border:1px solid #dce9e8;transition:border-color .15s,background .15s,box-shadow .15s}
+.mv2-faqItem:hover{border-color:#007f72;background:#f0faf8;box-shadow:0 3px 10px rgba(0,127,114,.08)}
+.mv2-faqItemCat{grid-column:1;font-size:.7rem;font-weight:700;color:#007f72}
+.mv2-faqItemTitle{grid-column:1;font-size:.86rem;font-weight:650;color:#122f3f;line-height:1.38;word-break:keep-all}
+.mv2-faqItemArrow{grid-column:2;grid-row:1 / 3;font-size:1.3rem;line-height:1;color:#8aa4ac;font-weight:500}
+.mv2-faqEmpty{padding:36px 18px;text-align:center;font-size:.85rem;color:#5a707c;line-height:1.6;background:#fff;border:1px dashed #cfe0df;border-radius:14px}
 .mv2-contextBar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 16px 0;flex-shrink:0}
 .mv2-contextBar span{border-radius:999px;background:#d6efe9;color:#0f5851;font-size:.76rem;padding:3px 10px;font-weight:700}
 .mv2-log{padding:14px 16px 8px;overflow-y:auto;flex:1;min-height:80px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
