@@ -424,9 +424,72 @@ export const listReviews = query({
             .query("maeumChatReviews")
             .withIndex("by_product_state", (q) => q.eq("product", PRODUCT).eq("state", "rejected"))
             .collect();
-        return [...pending, ...approved, ...rejected].sort((a, b) =>
-            b.createdAt.localeCompare(a.createdAt)
-        );
+        return [...pending, ...approved, ...rejected].sort((a, b) => {
+            if (a.state !== b.state) {
+                const order: Record<string, number> = { pending: 0, approved: 1, rejected: 2 };
+                return (order[a.state] ?? 9) - (order[b.state] ?? 9);
+            }
+            const aUnanswered = a.sourceType === "customer" && a.responseMode === "handoff" ? 0 : 1;
+            const bUnanswered = b.sourceType === "customer" && b.responseMode === "handoff" ? 0 : 1;
+            if (a.state === "pending" && aUnanswered !== bUnanswered) {
+                return aUnanswered - bUnanswered;
+            }
+            return (b.lastAskedAt || b.createdAt).localeCompare(a.lastAskedAt || a.createdAt);
+        });
+    },
+});
+
+export const recordCustomerQuestion = mutation({
+    args: {
+        dedupeId: v.string(),
+        maskedQuestion: v.string(),
+        maskedAnswer: v.string(),
+        category: v.string(),
+        keywords: v.string(),
+        responseMode: v.string(),
+        reasonCode: v.optional(v.string()),
+        sourceLabel: v.string(),
+        priority: v.number(),
+    },
+    handler: async (ctx, args) => {
+        const nowIso = new Date().toISOString();
+        const existing = await ctx.db
+            .query("maeumChatReviews")
+            .withIndex("by_source_dedupe", (q) =>
+                q.eq("sourceType", "customer").eq("dedupeId", args.dedupeId)
+            )
+            .first();
+
+        if (existing) {
+            await ctx.db.patch(existing._id, {
+                askCount: (existing.askCount || 1) + 1,
+                lastAskedAt: nowIso,
+                responseMode: args.responseMode,
+                reasonCode: args.reasonCode,
+                sourceLabel: args.sourceLabel,
+                maskedAnswer: args.maskedAnswer || existing.maskedAnswer,
+            });
+            return { updated: true, askCount: (existing.askCount || 1) + 1 };
+        }
+
+        await ctx.db.insert("maeumChatReviews", {
+            product: PRODUCT,
+            sourceType: "customer",
+            dedupeId: args.dedupeId,
+            sourceLabel: args.sourceLabel,
+            maskedQuestion: args.maskedQuestion,
+            maskedAnswer: args.maskedAnswer,
+            category: args.category,
+            keywords: args.keywords,
+            priority: Math.max(1, Math.min(100, Math.round(args.priority))),
+            state: "pending",
+            responseMode: args.responseMode,
+            reasonCode: args.reasonCode,
+            askCount: 1,
+            lastAskedAt: nowIso,
+            createdAt: nowIso,
+        });
+        return { updated: false, askCount: 1 };
     },
 });
 
@@ -747,10 +810,15 @@ export const getMetrics = query({
 
         // 피드백 그룹 집계
         const ratingMap = new Map<string, { intent: string; mode: string; positive: number; negative: number }>();
-        const reasonCounts: Record<string, number> = {
-            "설명이 어려워요": 0,
-            "질문과 달라요": 0,
-            "내용이 부족해요": 0,
+        const reasonCounts = {
+            hard: 0,
+            mismatch: 0,
+            lack: 0,
+        };
+        const reasonKeyMap: Record<string, keyof typeof reasonCounts> = {
+            "설명이 어려워요": "hard",
+            "질문과 달라요": "mismatch",
+            "내용이 부족해요": "lack",
         };
         let positiveTotal = 0;
         for (const f of feedbackRows) {
@@ -761,8 +829,9 @@ export const getMetrics = query({
                 positiveTotal++;
             } else {
                 cur.negative++;
-                if (f.reasonTag && reasonCounts[f.reasonTag] !== undefined) {
-                    reasonCounts[f.reasonTag]++;
+                const mapped = f.reasonTag ? reasonKeyMap[f.reasonTag] : undefined;
+                if (mapped) {
+                    reasonCounts[mapped]++;
                 }
             }
             ratingMap.set(key, cur);
@@ -826,6 +895,10 @@ export const getMetrics = query({
                     : null,
                 feedbackTotal: feedbackRows.length,
                 pendingReviewCount: pendingReviews.length,
+                customerPendingCount: pendingReviews.filter((r) => r.sourceType === "customer").length,
+                unansweredPendingCount: pendingReviews.filter(
+                    (r) => r.sourceType === "customer" && r.responseMode === "handoff"
+                ).length,
                 leadConvertedTotal: signalRows.filter((s) => s.convertedToLead).length,
             },
             ratings: [...ratingMap.values()].map((r) => ({

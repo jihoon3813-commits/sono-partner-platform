@@ -771,6 +771,9 @@ export default defineSchema({
         reasonCode: v.optional(v.string()),
         reviewedAt: v.optional(v.string()),
         knowledgeLogicalId: v.optional(v.string()),
+        askCount: v.optional(v.number()),
+        lastAskedAt: v.optional(v.string()),
+        responseMode: v.optional(v.string()),
         createdAt: v.string(),
     })
         .index("by_product_state", ["product", "state"])

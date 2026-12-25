@@ -1,5 +1,8 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { convexMutation, convexQuery } from "@/lib/maeum-v2/convex";
+import { maskPII, sensitive } from "@/lib/maeum-v2/dialogue";
+import { extractKeywords } from "@/lib/maeum-v2/importer";
 import {
     buildLeadSummary,
     generateMaeumReply,
@@ -8,7 +11,7 @@ import {
     signSession,
     verifySession,
 } from "@/lib/maeum-v2/server";
-import { ALLOWLISTED_OPENAI_MODELS, MAEUM_PLAN } from "@/lib/maeum-v2/types";
+import { ALLOWLISTED_OPENAI_MODELS, MAEUM_CATEGORIES, MAEUM_PLAN } from "@/lib/maeum-v2/types";
 
 export const dynamic = "force-dynamic";
 
@@ -88,6 +91,55 @@ export async function POST(request: Request) {
                 outputTokens: out.usage.output,
                 failureCode: out.mode === "handoff" ? out.reason : undefined,
             }).catch((err) => console.error("recordUsage failed:", err));
+        }
+
+        // 고객이 직접 입력한 질문 자동 기록 (개인정보 마스킹 및 잔존 검증 후 검수함에 적재)
+        if (
+            !manualId &&
+            question.length >= 2 &&
+            out.id !== "welcome" &&
+            out.id !== "urgent" &&
+            out.id !== "privacyBlock"
+        ) {
+            const maskedQuestion = maskPII(question).slice(0, 100).trim();
+            if (maskedQuestion.length >= 2 && !sensitive(maskedQuestion)) {
+                const normQ = maskedQuestion
+                    .normalize("NFKC")
+                    .toLowerCase()
+                    .replace(/[\s.,?!·…~。]/g, "");
+                const dedupeId = `cust_${crypto
+                    .createHash("sha256")
+                    .update(normQ)
+                    .digest("hex")
+                    .slice(0, 20)}`;
+                const safeCategory = (MAEUM_CATEGORIES as readonly string[]).includes(out.category)
+                    ? out.category
+                    : "가입·상담";
+                const modeLabel =
+                    out.mode === "handoff"
+                        ? "미응답(확인 필요)"
+                        : out.mode === "openai_selected"
+                        ? "AI 선택 안내"
+                        : out.mode === "calculator"
+                        ? "잔금 계산"
+                        : out.mode === "faq"
+                        ? "기본 안내"
+                        : "안내 응답";
+                const maskedAnswer =
+                    out.mode === "handoff" ? "" : maskPII(out.answer || "").slice(0, 800).trim();
+
+                await convexMutation("maeumChatbot:recordCustomerQuestion", {
+                    dedupeId,
+                    maskedQuestion,
+                    maskedAnswer: sensitive(maskedAnswer) ? "" : maskedAnswer,
+                    category: safeCategory,
+                    keywords: extractKeywords(maskedQuestion) || maskedQuestion.slice(0, 40),
+                    responseMode: out.mode,
+                    reasonCode: out.reason,
+                    sourceLabel: `고객 직접 질문 · ${modeLabel}`,
+                    priority: out.mode === "handoff" ? 90 : 70,
+                }).catch((err) => console.error("recordCustomerQuestion failed:", err));
+            }
         }
 
         const nextToken = signSession(out.state);

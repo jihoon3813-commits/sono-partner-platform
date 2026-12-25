@@ -32,6 +32,10 @@ interface ReviewItem {
     keywords: string;
     priority: number;
     state: string;
+    askCount?: number;
+    lastAskedAt?: string;
+    responseMode?: string;
+    reasonCode?: string;
     createdAt: string;
 }
 
@@ -44,6 +48,8 @@ interface MetricsData {
         satisfactionPercent: number | null;
         feedbackTotal: number;
         pendingReviewCount: number;
+        customerPendingCount?: number;
+        unansweredPendingCount?: number;
         leadConvertedTotal: number;
     };
     ratings: Array<{
@@ -180,6 +186,10 @@ export default function MaeumChatbotManagement() {
     const [slackText, setSlackText] = useState("");
     const [ingesting, setIngesting] = useState(false);
 
+    // Review queue filters
+    const [reviewSourceFilter, setReviewSourceFilter] = useState<"all" | "unanswered" | "customer" | "slack">("all");
+    const [reviewStateFilter, setReviewStateFilter] = useState<"pending" | "all" | "approved" | "rejected">("pending");
+
     // AI Settings form
     const [aiEnabled, setAiEnabled] = useState(true);
     const [aiModel, setAiModel] = useState("gpt-4o-mini");
@@ -249,6 +259,33 @@ export default function MaeumChatbotManagement() {
                 (!q || [k.title, k.keywords, k.answer, k.source].join(" ").toLowerCase().includes(q))
         );
     }, [items, search, filterCategory, filterStatus]);
+
+    const filteredReviews = useMemo(() => {
+        return reviews.filter((r) => {
+            if (reviewStateFilter !== "all" && r.state !== reviewStateFilter) return false;
+            if (reviewSourceFilter === "unanswered") {
+                return r.sourceType === "customer" && r.responseMode === "handoff";
+            }
+            if (reviewSourceFilter === "customer") return r.sourceType === "customer";
+            if (reviewSourceFilter === "slack") return r.sourceType === "slack";
+            return true;
+        });
+    }, [reviews, reviewSourceFilter, reviewStateFilter]);
+
+    const formatKST = (iso?: string) => {
+        if (!iso) return "";
+        try {
+            return new Intl.DateTimeFormat("ko-KR", {
+                timeZone: "Asia/Seoul",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+            }).format(new Date(iso));
+        } catch {
+            return "";
+        }
+    };
 
     const handleToggleActive = async (item: KnowledgeItem) => {
         const next = !item.active;
@@ -578,10 +615,15 @@ export default function MaeumChatbotManagement() {
                     </div>
                 </div>
                 <div className="adm-panel p-4">
-                    <div className="text-xs text-[#506473] font-semibold">슬랙 검수 대기</div>
+                    <div className="text-xs text-[#506473] font-semibold">질문 · 검수 대기</div>
                     <div className="text-2xl font-bold text-[#122f3f] mt-1 tabular-nums">
                         {summary ? `${summary.pendingReviewCount}건` : "—"}
                     </div>
+                    {summary && (summary.unansweredPendingCount || 0) > 0 && (
+                        <div className="text-[11px] font-bold text-[#b45309] mt-1">
+                            미응답 고객 질문 {summary.unansweredPendingCount}건
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -590,20 +632,29 @@ export default function MaeumChatbotManagement() {
                 {[
                     { id: "kb", label: "승인 지식베이스" },
                     { id: "feedback", label: "익명 답변 피드백" },
-                    { id: "slack", label: "슬랙 상담 검수" },
+                    {
+                        id: "slack",
+                        label: "고객 질문 · 검수",
+                        badge: summary?.pendingReviewCount || 0,
+                    },
                     { id: "ai", label: "AI 설정 · 사용량" },
                 ].map((t) => (
                     <button
                         key={t.id}
                         type="button"
                         onClick={() => setTab(t.id as typeof tab)}
-                        className={`pb-3 text-sm font-bold whitespace-nowrap border-b-[3px] transition-colors cursor-pointer ${
+                        className={`pb-3 text-sm font-bold whitespace-nowrap border-b-[3px] transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                             tab === t.id
                                 ? "text-[#007f72] border-[#007f72]"
                                 : "text-[#586e7b] border-transparent hover:text-[#122f3f]"
                         }`}
                     >
                         {t.label}
+                        {typeof t.badge === "number" && t.badge > 0 && (
+                            <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#fef3c7] text-[#b45309]">
+                                {t.badge}
+                            </span>
+                        )}
                     </button>
                 ))}
             </div>
@@ -797,9 +848,13 @@ export default function MaeumChatbotManagement() {
                         <h2 className="text-sm font-bold text-[#122f3f]">익명 답변 만족도</h2>
                         <p className="text-xs text-[#506473] mt-1">질문 원문과 개인정보는 저장하지 않습니다.</p>
                         <div className="flex flex-wrap gap-2 mt-3 mb-4">
-                            {Object.entries(metrics?.reasonCounts || {}).map(([k, v]) => (
-                                <span key={k} className="px-3 py-1.5 rounded-lg bg-[#eff4f6] text-xs font-semibold text-[#354858]">
-                                    {k} {v}건
+                            {([
+                                ["hard", "설명이 어려워요"],
+                                ["mismatch", "질문과 달라요"],
+                                ["lack", "내용이 부족해요"],
+                            ] as const).map(([key, label]) => (
+                                <span key={key} className="px-3 py-1.5 rounded-lg bg-[#eff4f6] text-xs font-semibold text-[#354858]">
+                                    {label} {metrics?.reasonCounts?.[key] ?? 0}건
                                 </span>
                             ))}
                         </div>
@@ -835,11 +890,162 @@ export default function MaeumChatbotManagement() {
                 </div>
             )}
 
-            {/* Tab 3: 슬랙 상담 검수 */}
+            {/* Tab 3: 고객 질문 자동 기록 & 슬랙 상담 검수 */}
             {tab === "slack" && (
                 <div className="space-y-4">
+                    <div className="adm-panel p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                            <div>
+                                <h2 className="text-sm font-bold text-[#122f3f]">
+                                    고객 직접 질문 · 검수 대기함{" "}
+                                    <span className="text-[#007f72] ml-1">{filteredReviews.length}건</span>
+                                </h2>
+                                <p className="text-xs text-[#506473] mt-0.5">
+                                    고객이 채팅창에 직접 입력한 질문이 개인정보 마스킹 후 자동 기록됩니다. 확인 후 &apos;지식 추가 등록&apos;을 누르면 바로 답변에 반영됩니다.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => void loadAll()}
+                                className="adm-btn small"
+                            >
+                                새로고침
+                            </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 mb-4">
+                            {([
+                                { id: "all", label: "출처 전체" },
+                                { id: "unanswered", label: "미응답 고객질문" },
+                                { id: "customer", label: "고객 질문 전체" },
+                                { id: "slack", label: "슬랙 전사" },
+                            ] as const).map((f) => (
+                                <button
+                                    key={f.id}
+                                    type="button"
+                                    onClick={() => setReviewSourceFilter(f.id)}
+                                    className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer border transition-colors ${
+                                        reviewSourceFilter === f.id
+                                            ? "bg-[#007f72] text-white border-[#007f72]"
+                                            : "bg-white text-[#4b616d] border-[#cbd9da] hover:bg-[#f4f8f8]"
+                                    }`}
+                                >
+                                    {f.label}
+                                </button>
+                            ))}
+                            <select
+                                value={reviewStateFilter}
+                                onChange={(e) => setReviewStateFilter(e.target.value as typeof reviewStateFilter)}
+                                className="ml-auto border border-[#cbd9da] rounded-lg px-3 py-1.5 text-xs bg-white"
+                            >
+                                <option value="pending">검수대기만</option>
+                                <option value="all">상태 전체</option>
+                                <option value="approved">등록완료</option>
+                                <option value="rejected">제외됨</option>
+                            </select>
+                        </div>
+
+                        {filteredReviews.length === 0 ? (
+                            <div className="py-10 text-center text-xs text-[#647783] bg-[#f6f9fa] rounded-lg">
+                                조건에 맞는 고객 질문이나 검수 항목이 없습니다.
+                            </div>
+                        ) : (
+                            <div className="divide-y divide-[#e8eef0]">
+                                {filteredReviews.map((r) => {
+                                    const isCustomer = r.sourceType === "customer";
+                                    const isUnanswered = isCustomer && r.responseMode === "handoff";
+                                    return (
+                                        <div key={r._id} className="py-4 flex flex-wrap items-start justify-between gap-3">
+                                            <div className="flex-1 min-w-[240px]">
+                                                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                                                    <span
+                                                        className={`px-2 py-0.5 rounded-full ${
+                                                            r.state === "pending"
+                                                                ? "bg-[#e7f5f0] text-[#007f72]"
+                                                                : r.state === "approved"
+                                                                ? "bg-[#e2f7ee] text-[#08765a]"
+                                                                : "bg-[#eef0f1] text-[#6b7280]"
+                                                        }`}
+                                                    >
+                                                        {r.state === "pending" ? "검수대기" : r.state === "approved" ? "등록완료" : "제외됨"}
+                                                    </span>
+                                                    {isUnanswered && (
+                                                        <span className="px-2 py-0.5 rounded-full bg-[#fef3c7] text-[#b45309]">
+                                                            미응답 · 확인 필요
+                                                        </span>
+                                                    )}
+                                                    {isCustomer && !isUnanswered && (
+                                                        <span className="px-2 py-0.5 rounded-full bg-[#edf3f8] text-[#275763]">
+                                                            {r.sourceLabel.replace("고객 직접 질문 · ", "")}
+                                                        </span>
+                                                    )}
+                                                    {!isCustomer && (
+                                                        <span className="text-[#506473]">{r.sourceLabel}</span>
+                                                    )}
+                                                    {(r.askCount || 1) > 1 && (
+                                                        <span className="px-2 py-0.5 rounded-full bg-[#fee2e2] text-[#b91c1c]">
+                                                            {r.askCount}회 질문
+                                                        </span>
+                                                    )}
+                                                    <span className="text-[#7b8f9b] font-normal ml-1">
+                                                        {formatKST(r.lastAskedAt || r.createdAt)}
+                                                    </span>
+                                                </div>
+                                                <div className="font-bold text-sm text-[#122f3f] mt-1.5">
+                                                    {r.maskedQuestion}
+                                                </div>
+                                                {isUnanswered ? (
+                                                    <p className="text-xs text-[#b45309] mt-1">
+                                                        등록된 지식이 없어 &apos;상담원 확인 필요&apos; 안내로 응답되었습니다. 공식 답변을 추가 등록해 주세요.
+                                                    </p>
+                                                ) : (
+                                                    <p className="text-xs text-[#354858] mt-1 leading-relaxed">
+                                                        {r.maskedAnswer}
+                                                    </p>
+                                                )}
+                                            </div>
+                                            {r.state === "pending" && (
+                                                <div className="flex gap-2 shrink-0">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setEditor({
+                                                                open: true,
+                                                                reviewId: r._id,
+                                                                fromSlack: !isCustomer,
+                                                                category: (MAEUM_CATEGORIES as readonly string[]).includes(r.category)
+                                                                    ? r.category
+                                                                    : MAEUM_CATEGORIES[0],
+                                                                priority: r.priority || 80,
+                                                                title: r.maskedQuestion,
+                                                                keywords: r.keywords || "",
+                                                                answer: isUnanswered ? "" : r.maskedAnswer,
+                                                                source: isCustomer ? "고객 질문 검수" : r.sourceLabel,
+                                                                active: true,
+                                                            })
+                                                        }
+                                                        className="px-3 py-1.5 rounded-lg bg-[#007f72] hover:bg-[#00695f] text-white text-xs font-bold cursor-pointer"
+                                                    >
+                                                        {isCustomer ? "지식 추가 등록" : "검수 · 승인"}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleRejectReview(r._id)}
+                                                        className="adm-btn small"
+                                                    >
+                                                        제외
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+
                     <div className="adm-panel p-5 space-y-3">
-                        <h2 className="text-sm font-bold text-[#122f3f]">슬랙 상담 전사 가져오기</h2>
+                        <h2 className="text-sm font-bold text-[#122f3f]">슬랙 상담 전사 수동 가져오기</h2>
                         <p className="text-xs text-[#506473]">개인정보(전화번호, 이메일, 주민번호, 주소)를 자동 마스킹한 뒤 검수함에 넣습니다. 승인 전에는 응답에 사용되지 않습니다.</p>
                         <input
                             value={slackSource}
@@ -851,7 +1057,7 @@ export default function MaeumChatbotManagement() {
                         <textarea
                             value={slackText}
                             onChange={(e) => setSlackText(e.target.value)}
-                            rows={5}
+                            rows={4}
                             placeholder={"질문: 부모님 두 분 모두 지정 가능한가요?\n답변: 한 구좌에는 한 분만 사전 지정할 수 있습니다."}
                             className="w-full border border-[#cbd9da] rounded-lg p-3 text-xs"
                         />
@@ -867,66 +1073,11 @@ export default function MaeumChatbotManagement() {
                                 type="button"
                                 onClick={handleSlackIngest}
                                 disabled={ingesting}
-                                className="px-4 py-2 rounded-lg bg-[#007f72] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                                className="px-4 py-2 rounded-lg bg-[#122f3f] text-white text-xs font-bold cursor-pointer disabled:opacity-50"
                             >
                                 {ingesting ? "처리 중..." : "마스킹 후 검수 요청"}
                             </button>
                         </div>
-                    </div>
-
-                    <div className="adm-panel p-5">
-                        <h2 className="text-sm font-bold text-[#122f3f] mb-3">전사 검수함</h2>
-                        {reviews.length === 0 ? (
-                            <div className="py-8 text-center text-xs text-[#647783] bg-[#f6f9fa] rounded-lg">검수할 상담이 없습니다.</div>
-                        ) : (
-                            <div className="divide-y divide-[#e8eef0]">
-                                {reviews.map((r) => (
-                                    <div key={r._id} className="py-4 flex flex-wrap items-start justify-between gap-3">
-                                        <div className="flex-1 min-w-[240px]">
-                                            <div className="text-[11px] font-bold text-[#506473]">
-                                                <span className={r.state === "pending" ? "text-[#007f72]" : r.state === "approved" ? "text-[#08765a]" : "text-[#9ca3af]"}>
-                                                    {r.state === "pending" ? "검수대기" : r.state === "approved" ? "승인완료" : "제외됨"}
-                                                </span>{" "}
-                                                · {r.sourceLabel}
-                                            </div>
-                                            <div className="font-bold text-sm text-[#122f3f] mt-1">{r.maskedQuestion}</div>
-                                            <p className="text-xs text-[#354858] mt-1">{r.maskedAnswer}</p>
-                                        </div>
-                                        {r.state === "pending" && (
-                                            <div className="flex gap-2">
-                                                <button
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setEditor({
-                                                            open: true,
-                                                            reviewId: r._id,
-                                                            fromSlack: true,
-                                                            category: r.category,
-                                                            priority: r.priority,
-                                                            title: r.maskedQuestion,
-                                                            keywords: r.keywords,
-                                                            answer: r.maskedAnswer,
-                                                            source: r.sourceLabel,
-                                                            active: true,
-                                                        })
-                                                    }
-                                                    className="px-3 py-1.5 rounded-lg bg-[#007f72] text-white text-xs font-bold cursor-pointer"
-                                                >
-                                                    검수 · 승인
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleRejectReview(r._id)}
-                                                    className="adm-btn small"
-                                                >
-                                                    제외
-                                                </button>
-                                            </div>
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
-                        )}
                     </div>
                 </div>
             )}
