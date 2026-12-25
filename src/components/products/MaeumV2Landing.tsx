@@ -73,6 +73,13 @@ const PETAL_VARS = [
 
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
+function formatPhoneInput(raw: string): string {
+    const v = raw.replace(/\D/g, "").slice(0, 11);
+    if (v.length <= 3) return v;
+    if (v.length <= 7) return `${v.slice(0, 3)}-${v.slice(3)}`;
+    return `${v.slice(0, 3)}-${v.slice(3, 7)}-${v.slice(7)}`;
+}
+
 function calcBalance(n: number) {
     const safe = Math.max(1, Math.min(MAEUM_PLAN.months, n));
     const paid = safe * MAEUM_PLAN.monthly;
@@ -1302,9 +1309,11 @@ export default function MaeumV2Landing({
                                     연락처
                                     <input
                                         value={leadPhone}
-                                        onChange={(e) => setLeadPhone(e.target.value)}
+                                        onChange={(e) => setLeadPhone(formatPhoneInput(e.target.value))}
                                         type="tel"
-                                        inputMode="tel"
+                                        inputMode="numeric"
+                                        autoComplete="tel"
+                                        maxLength={13}
                                         placeholder="010-0000-0000"
                                         required
                                     />
