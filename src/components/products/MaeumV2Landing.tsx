@@ -977,7 +977,7 @@ export default function MaeumV2Landing({
                                         <React.Fragment key={m.key}>
                                             <div className="mv2-msg">
                                                 {m.text}
-                                                <small>{m.source ? `참고 · ${m.source}` : "상담원 확인 필요"}</small>
+                                                <small>{m.source ? `참고 · ${m.source}` : "상담 시 확인 가능"}</small>
                                                 {m.feedbackToken && m.id !== "urgent" && (
                                                     <div className="mv2-vote">
                                                         {m.rated ? (

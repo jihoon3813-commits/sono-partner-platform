@@ -185,7 +185,7 @@ export async function POST(request: Request) {
                 success: false,
                 id: "handoff",
                 mode: "handoff",
-                answer: "일시적으로 답변을 불러오지 못했어요. 잠시 후 다시 시도하시거나 상담 신청을 이용해 주세요.",
+                answer: "죄송합니다. 해당 문의는 상담 시 확인 가능합니다. 잠시 후 다시 시도하시거나 전화 상담을 신청해 주세요.",
                 choices: [],
             },
             { status: 500 }

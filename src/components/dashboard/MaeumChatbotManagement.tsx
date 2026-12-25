@@ -996,7 +996,7 @@ export default function MaeumChatbotManagement() {
                                                 </div>
                                                 {isUnanswered ? (
                                                     <p className="text-xs text-[#b45309] mt-1">
-                                                        등록된 지식이 없어 &apos;상담원 확인 필요&apos; 안내로 응답되었습니다. 공식 답변을 추가 등록해 주세요.
+                                                        등록된 지식이 없어 &apos;죄송합니다. 해당 문의는 상담 시 확인 가능합니다.&apos; 안내로 응답되었습니다. 공식 답변을 추가 등록해 주세요.
                                                     </p>
                                                 ) : (
                                                     <p className="text-xs text-[#354858] mt-1 leading-relaxed">
