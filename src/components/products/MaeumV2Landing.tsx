@@ -936,11 +936,79 @@ export default function MaeumV2Landing({
 
             <footer className="mv2-footer">
                 <div className="mv2-wrap">
-                    <b>소노아임레디 마음든든 5</b>
-                    <p>
-                        소노아임레디 마음든든 5 상품 안내 · 실제 적용 조건과 해약환급금은 가입 시 계약서와 약관을 따릅니다.<br />
-                        상담 신청은 기존 파트너 플랫폼 CRM으로 연동되며, AI 상담은 승인된 상품 정보에 근거해 안내합니다.
-                    </p>
+                    <div className="mv2-footer-top">
+                        <div className="mv2-footer-brand">
+                            <div className="mv2-footer-logo">
+                                <b>(주)라이프앤조이</b>
+                                <span className="mv2-footer-sep" aria-hidden="true">|</span>
+                                <img
+                                    src="https://res.cloudinary.com/dfkntvpmv/image/upload/v1781097378/%EA%B3%B5%EC%8B%9D%EC%B4%9D%ED%8C%90_BI_%EA%B0%80%EB%A1%9CA_dohxox.png"
+                                    alt="소노아임레디 공식총판"
+                                />
+                            </div>
+                            <div className="mv2-footer-info">
+                                <p>
+                                    <span>경기도 하남시 미사대로 510, 624호(아이에스비즈타워)</span>
+                                    <span className="mv2-footer-sep">|</span>
+                                    <span>사업자등록번호 : 388-86-02921</span>
+                                </p>
+                                <p>
+                                    <span>E-mail : lifenjoy0296@gmail.com</span>
+                                    <span className="mv2-footer-sep">|</span>
+                                    <span>개인정보보호책임자 : 이지건(lifenjoy0108@gmail.co.kr)</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="mv2-footer-col">
+                            <h4>서비스</h4>
+                            <ul>
+                                <li><Link href="/products/happy450">상품 안내</Link></li>
+                                <li><Link href="/partner/apply">제휴 프로세스</Link></li>
+                            </ul>
+                        </div>
+
+                        <div className="mv2-footer-col">
+                            <h4>비즈니스</h4>
+                            <ul>
+                                <li><Link href="/partner/apply">파트너 신청</Link></li>
+                                <li><Link href="/partner-center">파트너 센터</Link></li>
+                                <li>
+                                    <Link href="/disclosure" className="mv2-footer-ext">
+                                        <span>중요 고시 &amp; 환급금표</span>
+                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                        </svg>
+                                    </Link>
+                                </li>
+                            </ul>
+                        </div>
+
+                        {!partnerMode && (
+                            <div className="mv2-footer-cs">
+                                <span className="mv2-footer-cs-label">파트너 제휴 문의</span>
+                                <a href="tel:15880883" className="mv2-footer-cs-tel">1588-0883</a>
+                                <span className="mv2-footer-cs-time">평일 09:00 - 18:00 (주말/공휴일 휴무)</span>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="mv2-footer-notice">
+                        <strong>[필수 안내사항]</strong>
+                        <p>① 본 상품은 상조 상품이며, 계약체결 시 계약서 및 가입 녹취 내용 미인지에 따른 손실은 계약자 등에게 귀속됩니다.</p>
+                        <p>② 가입 상품에 따라 혜택 및 서비스 보장 종류 등 차등이 있을 수 있습니다.</p>
+                        <p>③ 본 광고는 비즈이노의 심의기준을 준수하였으며, 유효기간은 심의일로부터 1년입니다. (내용 변경 없을 시, 자동 연장)</p>
+                        <p className="mv2-footer-review">※ 광고 심의번호: 202603-라이프앤조이-001</p>
+                    </div>
+
+                    <div className="mv2-footer-bottom">
+                        <p>COPYRIGHT © SINCE 2025 LIFE&amp;JOY CO., LTD. ALL RIGHTS RESERVED.</p>
+                        <div className="mv2-footer-legal">
+                            <Link href="/privacy">개인정보처리방침</Link>
+                            <span className="mv2-footer-sep" aria-hidden="true">|</span>
+                            <Link href="/terms">이용약관</Link>
+                        </div>
+                    </div>
                 </div>
             </footer>
 
