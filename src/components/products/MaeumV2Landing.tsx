@@ -59,6 +59,75 @@ const DEFAULT_CHAT_STATE: ChatStateSnapshot = {
 };
 
 const FAQ_PREVIEW_IDS = ["both", "period", "who", "exclude", "venue", "refund", "money"];
+
+interface InitialQuickQuestion {
+    key: string;
+    label: string;
+    question: string;
+    fallbackId?: string;
+    matchTerms: string[];
+}
+
+const INITIAL_QUICK_GROUPS: { category: string; items: InitialQuickQuestion[] }[] = [
+    {
+        category: "상품 이해",
+        items: [
+            {
+                key: "basic",
+                label: "마음든든은 어떤 상품인가요?",
+                question: "마음든든은 어떤 상품인가요?",
+                fallbackId: "basic",
+                matchTerms: ["마음든든은어떤", "어떤상조상품"],
+            },
+        ],
+    },
+    {
+        category: "지정인",
+        items: [
+            {
+                key: "who",
+                label: "잔금 면제 대상은 누구로 지정할 수 있나요?",
+                question: "잔금 면제 대상은 누구로 지정할 수 있나요?",
+                fallbackId: "who",
+                matchTerms: ["잔금면제대상은누구", "누구로지정할수있"],
+            },
+            {
+                key: "twoAccountAssign",
+                label: "2구좌 가입해서 각각 한 명씩 지정해도 되나요?",
+                question: "2구좌 가입해서 각각 한 명씩 지정해도 되나요?",
+                matchTerms: ["각각한명씩지정", "2구좌가입해서"],
+            },
+        ],
+    },
+    {
+        category: "잔금 면제",
+        items: [
+            {
+                key: "qualify",
+                label: "남은 회비가 면제되는 조건은 무엇인가요?",
+                question: "남은 회비가 면제되는 조건은 무엇인가요?",
+                fallbackId: "qualify",
+                matchTerms: ["남은회비가면제되는조건", "면제되는조건은무엇"],
+            },
+        ],
+    },
+    {
+        category: "멤버십",
+        items: [
+            {
+                key: "hotel",
+                label: "소노리조트 이용료는 얼마인가요?",
+                question: "소노리조트 이용료는 얼마인가요?",
+                fallbackId: "hotel",
+                matchTerms: ["소노호텔앤리조트이용료", "소노리조트이용료"],
+            },
+        ],
+    },
+];
+
+const normalizeQuickMatch = (s: string) =>
+    s.normalize("NFKC").toLowerCase().replace(/[\s.,?!·…~。]/g, "");
+
 const PETAL_VARS = [
     { x: "99%", m: "99%", d: "6s", delay: "-0.5s", scale: "0.6", gust: "1" },
     { x: "48%", m: "11%", d: "7.3s", delay: "-2.83s", scale: "0.84", gust: "-1" },
@@ -169,6 +238,12 @@ export default function MaeumV2Landing({
     const [chatView, setChatView] = useState<"chat" | "faq">("chat");
     const [faqCategory, setFaqCategory] = useState<string>("전체");
     const [faqSearch, setFaqSearch] = useState("");
+    const faqCatsRef = useRef<HTMLDivElement>(null);
+    const faqDragRef = useRef({ active: false, moved: false, startX: 0, startScrollLeft: 0 });
+    const [faqCatsDragging, setFaqCatsDragging] = useState(false);
+    const [faqCatsCanLeft, setFaqCatsCanLeft] = useState(false);
+    const [faqCatsCanRight, setFaqCatsCanRight] = useState(false);
+
     useEffect(() => {
         fetch("/api/maeum/faq")
             .then((r) => r.json())
@@ -209,6 +284,88 @@ export default function MaeumV2Landing({
                 (!q || `${item.title} ${item.category} ${item.answer}`.toLowerCase().includes(q))
         );
     }, [publicFaqs, faqCategory, faqSearch]);
+
+    const resolveQuickQuestionId = (item: InitialQuickQuestion): string | undefined => {
+        const qNorm = normalizeQuickMatch(item.question);
+        const exact = publicFaqs.find((f) => normalizeQuickMatch(f.title) === qNorm);
+        if (exact) return exact.id;
+        const termHit = publicFaqs.find((f) => {
+            const tNorm = normalizeQuickMatch(f.title);
+            return item.matchTerms.some((term) => tNorm.includes(term));
+        });
+        if (termHit) return termHit.id;
+        if (item.fallbackId && publicFaqs.some((f) => f.id === item.fallbackId)) {
+            return item.fallbackId;
+        }
+        return item.fallbackId;
+    };
+
+    const updateFaqCatArrows = () => {
+        const el = faqCatsRef.current;
+        if (!el) {
+            setFaqCatsCanLeft(false);
+            setFaqCatsCanRight(false);
+            return;
+        }
+        setFaqCatsCanLeft(el.scrollLeft > 2);
+        setFaqCatsCanRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+    };
+
+    const scrollFaqCats = (dir: -1 | 1) => {
+        faqCatsRef.current?.scrollBy({ left: dir * 180, behavior: "smooth" });
+    };
+
+    const handleFaqCatsMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+        if (e.button !== 0) return;
+        const el = faqCatsRef.current;
+        if (!el) return;
+        faqDragRef.current = {
+            active: true,
+            moved: false,
+            startX: e.clientX,
+            startScrollLeft: el.scrollLeft,
+        };
+    };
+
+    const handleFaqCatsClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+        if (faqDragRef.current.moved) {
+            e.preventDefault();
+            e.stopPropagation();
+            faqDragRef.current.moved = false;
+        }
+    };
+
+    useEffect(() => {
+        const onMove = (e: MouseEvent) => {
+            const drag = faqDragRef.current;
+            const el = faqCatsRef.current;
+            if (!drag.active || !el) return;
+            const dx = e.clientX - drag.startX;
+            if (!drag.moved && Math.abs(dx) > 4) {
+                drag.moved = true;
+                setFaqCatsDragging(true);
+            }
+            if (drag.moved) {
+                e.preventDefault();
+                el.scrollLeft = drag.startScrollLeft - dx;
+            }
+        };
+        const onUp = () => {
+            if (!faqDragRef.current.active) return;
+            faqDragRef.current.active = false;
+            setFaqCatsDragging(false);
+            // Reset moved flag after click event phase completes
+            window.setTimeout(() => {
+                faqDragRef.current.moved = false;
+            }, 0);
+        };
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+        return () => {
+            window.removeEventListener("mousemove", onMove);
+            window.removeEventListener("mouseup", onUp);
+        };
+    }, []);
 
     // Analytics view beacon
     useEffect(() => {
@@ -345,6 +502,33 @@ export default function MaeumV2Landing({
             chatLogRef.current.scrollTop = chatLogRef.current.scrollHeight;
         }
     }, [messages, chatLoading]);
+
+    useEffect(() => {
+        if (!chatOpen || chatView !== "faq") return;
+        const el = faqCatsRef.current;
+        if (!el) return;
+        const raf = window.requestAnimationFrame(updateFaqCatArrows);
+        const onWheel = (e: WheelEvent) => {
+            if (el.scrollWidth <= el.clientWidth) return;
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                e.preventDefault();
+                el.scrollLeft += e.deltaY;
+            }
+        };
+        el.addEventListener("wheel", onWheel, { passive: false });
+        let ro: ResizeObserver | null = null;
+        if ("ResizeObserver" in window) {
+            ro = new ResizeObserver(updateFaqCatArrows);
+            ro.observe(el);
+        }
+        window.addEventListener("resize", updateFaqCatArrows);
+        return () => {
+            window.cancelAnimationFrame(raf);
+            el.removeEventListener("wheel", onWheel);
+            ro?.disconnect();
+            window.removeEventListener("resize", updateFaqCatArrows);
+        };
+    }, [chatOpen, chatView, faqCategoryGroups.length]);
 
     const resetChat = () => {
         setSessionToken(null);
@@ -1095,24 +1279,56 @@ export default function MaeumV2Landing({
                                     </div>
 
                                     {faqCategoryGroups.length > 0 && (
-                                        <div className="mv2-faqCats">
+                                        <div className="mv2-faqCatsWrap">
                                             <button
                                                 type="button"
-                                                className={faqCategory === "전체" ? "active" : ""}
-                                                onClick={() => setFaqCategory("전체")}
+                                                className={`mv2-faqCatArrow prev ${faqCatsCanLeft ? "visible" : ""}`}
+                                                onClick={() => scrollFaqCats(-1)}
+                                                disabled={!faqCatsCanLeft}
+                                                aria-label="이전 카테고리 보기"
                                             >
-                                                전체 <span>{publicFaqs.length}</span>
+                                                ‹
                                             </button>
-                                            {faqCategoryGroups.map((cat) => (
+                                            <div
+                                                ref={faqCatsRef}
+                                                className={`mv2-faqCats ${faqCatsDragging ? "dragging" : ""}`}
+                                                onScroll={updateFaqCatArrows}
+                                                onMouseDown={handleFaqCatsMouseDown}
+                                                onClickCapture={handleFaqCatsClickCapture}
+                                            >
                                                 <button
-                                                    key={cat.name}
                                                     type="button"
-                                                    className={faqCategory === cat.name ? "active" : ""}
-                                                    onClick={() => setFaqCategory(cat.name)}
+                                                    className={faqCategory === "전체" ? "active" : ""}
+                                                    onClick={(e) => {
+                                                        setFaqCategory("전체");
+                                                        e.currentTarget.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+                                                    }}
                                                 >
-                                                    {cat.name} <span>{cat.count}</span>
+                                                    전체 <span>{publicFaqs.length}</span>
                                                 </button>
-                                            ))}
+                                                {faqCategoryGroups.map((cat) => (
+                                                    <button
+                                                        key={cat.name}
+                                                        type="button"
+                                                        className={faqCategory === cat.name ? "active" : ""}
+                                                        onClick={(e) => {
+                                                            setFaqCategory(cat.name);
+                                                            e.currentTarget.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+                                                        }}
+                                                    >
+                                                        {cat.name} <span>{cat.count}</span>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            <button
+                                                type="button"
+                                                className={`mv2-faqCatArrow next ${faqCatsCanRight ? "visible" : ""}`}
+                                                onClick={() => scrollFaqCats(1)}
+                                                disabled={!faqCatsCanRight}
+                                                aria-label="다음 카테고리 보기"
+                                            >
+                                                ›
+                                            </button>
                                         </div>
                                     )}
 
@@ -1202,6 +1418,41 @@ export default function MaeumV2Landing({
                                         </React.Fragment>
                                     )
                                 )}
+                                {messages.length === 1 && messages[0].role === "welcome" && !chatLoading && chatState.stage !== "urgent" && (
+                                    <div className="mv2-initExamples" aria-label="카테고리별 예시 질문">
+                                        <div className="mv2-initExamplesHead">
+                                            <strong>자주 묻는 예시 질문</strong>
+                                            {publicFaqs.length > 0 && (
+                                                <button type="button" onClick={() => setChatView("faq")}>
+                                                    카테고리별 전체 질문 ›
+                                                </button>
+                                            )}
+                                        </div>
+                                        <div className="mv2-initGroups">
+                                            {INITIAL_QUICK_GROUPS.map((group) => (
+                                                <div key={group.category} className="mv2-initGroup">
+                                                    <span className="mv2-initCat">{group.category}</span>
+                                                    <div className="mv2-initItems">
+                                                        {group.items.map((item) => (
+                                                            <button
+                                                                key={item.key}
+                                                                type="button"
+                                                                className="mv2-initBtn"
+                                                                onClick={() => {
+                                                                    const manualId = resolveQuickQuestionId(item);
+                                                                    void sendMessage(item.question, manualId);
+                                                                }}
+                                                            >
+                                                                <span>{item.label}</span>
+                                                                <span className="mv2-initArrow" aria-hidden="true">›</span>
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
                                 {chatLoading && <div className="mv2-msg">답변을 확인하고 있어요...</div>}
                             </div>
 
@@ -1227,37 +1478,39 @@ export default function MaeumV2Landing({
                                 </div>
                             ) : null}
 
-                            <div className="mv2-prompts">
-                                {chatState.stage === "urgent" ? (
-                                    <button type="button" onClick={resetChat}>일반 상품 안내로 돌아가기</button>
-                                ) : chatState.offer && chatState.time === "상시" && !chatState.noCall && !morePrompts ? (
-                                    ["오전", "오후", "저녁"].map((t) => (
-                                        <button key={t} type="button" onClick={() => sendMessage(`${t}에 통화할게요`)}>
-                                            {t} 통화
-                                        </button>
-                                    ))
-                                ) : (
-                                    visiblePromptIds.map((id) => {
-                                        if (chatState.noCall && ["apply", "signup", "timing", "decline"].includes(id)) return null;
-                                        const label = DIALOGUE_ALIASES[id] || id;
-                                        return (
-                                            <button key={id} type="button" onClick={() => sendMessage(label, id)}>
-                                                {label}
+                            {!(messages.length === 1 && messages[0].role === "welcome" && !chatLoading && chatState.stage !== "urgent") && (
+                                <div className="mv2-prompts">
+                                    {chatState.stage === "urgent" ? (
+                                        <button type="button" onClick={resetChat}>일반 상품 안내로 돌아가기</button>
+                                    ) : chatState.offer && chatState.time === "상시" && !chatState.noCall && !morePrompts ? (
+                                        ["오전", "오후", "저녁"].map((t) => (
+                                            <button key={t} type="button" onClick={() => sendMessage(`${t}에 통화할게요`)}>
+                                                {t} 통화
                                             </button>
-                                        );
-                                    })
-                                )}
-                                <button
-                                    type="button"
-                                    className="toggle"
-                                    onClick={() => {
-                                        if (publicFaqs.length > 0) setChatView("faq");
-                                        else setMorePrompts((v) => !v);
-                                    }}
-                                >
-                                    {publicFaqs.length > 0 ? "카테고리별 전체 질문 ›" : morePrompts ? "접기" : "다른 질문"}
-                                </button>
-                            </div>
+                                        ))
+                                    ) : (
+                                        visiblePromptIds.map((id) => {
+                                            if (chatState.noCall && ["apply", "signup", "timing", "decline"].includes(id)) return null;
+                                            const label = DIALOGUE_ALIASES[id] || id;
+                                            return (
+                                                <button key={id} type="button" onClick={() => sendMessage(label, id)}>
+                                                    {label}
+                                                </button>
+                                            );
+                                        })
+                                    )}
+                                    <button
+                                        type="button"
+                                        className="toggle"
+                                        onClick={() => {
+                                            if (publicFaqs.length > 0) setChatView("faq");
+                                            else setMorePrompts((v) => !v);
+                                        }}
+                                    >
+                                        {publicFaqs.length > 0 ? "카테고리별 전체 질문 ›" : morePrompts ? "접기" : "다른 질문"}
+                                    </button>
+                                </div>
+                            )}
                                 </>
                             )}
 
