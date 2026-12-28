@@ -11,7 +11,13 @@ import {
 } from "@/lib/dateUtils";
 import { AdminIcon } from "./AdminIcons";
 
-export default function AnalyticsDashboard() {
+import { maeumResults, type MaeumRecord } from "@/lib/maeumInstagram";
+
+function pct(n: number, d: number) {
+    return d ? (100 * n / d).toFixed(1) + "%" : "—";
+}
+
+export default function AnalyticsDashboard({ records = [] }: { records?: readonly MaeumRecord[] }) {
     const [startDate, setStartDate] = useState(() => {
         const now = new Date();
         const d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -68,6 +74,9 @@ export default function AnalyticsDashboard() {
                 (log.partnerId && log.partnerId.toLowerCase().includes(q))
         );
     }, [dailyDetails?.logs, searchLogQuery]);
+
+    const ig = useMemo(() => maeumResults(stats?.paths ?? [], records, startDate, endDate, selectedPartner),
+        [stats?.paths, records, startDate, endDate, selectedPartner]);
 
     if (!stats) {
         return (
@@ -312,6 +321,48 @@ export default function AnalyticsDashboard() {
                         <span>상담 접수 전환 성과</span>
                     </div>
                 </article>
+            </section>
+
+            <section className="adm-panel" aria-label="마음든든 인스타그램 광고별 성과">
+                <div className="adm-panel-top">
+                    <div>
+                        <h2>마음든든 5 · 인스타그램 광고별 성과</h2>
+                        <p className="adm-panel-subtitle">
+                            {startDate} ~ {endDate} · 한국 시간 기준 방문 및 접수일 · 접수 건의 현재 가입 상태
+                        </p>
+                    </div>
+                    <span className="adm-pill green">소재 5종</span>
+                </div>
+                <div className="adm-table-scroll" style={{overflowX:"auto"}}>
+                    <table className="adm-table" style={{minWidth:860, whiteSpace:"nowrap"}}>
+                        <thead>
+                            <tr>
+                                <th>광고 소재</th><th>조회</th><th>방문자</th><th>상담 신청</th>
+                                <th>방문→신청</th><th>상담 후 가입</th><th>신청→가입</th>
+                                <th>직접 서명</th><th>전체 가입</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {ig.map(row => (
+                                <tr key={row.id}>
+                                    <td className="font-bold text-left" title={row.id}>{row.label}</td>
+                                    <td>{row.pv.toLocaleString()}</td>
+                                    <td>{row.uv.toLocaleString()}</td>
+                                    <td className="font-bold">{row.leads}</td>
+                                    <td>{pct(row.leads, row.uv)}</td>
+                                    <td>{row.converted}</td>
+                                    <td>{pct(row.converted, row.leads)}</td>
+                                    <td>{row.direct}</td>
+                                    <td className="font-bold text-teal-700">{row.active}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+                <div className="px-5 py-4 text-xs leading-6 text-slate-600">
+                    <p>방문자는 소재별 브라우저 기준입니다. 상담 신청은 홈페이지 접수 건수이고, 직접 서명은 전자계약으로 새로 접수된 건입니다.</p>
+                    <p>전체 가입은 두 경로 중 정상가입·1회출금·배송완료·정산예정·정산완료 상태인 건입니다. 서명만 한 건과 취소·철회·해약 건은 제외합니다.</p>
+                </div>
             </section>
 
             {/* 일별 성과 추이 차트 패널 */}

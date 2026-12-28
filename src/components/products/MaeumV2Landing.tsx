@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { currentMaeumSource } from "@/lib/maeumInstagram";
 import MaeumEcontractDrawer from "./MaeumEcontractDrawer";
 import MaeumNaverBlogSection from "./MaeumNaverBlogSection";
 import { DIALOGUE_ALIASES } from "@/lib/maeum-v2/dialogue";
@@ -380,7 +381,8 @@ export default function MaeumV2Landing({
     // Analytics view beacon
     useEffect(() => {
         if (typeof window === "undefined") return;
-        const path = window.location.pathname;
+        const ad = currentMaeumSource();
+        const path = ad?.path || window.location.pathname;
         let visitorId = "";
         try {
             visitorId = localStorage.getItem("sono_visitor_id") || "";
@@ -398,7 +400,7 @@ export default function MaeumV2Landing({
                 partnerId: partnerUrl || partnerId || "ADMIN",
                 path,
                 visitorId,
-                referrer: document.referrer || "",
+                referrer: ad ? "utm://instagram" : document.referrer || "",
             }),
         }).catch(() => {});
     }, [partnerId, partnerUrl]);
@@ -776,7 +778,7 @@ export default function MaeumV2Landing({
                     inquiry: leadNote.trim() || `마음든든 5 상담 신청 (${leadWho})`,
                     accessPath: "H",
                     landingKey,
-                    landingUrl: typeof window !== "undefined" ? window.location.pathname : "/products/maeum",
+                    landingUrl: currentMaeumSource()?.path || window.location.pathname,
                     idempotencyKey: leadIdempotencyKey,
                 }),
             });

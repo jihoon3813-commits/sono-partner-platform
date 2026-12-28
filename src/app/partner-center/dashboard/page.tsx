@@ -2367,7 +2367,7 @@ export default function PartnerDashboard() {
                         />
                     )}
 
-                    {activeTab === "stats" && isAdmin && <AnalyticsDashboard />}
+                    {activeTab === "stats" && isAdmin && <AnalyticsDashboard records={dashboardData.customers} />}
 
                     {activeTab === "settings" && (
                         <div>
