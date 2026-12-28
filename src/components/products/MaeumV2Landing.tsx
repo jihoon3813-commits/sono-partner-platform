@@ -6,6 +6,14 @@ import MaeumEcontractDrawer from "./MaeumEcontractDrawer";
 import MaeumNaverBlogSection from "./MaeumNaverBlogSection";
 import { DIALOGUE_ALIASES } from "@/lib/maeum-v2/dialogue";
 import { MAEUM_CATEGORIES, MAEUM_PLAN } from "@/lib/maeum-v2/types";
+import {
+    MAEUM_HYBRID_CATEGORIES,
+    MAEUM_MEMBERSHIP_PARTNERS,
+    MAEUM_RESORT_RESERVE_STEPS,
+    MAEUM_SONO_LOGO_URL,
+    type MaeumHybridCategory,
+    type MaeumHybridItem,
+} from "@/lib/maeum-v2/benefits";
 
 interface MaeumV2LandingProps {
     partnerMode?: boolean;
@@ -15,6 +23,7 @@ interface MaeumV2LandingProps {
     partnerPhone?: string;
     showStagingBanner?: boolean;
     landingKey?: string;
+    hideFooter?: boolean;
 }
 
 interface PublicFaqItem {
@@ -214,6 +223,7 @@ export default function MaeumV2Landing({
     partnerPhone = "",
     showStagingBanner = false,
     landingKey = "maeum",
+    hideFooter = false,
 }: MaeumV2LandingProps) {
     // Nav & Dock
     const [navOpen, setNavOpen] = useState(false);
@@ -640,6 +650,66 @@ export default function MaeumV2Landing({
     // E-Contract Drawer
     const [isEcontractOpen, setIsEcontractOpen] = useState(false);
 
+    // Hybrid Conversion Service Modal
+    const [selectedHybrid, setSelectedHybrid] = useState<MaeumHybridCategory | null>(null);
+    const [hybridItems, setHybridItems] = useState<MaeumHybridItem[]>([]);
+    const [hybridLoading, setHybridLoading] = useState(false);
+    const [hybridError, setHybridError] = useState("");
+    const [hybridFilter, setHybridFilter] = useState<"전체" | "접수중" | "접수마감">("전체");
+
+    useEffect(() => {
+        if (!selectedHybrid) {
+            setHybridItems([]);
+            setHybridError("");
+            setHybridFilter("전체");
+            return;
+        }
+
+        const controller = new AbortController();
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        setHybridLoading(true);
+        setHybridError("");
+        setHybridFilter("전체");
+
+        fetch(`/api/hybrid?category=${encodeURIComponent(selectedHybrid.key)}`, {
+            signal: controller.signal,
+        })
+            .then((r) => r.json())
+            .then((d) => {
+                if (d?.success && Array.isArray(d.items)) {
+                    setHybridItems(d.items);
+                } else {
+                    setHybridItems([]);
+                    setHybridError("실시간 상품 목록을 불러오지 못했어요. 공식 페이지에서 확인해 주세요.");
+                }
+            })
+            .catch((err) => {
+                if (err?.name === "AbortError") return;
+                setHybridItems([]);
+                setHybridError("일시적인 오류로 상품 목록을 불러오지 못했어요.");
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setHybridLoading(false);
+            });
+
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setSelectedHybrid(null);
+        };
+        window.addEventListener("keydown", onKeyDown);
+
+        return () => {
+            controller.abort();
+            document.body.style.overflow = prevOverflow;
+            window.removeEventListener("keydown", onKeyDown);
+        };
+    }, [selectedHybrid]);
+
+    const filteredHybridItems = useMemo(() => {
+        if (hybridFilter === "전체") return hybridItems;
+        return hybridItems.filter((item) => item.status === hybridFilter);
+    }, [hybridItems, hybridFilter]);
+
     const openLead = (fromChat: boolean) => {
         setLeadFromChat(fromChat);
         setShareSummary(false); // 초기 미선택
@@ -756,7 +826,7 @@ export default function MaeumV2Landing({
         : choices;
 
     return (
-        <div className="mv2-root" id="top">
+        <div className={`mv2-root${hideFooter ? " mv2-no-footer" : ""}`} id="top">
             {showStagingBanner && (
                 <div className="mv2-staging-banner">
                     <span>검수용 프리뷰 페이지 (마음든든 5 개편 시안 · AI 상담 연동)</span>
@@ -768,15 +838,21 @@ export default function MaeumV2Landing({
 
             <header className="mv2-header">
                 <div className="mv2-wrap mv2-head">
-                    <a href="#top" className="mv2-brand">
-                        <Icon name="logo" />
-                        소노아임레디<b>마음든든</b>
+                    <a href="#top" className="mv2-brand" aria-label="소노아임레디 마음든든 홈">
+                        <img
+                            src={MAEUM_SONO_LOGO_URL}
+                            alt="소노아임레디"
+                            className="mv2-brand-logo"
+                        />
+                        <b>마음든든</b>
                     </a>
                     <nav className={`mv2-nav ${navOpen ? "show" : ""}`} id="mv2-nav">
                         <a href="#structure" onClick={() => setNavOpen(false)}>상품 안내</a>
                         <a href="#balance" onClick={() => setNavOpen(false)}>잔금 계산기</a>
                         <a href="#service" onClick={() => setNavOpen(false)}>의전서비스</a>
                         <a href="#refund" onClick={() => setNavOpen(false)}>해약환급금</a>
+                        <a href="#hybrid" onClick={() => setNavOpen(false)}>전환서비스</a>
+                        <a href="#membership" onClick={() => setNavOpen(false)}>멤버십</a>
                         <a href="#faq" onClick={() => setNavOpen(false)}>자주 묻는 질문</a>
                     </nav>
                     <div className="mv2-head-actions">
@@ -1056,17 +1132,184 @@ export default function MaeumV2Landing({
                     </div>
                 </section>
 
-                {/* 7. Sono Membership */}
-                <section className="mv2-member" id="membership">
+                {/* 7. Hybrid Conversion Service */}
+                <section id="hybrid" className="mv2-block mv2-tint mv2-hybrid">
                     <div className="mv2-wrap">
-                        <div className="mv2-memberIcon"><Icon name="sun" /></div>
-                        <div>
-                            <h3>소노호텔앤리조트 멤버십</h3>
-                            <p>정상 유지 중인 가입자 본인에게 연 10박 한도로 회원 우대 요금이 적용돼요.</p>
+                        <div className="mv2-section-head">
+                            <div>
+                                <div className="mv2-eyebrow">전환(하이브리드) 서비스</div>
+                                <h2>장례 대신, 삶의 순간에도<br />필요한 서비스로 전환하세요</h2>
+                                <p className="mv2-desc">
+                                    약관상 <b>84회차 이후</b>에는 회사가 제공하는 하이브리드 서비스로 변경해 이용할 수 있어요.
+                                    가입 상품 금액 이상 이용 시 잔여 부금 및 차액 납부 후 이용 가능합니다.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                className="mv2-btn mv2-light mv2-small"
+                                onClick={() => openChat("장례 대신 다른 서비스로 전환할 수 있나요?", "convert")}
+                            >
+                                <Icon name="spark" /> 전환 조건 물어보기
+                            </button>
                         </div>
-                        <button className="mv2-btn mv2-light" onClick={() => openChat("호텔 이용 요금이 궁금해요", "hotel")}>
-                            이용 요금 묻기
-                        </button>
+
+                        <div className="mv2-hybrid-grid">
+                            {MAEUM_HYBRID_CATEGORIES.map((cat) => (
+                                <button
+                                    key={cat.key}
+                                    type="button"
+                                    className="mv2-hybrid-card"
+                                    onClick={() => setSelectedHybrid(cat)}
+                                >
+                                    <div className="mv2-hybrid-media">
+                                        <img loading="lazy" src={cat.img} alt={cat.title} />
+                                        <span className="mv2-hybrid-badge">{cat.label}</span>
+                                    </div>
+                                    <div className="mv2-hybrid-body">
+                                        <h3>{cat.title}</h3>
+                                        <p className="mv2-hybrid-sub">{cat.subtitle}</p>
+                                        <ul className="mv2-hybrid-list">
+                                            {cat.features.map((feat) => (
+                                                <li key={feat}>{feat}</li>
+                                            ))}
+                                        </ul>
+                                        <span className="mv2-hybrid-more">실시간 상품 보기 →</span>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+
+                        <p className="mv2-section-footnote">
+                            ※ 전환(하이브리드) 서비스의 이용 가능 시점(약관 제9조 · 84회차 이후), 이용 가능한 종류, 추가 비용, 전환 후 계약 처리 기준은 신청 시 확인해야 합니다.<br />
+                            ※ 제휴 상황에 따라 일부 서비스는 변경·축소·확대될 수 있으며, 자세한 접수 안내는 컨택센터(1588-8511) 및 소노아임레디 공식 홈페이지에서 확인 가능합니다.
+                        </p>
+                    </div>
+                </section>
+
+                {/* 8. Sono Hotel & Resort Discount & Membership Benefits */}
+                <section id="membership" className="mv2-block mv2-membership">
+                    <div className="mv2-wrap">
+                        <div className="mv2-section-head">
+                            <div>
+                                <div className="mv2-eyebrow">소노아임레디 멤버십</div>
+                                <h2>소노호텔앤리조트 할인부터<br />일상의 제휴 우대까지</h2>
+                                <p className="mv2-desc">
+                                    정상 유지 중인 가입자 본인에게 제공되는 멤버십 혜택이에요.
+                                    장례·전환서비스 이용 시에는 가입일로부터 5년간 제공돼요.
+                                </p>
+                            </div>
+                            <span className="mv2-member-pill">정상 유지 기간 제공 · 연체/해지 시 중단</span>
+                        </div>
+
+                        {/* Featured Resort Discount Card */}
+                        <div className="mv2-resort-card">
+                            <figure className="mv2-resort-media">
+                                <img
+                                    loading="lazy"
+                                    src="https://res.cloudinary.com/lyjyvy54/image/upload/v1793256041/benefit_list_bg01_r80zvj.jpg"
+                                    alt="소노호텔앤리조트 전경"
+                                />
+                                <span className="mv2-resort-tag">전국 16개 지점 · 대표 멤버십 혜택</span>
+                                <figcaption>소노호텔앤리조트 제휴 객실 우대 (구 대명리조트)</figcaption>
+                            </figure>
+
+                            <div className="mv2-resort-info">
+                                <div className="mv2-resort-brand">SONO HOTELS &amp; RESORTS</div>
+                                <h3>소노호텔앤리조트 객실 우대</h3>
+                                <p className="mv2-resort-desc">
+                                    비수기 주중 기준으로 전국 제휴 호텔·리조트 객실을 회원 적용 요금으로 이용할 수 있어요.
+                                </p>
+
+                                <div className="mv2-resort-prices">
+                                    <div>
+                                        <span>일요일 ~ 목요일</span>
+                                        <strong>무기명 회원가 <em>+ 1만 원</em></strong>
+                                    </div>
+                                    <div>
+                                        <span>금요일</span>
+                                        <strong>무기명 회원가 <em>+ 2만 원</em></strong>
+                                    </div>
+                                </div>
+                                <p className="mv2-resort-price-note">
+                                    ※ 무기명 회원가 기준 추가금입니다. 1만 원·2만 원이 전체 숙박요금이 아니며, 무료 숙박 혜택이 아닙니다.
+                                </p>
+
+                                <div className="mv2-resort-meta">
+                                    <div><strong>연 10박</strong><span>가입자 본인 한도</span></div>
+                                    <div><strong>90일 전</strong><span>투숙 예정일 기준 예약</span></div>
+                                    <div><strong>패밀리·스위트</strong><span>호텔 슈페리어 포함</span></div>
+                                </div>
+
+                                <details className="mv2-resort-terms">
+                                    <summary>이용 조건·제외 일정·제공기간 자세히 보기</summary>
+                                    <ul>
+                                        <li><b>제공 객실</b>: 호텔(패밀리 / 슈페리어), 리조트(패밀리 / 스위트)</li>
+                                        <li><b>제공 기간</b>: 정상 유지 기간 내 제공 (장례·전환서비스 이용 시 가입일로부터 5년간 제공)</li>
+                                        <li><b>제외 일정</b>: 토요일, 연휴, 휴일 전날, 여름 성수기(7월 중순~8월 말), 겨울 성수기(12월 중순~1월 말)</li>
+                                        <li><b>이용 안내</b>: 회원 본인 모바일 멤버십 카드·신분증 지참 필수(양도 불가). 정회원 우선 예약 제도에 따라 객실이 조기 마감될 수 있습니다.</li>
+                                        <li><b>예약 문의</b>: 컨택센터 1588-8511 또는 소노아임레디 홈페이지 [리조트 예약]</li>
+                                    </ul>
+                                </details>
+
+                                <div className="mv2-resort-actions">
+                                    <button
+                                        type="button"
+                                        className="mv2-btn mv2-dark mv2-small"
+                                        onClick={() => openChat("소노호텔앤리조트 이용료는 얼마인가요?", "hotel")}
+                                    >
+                                        <Icon name="spark" /> AI에게 이용 요금 묻기
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Resort Reservation 4-Step Guide */}
+                        <details className="mv2-resort-steps-wrap">
+                            <summary>리조트 예약 방법 4단계 보기</summary>
+                            <p className="mv2-resort-steps-desc">
+                                소노호텔앤리조트 회원가입 및 개인정보 제공 동의 후 객실요금 결제 시 예약이 완료돼요. 제휴사 사정에 따라 예약 가능 리조트는 변경될 수 있어요.
+                            </p>
+                            <div className="mv2-resort-steps">
+                                {MAEUM_RESORT_RESERVE_STEPS.map((item) => (
+                                    <article key={item.step} className="mv2-step-card">
+                                        <div className="mv2-step-img">
+                                            <img loading="lazy" src={item.img} alt={item.step} />
+                                        </div>
+                                        <span className="mv2-step-no">{item.step}</span>
+                                        <p>{item.title}</p>
+                                        {item.sub && <small>{item.sub}</small>}
+                                    </article>
+                                ))}
+                            </div>
+                        </details>
+
+                        {/* Additional Membership Partners Grid */}
+                        <div className="mv2-member-subhead">
+                            <h3>함께 누리는 멤버십 제휴 혜택</h3>
+                            <p>워터파크·스키·골프·사우나부터 건강관리·나들이까지 제휴사별 조건에 따라 우대 혜택을 제공해요.</p>
+                        </div>
+                        <div className="mv2-partner-grid">
+                            {MAEUM_MEMBERSHIP_PARTNERS.map((item) => (
+                                <article key={item.title} className="mv2-partner-card">
+                                    <div className="mv2-partner-media">
+                                        <img loading="lazy" src={item.img} alt={item.partner} />
+                                        <span>{item.badge}</span>
+                                    </div>
+                                    <div className="mv2-partner-body">
+                                        <div className="mv2-partner-label">{item.partner}</div>
+                                        <h4>{item.title}</h4>
+                                        <strong>{item.highlight}</strong>
+                                        <p>{item.summary}</p>
+                                        <div className="mv2-partner-meta">{item.meta}</div>
+                                        <small>{item.note}</small>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+
+                        <p className="mv2-section-footnote">
+                            ※ 멤버십 카드는 1회차 납입 후 홈페이지에서 조회 가능하며, 당사 및 제휴사 사정에 따라 축소·확대·변경될 수 있습니다. 이용 전 최신 회원 혜택을 확인해 주세요.
+                        </p>
                     </div>
                 </section>
 
@@ -1118,6 +1361,7 @@ export default function MaeumV2Landing({
                 </section>
             </main>
 
+            {!hideFooter && (
             <footer className="mv2-footer">
                 <div className="mv2-wrap">
                     <div className="mv2-footer-top">
@@ -1195,6 +1439,7 @@ export default function MaeumV2Landing({
                     </div>
                 </div>
             </footer>
+            )}
 
             {/* Floating Dock with Animated Hero Character Avatar */}
             <div className={`mv2-dock ${dockVisible ? "visible" : ""}`}>
@@ -1676,6 +1921,149 @@ export default function MaeumV2Landing({
                                 </button>
                             </form>
                         )}
+                    </div>
+                </div>
+            )}
+
+            {/* Hybrid Conversion Service Detail Modal */}
+            {selectedHybrid && (
+                <div
+                    className="mv2-overlay center"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={`${selectedHybrid.title} 전환서비스 상세`}
+                    onClick={() => setSelectedHybrid(null)}
+                >
+                    <div className="mv2-modal mv2-hybrid-modal" onClick={(e) => e.stopPropagation()}>
+                        <div className="mv2-hybrid-modal-head">
+                            <img src={selectedHybrid.img} alt={selectedHybrid.title} />
+                            <div className="mv2-hybrid-modal-veil" />
+                            <button
+                                type="button"
+                                className="mv2-banner-close mv2-hybrid-close"
+                                onClick={() => setSelectedHybrid(null)}
+                                aria-label="전환서비스 상세 닫기"
+                            >
+                                ×
+                            </button>
+                            <div className="mv2-hybrid-modal-title">
+                                <span className="mv2-banner-badge">전환(하이브리드) 서비스 · {selectedHybrid.label}</span>
+                                <h3>{selectedHybrid.title}</h3>
+                                <p>{selectedHybrid.subtitle}</p>
+                            </div>
+                        </div>
+
+                        <div className="mv2-hybrid-modal-body">
+                            <p className="mv2-hybrid-modal-desc">{selectedHybrid.desc}</p>
+
+                            <div className="mv2-hybrid-guide">
+                                <div><span>이용 대상</span><b>{selectedHybrid.guide.available}</b></div>
+                                <div><span>신청 기준</span><b>{selectedHybrid.guide.conditions}</b></div>
+                                <div><span>별도 비용</span><b>{selectedHybrid.guide.fees}</b></div>
+                                <div><span>접수 방법</span><b>{selectedHybrid.guide.method}</b></div>
+                            </div>
+
+                            <div className="mv2-hybrid-items-head">
+                                <h4>실시간 전환 가능 상품</h4>
+                                <div className="mv2-hybrid-filters" role="group" aria-label="상품 상태 필터">
+                                    {(["전체", "접수중", "접수마감"] as const).map((status) => (
+                                        <button
+                                            key={status}
+                                            type="button"
+                                            className={hybridFilter === status ? "active" : ""}
+                                            onClick={() => setHybridFilter(status)}
+                                        >
+                                            {status}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {hybridLoading ? (
+                                <div className="mv2-hybrid-state">소노아임레디 실시간 상품 목록을 불러오는 중이에요...</div>
+                            ) : hybridError ? (
+                                <div className="mv2-hybrid-state error">
+                                    <p>{hybridError}</p>
+                                    <a
+                                        href={`https://www.sonoimready.com/front/sc/chgServList/${selectedHybrid.officialSlug}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="mv2-btn mv2-light mv2-small"
+                                    >
+                                        소노아임레디 공식 페이지 보기 ↗
+                                    </a>
+                                </div>
+                            ) : filteredHybridItems.length === 0 ? (
+                                <div className="mv2-hybrid-state">
+                                    조건에 맞는 상품이 없습니다.
+                                </div>
+                            ) : (
+                                <div className="mv2-hybrid-items">
+                                    {filteredHybridItems.map((item, idx) => (
+                                        <article key={`${item.name}-${idx}`} className="mv2-hybrid-item">
+                                            {item.img && (
+                                                <div className="mv2-hybrid-item-img">
+                                                    <img loading="lazy" src={item.img} alt={item.name} />
+                                                </div>
+                                            )}
+                                            <div className="mv2-hybrid-item-info">
+                                                <div className="mv2-hybrid-item-tags">
+                                                    {item.status && (
+                                                        <span className={`mv2-status-badge ${item.status === "접수중" ? "open" : "closed"}`}>
+                                                            {item.status}
+                                                        </span>
+                                                    )}
+                                                    {item.tags.map((t) => (
+                                                        <span key={t} className="mv2-tag-chip">{t}</span>
+                                                    ))}
+                                                </div>
+                                                <h5>{item.name}</h5>
+                                                {item.desc && <p>{item.desc}</p>}
+                                                <div className="mv2-hybrid-item-bottom">
+                                                    <div>
+                                                        <strong>{item.price}</strong>
+                                                        <small>{item.period}</small>
+                                                    </div>
+                                                    {item.link && (
+                                                        <a href={item.link} target="_blank" rel="noopener noreferrer">
+                                                            상세 보기 ↗
+                                                        </a>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </article>
+                                    ))}
+                                </div>
+                            )}
+
+                            {selectedHybrid.notes && (
+                                <div className="mv2-hybrid-modal-note">
+                                    <strong>확인 사항</strong>
+                                    <p>{selectedHybrid.notes}</p>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="mv2-hybrid-modal-foot">
+                            <a
+                                href={`https://www.sonoimready.com/front/sc/chgServList/${selectedHybrid.officialSlug}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mv2-btn mv2-light mv2-small"
+                            >
+                                공식 목록 전체 보기 ↗
+                            </a>
+                            <button
+                                type="button"
+                                className="mv2-btn mv2-primary mv2-small"
+                                onClick={() => {
+                                    setSelectedHybrid(null);
+                                    openLead(false);
+                                }}
+                            >
+                                상담 신청하기
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}
