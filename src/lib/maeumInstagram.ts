@@ -1,5 +1,5 @@
 // Shared by the landing, the customer list and the admin statistics tab.
-// Keep the stored path bounded to 5 possible values. Never store the raw query.
+// Each ad has one CRM path and a fixed analytics-only variant. Never store a raw query or click ID.
 const landing = "/products/maeum";
 const campaign = "utm_source=instagram&utm_medium=paid_social&utm_campaign=maeum5_lpv";
 export const maeumAds = [
@@ -24,6 +24,20 @@ export function maeumSource(pathname: string, search: string) {
 export function currentMaeumSource() {
     if (typeof window === "undefined") return undefined;
     return maeumSource(window.location.pathname, window.location.search);
+}
+
+// A tagged link alone is also opened by link scanners and ad previews.
+// Keep uncertain views separate, and never send a click ID or external referrer.
+export function maeumViewPath(ad: typeof maeumAds[number], ua: string, referrer: string, search: string) {
+    if (/meta-external|facebookexternalhit|facebot|facebookcatalog|crawler|spider|headlesschrome|\bbot\b|[a-z]+bot\b/i.test(ua)) return null;
+    let fromInstagram = false;
+    try {
+        const ref = new URL(referrer);
+        fromInstagram = ref.protocol === "https:" && /(^|\.)instagram\.com$/i.test(ref.hostname);
+    } catch { /* Direct and privacy-preserving browsers can omit this. */ }
+    const fromApp = /\bInstagram\b|FBAN\/Instagram/i.test(ua);
+    const click = new URLSearchParams(search).get("fbclid")?.trim();
+    return fromApp || fromInstagram || click ? ad.path + "&visit=ig" : ad.path;
 }
 
 export type MaeumRecord = {
@@ -54,8 +68,9 @@ export function maeumResults(
     start: string, end: string, partner: string,
 ) {
     const rows = maeumAds.map(ad => {
-        const hit = paths.find(row => row.path === ad.path);
-        return { ...ad, pv: hit?.pv ?? 0, uv: hit?.uv ?? 0, leads: 0,
+        const other = paths.find(row => row.path === ad.path);
+        const hit = paths.find(row => row.path === ad.path + "&visit=ig");
+        return { ...ad, pv: hit?.pv ?? 0, uv: hit?.uv ?? 0, unverified: other?.pv ?? 0, leads: 0,
             direct: 0, converted: 0, active: 0 };
     });
     const seen = new Set<string>();
