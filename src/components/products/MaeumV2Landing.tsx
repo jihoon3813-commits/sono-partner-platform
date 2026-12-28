@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { currentMaeumSource, maeumViewPath } from "@/lib/maeumInstagram";
+import { currentMaeumSource, maeumViewPath, observeMaeumVisit } from "@/lib/maeumInstagram";
 import MaeumEcontractDrawer from "./MaeumEcontractDrawer";
 import MaeumNaverBlogSection from "./MaeumNaverBlogSection";
 import { DIALOGUE_ALIASES } from "@/lib/maeum-v2/dialogue";
@@ -379,6 +379,7 @@ export default function MaeumV2Landing({
     }, []);
 
     // Analytics view beacon
+    const journey = useRef<ReturnType<typeof observeMaeumVisit> | null>(null);
     useEffect(() => {
         if (typeof window === "undefined") return;
         const ad = currentMaeumSource();
@@ -396,16 +397,29 @@ export default function MaeumV2Landing({
         } catch {
             visitorId = `v_${Date.now()}`;
         }
-        fetch("/api/analytics/record", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                partnerId: partnerUrl || partnerId || "ADMIN",
-                path,
-                visitorId,
-                referrer: ad ? "utm://instagram" : document.referrer || "",
-            }),
-        }).catch(() => {});
+        const record = (referrer: string, closing = false) => {
+            const body = JSON.stringify({ partnerId: partnerUrl || partnerId || "ADMIN", path, visitorId, referrer });
+            const endpoint = "/api/analytics/record";
+            if (closing) {
+                try {
+                    if (navigator.sendBeacon?.(endpoint, new Blob([body], { type: "application/json" }))) return;
+                } catch { /* Fall back when the browser rejects the beacon. */ }
+            }
+            void fetch(endpoint, {
+                method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: closing,
+            }).catch(() => {});
+        };
+        if (!ad || path === ad.path) {
+            record(ad ? "utm://instagram" : document.referrer || "");
+            return;
+        }
+        // A single visit record keeps event tracking from inflating page views.
+        const session = observeMaeumVisit(ref => record(ref, true));
+        journey.current = session;
+        return () => {
+            journey.current = null;
+            queueMicrotask(() => session.stop(journey.current === null));
+        };
     }, [partnerId, partnerUrl]);
 
     // Eyelid alignment & animation lifecycle
@@ -616,6 +630,7 @@ export default function MaeumV2Landing({
     };
 
     const openChat = (autoText?: string, manualId?: string) => {
+        journey.current?.mark("chat");
         setChatOpen(true);
         if (autoText) {
             void sendMessage(autoText, manualId);
@@ -716,6 +731,7 @@ export default function MaeumV2Landing({
     }, [hybridItems, hybridFilter]);
 
     const openLead = (fromChat: boolean) => {
+        journey.current?.mark(leadAgreed ? "agree" : (leadName || leadPhone || leadNote) ? "input" : "form");
         setLeadFromChat(fromChat);
         setShareSummary(false); // 초기 미선택
         setLeadError("");
@@ -754,12 +770,14 @@ export default function MaeumV2Landing({
         if (leadSubmitting) return;
         setLeadError("");
 
+        journey.current?.mark("invalid");
         const trimmedName = leadName.trim();
         const digits = leadPhone.replace(/\D/g, "");
         if (!trimmedName) return setLeadError("성함을 입력해 주세요.");
         if (!/^010\d{8}$/.test(digits)) return setLeadError("010으로 시작하는 휴대전화 번호 11자리를 입력해 주세요.");
         if (!leadAgreed) return setLeadError("개인정보 수집·이용에 동의해 주세요.");
 
+        journey.current?.mark("pending");
         setLeadSubmitting(true);
         try {
             const effectivePartnerId =
@@ -791,6 +809,7 @@ export default function MaeumV2Landing({
             }
             const appNo = data.data?.applicationNo || "접수완료";
             setLeadSuccessNo(appNo);
+            journey.current?.mark("success");
 
             // 고객이 요약 공유에 명시 동의한 경우에만 익명 의향/전환 신호 기록
             if (leadFromChat && shareSummary && sessionToken) {
@@ -806,6 +825,7 @@ export default function MaeumV2Landing({
                 }).catch(() => {});
             }
         } catch (err) {
+            journey.current?.mark("failed");
             setLeadError(err instanceof Error ? err.message : "접수에 실패했습니다. 잠시 후 다시 시도해 주세요.");
         } finally {
             setLeadSubmitting(false);
@@ -864,7 +884,7 @@ export default function MaeumV2Landing({
                         <button className="mv2-btn mv2-dark mv2-small" onClick={() => openLead(false)}>
                             <Icon name="call" />상담 신청
                         </button>
-                        <button className="mv2-btn mv2-primary mv2-small" onClick={() => setIsEcontractOpen(true)}>
+                        <button className="mv2-btn mv2-primary mv2-small" onClick={() => { journey.current?.mark("contract"); setIsEcontractOpen(true); }}>
                             <Icon name="doc" /><span>전자계약<span className="mv2-hide-mobile"> 바로 진행</span></span>
                         </button>
                     </div>
@@ -1358,7 +1378,7 @@ export default function MaeumV2Landing({
                             <button className="mv2-btn mv2-light" onClick={() => openLead(false)}>
                                 <Icon name="call" />상담 신청하기
                             </button>
-                            <button className="mv2-btn mv2-dark" onClick={() => setIsEcontractOpen(true)}>
+                            <button className="mv2-btn mv2-dark" onClick={() => { journey.current?.mark("contract"); setIsEcontractOpen(true); }}>
                                 <Icon name="doc" />전자계약 바로 진행
                             </button>
                         </div>
@@ -1722,7 +1742,7 @@ export default function MaeumV2Landing({
                                 </div>
                             ) : lastAnswerId === "electronic" && !chatState.noCall ? (
                                 <div className="mv2-nextStep">
-                                    <button type="button" className="mv2-btn mv2-primary mv2-small" onClick={() => { setChatOpen(false); setIsEcontractOpen(true); }}>
+                                    <button type="button" className="mv2-btn mv2-primary mv2-small" onClick={() => { setChatOpen(false); journey.current?.mark("contract"); setIsEcontractOpen(true); }}>
                                         전자계약 진행하기
                                     </button>
                                 </div>
@@ -1829,7 +1849,13 @@ export default function MaeumV2Landing({
                                 <button type="button" className="mv2-btn mv2-primary mv2-wide" onClick={() => setLeadOpen(false)}>확인</button>
                             </div>
                         ) : (
-                            <form className="mv2-request" onSubmit={handleLeadSubmit}>
+                            <form className="mv2-request" onSubmit={handleLeadSubmit}
+                                onInvalidCapture={() => journey.current?.mark("invalid")}
+                                onChangeCapture={event => {
+                                    const target = event.target;
+                                    if (target instanceof HTMLInputElement && target.type === "checkbox") return;
+                                    journey.current?.mark(leadAgreed ? "agree" : "input");
+                                }}>
                                 <div className="mv2-selectedPlan">
                                     마음든든 5 <b>월 54,000원 × 96회</b>
                                 </div>
@@ -1915,7 +1941,7 @@ export default function MaeumV2Landing({
                                 </details>
 
                                 <label className="mv2-check">
-                                    <input type="checkbox" checked={leadAgreed} onChange={(e) => setLeadAgreed(e.target.checked)} required />
+                                    <input type="checkbox" checked={leadAgreed} onChange={(e) => { setLeadAgreed(e.target.checked); journey.current?.mark(e.target.checked ? "agree" : "input"); }} required />
                                     개인정보 수집·이용 동의 (필수)
                                 </label>
 

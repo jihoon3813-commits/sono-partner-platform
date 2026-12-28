@@ -11,7 +11,7 @@ import {
 } from "@/lib/dateUtils";
 import { AdminIcon } from "./AdminIcons";
 
-import { maeumResults, type MaeumRecord } from "@/lib/maeumInstagram";
+import { maeumDropoffs, maeumResults, type MaeumRecord } from "@/lib/maeumInstagram";
 
 function pct(n: number, d: number) {
     return d ? (100 * n / d).toFixed(1) + "%" : "—";
@@ -75,6 +75,7 @@ export default function AnalyticsDashboard({ records = [] }: { records?: readonl
         );
     }, [dailyDetails?.logs, searchLogQuery]);
 
+    const drop = useMemo(() => maeumDropoffs(dailyDetails?.logs ?? []), [dailyDetails?.logs]);
     const ig = useMemo(() => maeumResults(stats?.paths ?? [], records, startDate, endDate, selectedPartner),
         [stats?.paths, records, startDate, endDate, selectedPartner]);
 
@@ -366,6 +367,71 @@ export default function AnalyticsDashboard({ records = [] }: { records?: readonl
                     <p>상담 신청과 직접 서명은 각 광고 주소에서 접수된 건입니다. 방문자가 없거나 신청이 방문자보다 많으면 방문 대비 신청률을 표시하지 않습니다.</p>
                     <p>전체 가입은 두 경로 중 정상가입·1회출금·배송완료·정산예정·정산완료 상태인 건입니다. 서명만 한 건과 취소·철회·해약 건은 제외합니다.</p>
                 </div>
+            </section>
+
+            <section className="adm-panel" aria-label="마음든든 상담 전 이탈 분석">
+                <div className="adm-panel-top flex-wrap gap-2">
+                    <div>
+                        <h2>마음든든 5 · 상담 전 이탈 분석</h2>
+                        <p className="adm-panel-subtitle">인스타그램 5종 · 선택한 하루의 첫 화면 전환 및 접수 신호</p>
+                    </div>
+                    <input className="adm-input !w-auto" type="date" value={selectedDate}
+                        max={getKSTDateString()} aria-label="이탈 분석 날짜"
+                        onChange={e => { if (e.target.value) setSelectedDate(e.target.value); }} />
+                </div>
+                {!dailyDetails ? <p className="p-5">분석 자료를 불러오는 중입니다.</p> : (
+                    <>
+                        <div className="px-5 pt-4 pb-3 text-sm leading-6">
+                            <strong>{selectedDate} · 관측 {drop.all.observed}건 · 미신청 추정 {drop.all.left}건</strong>
+                            {drop.all.left > 0 ? (
+                                <div className="grid gap-4 pt-3 md:grid-cols-2">
+                                    {([["상담 진행 단계", drop.all.byStage], ["마지막 상품 구간", drop.all.byArea]] as const).map(([title, list]) => (
+                                        <div key={title} className="rounded-xl bg-slate-50 p-4">
+                                            <h3 className="mb-2 font-bold">{title}</h3>
+                                            {list.map(item => (
+                                                <div key={item.label} className="mb-2">
+                                                    <div className="flex justify-between gap-2">
+                                                        <span>{item.label}</span>
+                                                        <span>{item.count}건 · {pct(item.count, drop.all.left)}</span>
+                                                    </div>
+                                                    <div className="mt-1 h-1.5 rounded bg-slate-200">
+                                                        <div className="h-full rounded bg-teal-600"
+                                                            style={{width: (100 * item.count / drop.all.left) + "%"}} />
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ))}
+                                </div>
+                            ) : <p>이 날짜에는 분석 가능한 미신청 기록이 없습니다.</p>}
+                        </div>
+                        <div className="adm-table-scroll" style={{overflowX:"auto"}}>
+                            <table className="adm-table" style={{minWidth:980, whiteSpace:"nowrap"}}>
+                                <thead><tr>
+                                    <th>광고 소재</th><th>관측</th><th>미신청 추정</th><th>신청 전 마지막 단계</th>
+                                    <th>마지막 상품 구간</th><th>접수 응답</th><th>계약창</th><th>전송 중</th><th>조작 미확인</th>
+                                </tr></thead>
+                                <tbody>
+                                    {drop.ads.map(row => (
+                                        <tr key={row.id}>
+                                            <td className="font-bold">{row.label}</td>
+                                            <td>{row.observed}</td><td className="font-bold">{row.left}</td>
+                                            <td className="!whitespace-normal">{row.byStage.map(x => x.label + " " + x.count + "건").join(" · ") || "—"}</td>
+                                            <td className="!whitespace-normal">{row.byArea.map(x => x.label + " " + x.count + "건").join(" · ") || "—"}</td>
+                                            <td>{row.success}</td><td>{row.contracts}</td><td>{row.pending}</td><td>{row.idle}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div className="px-5 py-4 text-xs leading-6 text-slate-600">
+                            <p>소재별로 같은 날 같은 브라우저의 관측은 한 번만 세며 접수 성공을 우선합니다. 조작 미확인·직접 계약창·전송 결과 미확인 건은 미신청 추정에서 제외합니다.</p>
+                            <p>미신청 추정 중 {drop.all.hidden}건은 화면이 숨겨진 시점의 기록입니다. 다른 앱을 보거나 돌아와서 신청했을 수도 있습니다. 비율은 미신청 추정 건수 기준입니다.</p>
+                            <p>마지막 구간은 화면 중앙 부근에 보인 상품 내용입니다. 광고마다 시작 위치가 다르므로 이탈 원인으로 단정할 수 없습니다.</p>
+                            <p>측정 적용 이후의 기록만 표시합니다. 방문 기록은 첫 화면 숨김·페이지 종료·접수 성공 중 먼저 발생한 시점에 전송합니다. 브라우저 강제 종료 시 누락될 수 있습니다. 실제 접수 건수는 위 광고별 성과를 확인하세요.</p>
+                        </div>
+                    </>
+                )}
             </section>
 
             {/* 일별 성과 추이 차트 패널 */}
