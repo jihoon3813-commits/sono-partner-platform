@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
+import { currentMaeumSource } from "@/lib/maeumInstagram";
 import { api } from "../../../convex/_generated/api";
 import {
     ContractFieldDef,
@@ -838,6 +839,8 @@ export default function MaeumEcontractDrawer({
                 contractPdfStorageId = uploaded.storageId;
             }
 
+            // For direct contracts only. Never add attribution to the printed or signed PDF.
+            const ad = !applicationId ? currentMaeumSource() : undefined;
             const res = await submitMaeumContract({
                 ...(applicationId ? { applicationId: applicationId as any } : {}),
                 partnerId: partnerId || "ADMIN",
@@ -853,7 +856,7 @@ export default function MaeumEcontractDrawer({
                 customerZipcode: postcode.trim(),
                 accessPath: partnerUrl && partnerUrl !== "admin" ? "P" : "D",
                 contractTemplateId: String(activeTemplate._id),
-                contractData: fullContractData,
+                contractData: ad ? { ...fullContractData, maeumInstagramAd: ad.id } : fullContractData,
                 contractSignatureDataUrl: signatureDataUrl,
                 contractPdfStorageId,
             });
