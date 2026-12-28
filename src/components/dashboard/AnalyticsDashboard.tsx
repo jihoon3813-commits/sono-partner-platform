@@ -334,12 +334,12 @@ export default function AnalyticsDashboard({ records = [] }: { records?: readonl
                     <span className="adm-pill green">소재 5종</span>
                 </div>
                 <div className="adm-table-scroll" style={{overflowX:"auto"}}>
-                    <table className="adm-table" style={{minWidth:860, whiteSpace:"nowrap"}}>
+                    <table className="adm-table" style={{minWidth:980, whiteSpace:"nowrap"}}>
                         <thead>
                             <tr>
-                                <th>광고 소재</th><th>조회</th><th>방문자</th><th>상담 신청</th>
-                                <th>방문→신청</th><th>상담 후 가입</th><th>신청→가입</th>
-                                <th>직접 서명</th><th>전체 가입</th>
+                                <th>광고 소재</th><th>인스타 조회</th><th>방문자(추정)</th><th>상담 신청</th>
+                                <th>방문→신청(추정)</th><th>상담 후 가입</th><th>신청→가입</th>
+                                <th>직접 서명</th><th>전체 가입</th><th>기타 조회</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -349,18 +349,21 @@ export default function AnalyticsDashboard({ records = [] }: { records?: readonl
                                     <td>{row.pv.toLocaleString()}</td>
                                     <td>{row.uv.toLocaleString()}</td>
                                     <td className="font-bold">{row.leads}</td>
-                                    <td>{pct(row.leads, row.uv)}</td>
+                                    <td>{row.leads > row.uv ? "—" : pct(row.leads, row.uv)}</td>
                                     <td>{row.converted}</td>
                                     <td>{pct(row.converted, row.leads)}</td>
                                     <td>{row.direct}</td>
                                     <td className="font-bold text-teal-700">{row.active}</td>
+                                    <td>{row.unverified.toLocaleString()}</td>
                                 </tr>
                             ))}
                         </tbody>
                     </table>
                 </div>
                 <div className="px-5 py-4 text-xs leading-6 text-slate-600">
-                    <p>방문자는 소재별 브라우저 기준입니다. 상담 신청은 홈페이지 접수 건수이고, 직접 서명은 전자계약으로 새로 접수된 건입니다.</p>
+                    <p>인스타 조회와 방문자는 광고 주소를 열 때 인스타그램 앱·유입 사이트 또는 클릭 식별자가 확인된 경우로 추정합니다. 방문자는 소재별 브라우저 기준이며 Meta 랜딩 페이지 조회와 다를 수 있습니다.</p>
+                    <p>기타 조회에는 구분 적용 전 기록과 출처 미확인 조회가 포함됩니다. 자동 검수 접속이 섞일 수 있어 방문자와 신청률 계산에서 제외합니다.</p>
+                    <p>상담 신청과 직접 서명은 각 광고 주소에서 접수된 건입니다. 방문자가 없거나 신청이 방문자보다 많으면 방문 대비 신청률을 표시하지 않습니다.</p>
                     <p>전체 가입은 두 경로 중 정상가입·1회출금·배송완료·정산예정·정산완료 상태인 건입니다. 서명만 한 건과 취소·철회·해약 건은 제외합니다.</p>
                 </div>
             </section>

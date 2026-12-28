@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { currentMaeumSource } from "@/lib/maeumInstagram";
+import { currentMaeumSource, maeumViewPath } from "@/lib/maeumInstagram";
 import MaeumEcontractDrawer from "./MaeumEcontractDrawer";
 import MaeumNaverBlogSection from "./MaeumNaverBlogSection";
 import { DIALOGUE_ALIASES } from "@/lib/maeum-v2/dialogue";
@@ -382,7 +382,10 @@ export default function MaeumV2Landing({
     useEffect(() => {
         if (typeof window === "undefined") return;
         const ad = currentMaeumSource();
-        const path = ad?.path || window.location.pathname;
+        const path = ad
+            ? maeumViewPath(ad, navigator.userAgent, document.referrer, window.location.search)
+            : window.location.pathname;
+        if (!path) return;
         let visitorId = "";
         try {
             visitorId = localStorage.getItem("sono_visitor_id") || "";
