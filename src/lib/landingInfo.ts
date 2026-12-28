@@ -1,3 +1,5 @@
+import { recordedMaeumAd } from "./maeumInstagram";
+
 export interface LandingContext {
     landingKey: string;
     landingUrl: string;
@@ -120,7 +122,15 @@ export function resolveLandingInfo(app: {
     landingUrl?: string;
     productType?: string;
     accessPath?: string;
+    contractData?: unknown;
 }): ResolvedLandingInfo {
+    const ad = recordedMaeumAd(app);
+    if (ad) return {
+        key: "maeum", label: "마음든든 5 · 인스타그램 " + ad.label,
+        shortLabel: "인스타 " + ad.id.slice(0, 2),
+        description: "인스타그램 광고 · " + ad.label + (app.landingUrl ? " · 상담 신청" : " · 직접 전자계약"),
+        tone: "teal", url: "/products/maeum", isInferred: false,
+    };
     const explicitKey = (app.landingKey || "").trim();
     const url = (app.landingUrl || "").trim();
     const inferredFromUrl = inferLandingKeyFromPath(url);
