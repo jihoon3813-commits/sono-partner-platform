@@ -9,6 +9,7 @@ import {
     generateFilledContractPdf,
     triggerPdfDownload,
 } from "@/lib/maeumPdf";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 import "./maeum-econtract.css";
 
 interface MaeumEcontractDrawerProps {
@@ -424,31 +425,20 @@ export default function MaeumEcontractDrawer({
         if (nextPhone) setAgentPhone((prev) => prev || nextPhone);
     }, [partnerRecord, partnerPhone]);
 
-    // Lock body scroll & handle Escape key (drawer mode only)
+    // Handle Escape key via LIFO modal stack (closes inner modal first, then drawer)
+    useEscapeKey(effectiveOpen && !isPage, () => onClose?.());
+    useEscapeKey(effectiveOpen && showCompleteAlert, () => setShowCompleteAlert(false));
+    useEscapeKey(effectiveOpen && addrModalOpen, () => setAddrModalOpen(false));
+
+    // Lock body scroll (drawer mode only)
     useEffect(() => {
-        if (!effectiveOpen) return;
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") {
-                if (addrModalOpen) {
-                    setAddrModalOpen(false);
-                } else if (!isPage && onClose) {
-                    onClose();
-                }
-            }
-        };
-        document.addEventListener("keydown", handleKeyDown);
-        if (isPage) {
-            return () => {
-                document.removeEventListener("keydown", handleKeyDown);
-            };
-        }
+        if (!effectiveOpen || isPage) return;
         const prevOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         return () => {
-            document.removeEventListener("keydown", handleKeyDown);
             document.body.style.overflow = prevOverflow;
         };
-    }, [effectiveOpen, isPage, addrModalOpen, onClose]);
+    }, [effectiveOpen, isPage]);
 
     // Initialize signature canvas when entering Step 4
     useEffect(() => {
@@ -2103,7 +2093,6 @@ export default function MaeumEcontractDrawer({
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="ec-complete-title"
-                        onClick={() => setShowCompleteAlert(false)}
                         style={{
                             position: "fixed",
                             inset: 0,
@@ -2250,7 +2239,6 @@ export default function MaeumEcontractDrawer({
                 {addrModalOpen && (
                     <div
                         className="ec-addr-modal-backdrop"
-                        onClick={() => setAddrModalOpen(false)}
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="ec-lookup-title"

@@ -14,6 +14,7 @@ import {
     useLandingGiftEvent,
 } from "./LandingGiftWidgets";
 import { formatPhoneNumber, getRawPhoneNumber } from "@/lib/phoneUtils";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 interface Happy450PassContentProps {
     landingKey?: string;
@@ -40,6 +41,7 @@ export default function Happy450PassContent({
     const [isModalOpen, setIsModalOpen] = useState(false);
     const giftState = useLandingGiftEvent(landingKey);
     const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
+    useEscapeKey(isTransferModalOpen, () => setIsTransferModalOpen(false));
 
     const partnerByCustomUrl = useQuery(
         api.partners.getPartnerByCustomUrl,
@@ -59,6 +61,7 @@ export default function Happy450PassContent({
     const rawPhone = getRawPhoneNumber(effectivePhone);
 
     const [selectedHybrid, setSelectedHybrid] = useState<string | null>(null);
+    useEscapeKey(Boolean(selectedHybrid), () => setSelectedHybrid(null));
     const [hybridItems, setHybridItems] = useState<any[]>([]);
     const [isLoadingItems, setIsLoadingItems] = useState(false);
     const [hybridStatusFilter, setHybridStatusFilter] = useState<"전체" | "접수중" | "접수마감">("전체");
@@ -2047,7 +2050,6 @@ export default function Happy450PassContent({
                     return (
                         <div
                             className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/55 backdrop-blur-sm p-3"
-                            onClick={() => setSelectedHybrid(null)}
                         >
                             <div
                                 className="relative bg-white text-[#0f172a] w-full max-w-[680px] max-h-[90vh] rounded-xl overflow-hidden shadow-2xl flex flex-col border border-[#dbe4f0]"
@@ -2209,7 +2211,6 @@ export default function Happy450PassContent({
             {isTransferModalOpen && (
                 <div
                     className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3"
-                    onClick={() => setIsTransferModalOpen(false)}
                 >
                     <div
                         className="relative bg-white text-[#0f172a] w-full max-w-[500px] rounded-xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto border border-[#dbe4f0]"

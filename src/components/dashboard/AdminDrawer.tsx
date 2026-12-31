@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import { AdminIcon } from "./AdminIcons";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 export interface AdminDrawerTab {
     id: string;
@@ -38,26 +39,20 @@ export default function AdminDrawer({
     zIndex = 65,
     children,
 }: AdminDrawerProps) {
+    useEscapeKey(true, onClose);
+
     useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") {
-                onClose();
-            }
-        };
-        document.addEventListener("keydown", handleKeyDown);
         const prevOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         return () => {
-            document.removeEventListener("keydown", handleKeyDown);
             document.body.style.overflow = prevOverflow;
         };
-    }, [onClose]);
+    }, []);
 
     return (
         <div
             className="adm-drawer-overlay"
             style={{ zIndex }}
-            onClick={onClose}
             role="dialog"
             aria-modal="true"
             aria-label={title}

@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { MAEUM_CATEGORIES, MAEUM_STAGES } from "@/lib/maeum-v2/types";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 interface KnowledgeItem {
     _id: string;
@@ -206,6 +207,9 @@ export default function MaeumChatbotManagement() {
     const [testHistory, setTestHistory] = useState<Array<{ q: string; a: string; meta: string }>>([]);
     const [testStageText, setTestStageText] = useState("새 대화 · 정보 탐색");
     const [testing, setTesting] = useState(false);
+    useEscapeKey(editor.open, () => setEditor(EMPTY_EDITOR));
+    useEscapeKey(importOpen, () => setImportOpen(false));
+    useEscapeKey(testOpen, () => setTestOpen(false));
 
     const notify = (msg: string) => {
         setToast(msg);
@@ -1188,7 +1192,7 @@ export default function MaeumChatbotManagement() {
 
             {/* Editor Modal */}
             {editor.open && (
-                <div className="fixed inset-0 z-[1100] bg-black/50 flex items-center justify-center p-4" onClick={() => setEditor(EMPTY_EDITOR)}>
+                <div className="fixed inset-0 z-[1100] bg-black/50 flex items-center justify-center p-4">
                     <form onSubmit={handleSaveEditor} onClick={(e) => e.stopPropagation()} className="bg-white rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
                         <div className="flex justify-between items-center border-b border-[#e8eef0] pb-3">
                             <h3 className="text-base font-bold text-[#122f3f]">
@@ -1237,7 +1241,7 @@ export default function MaeumChatbotManagement() {
 
             {/* Bulk Import Modal */}
             {importOpen && (
-                <div className="fixed inset-0 z-[1100] bg-black/50 flex items-center justify-center p-4" onClick={() => setImportOpen(false)}>
+                <div className="fixed inset-0 z-[1100] bg-black/50 flex items-center justify-center p-4">
                     <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-4">
                         <div className="flex justify-between items-center border-b border-[#e8eef0] pb-3">
                             <h3 className="text-base font-bold text-[#122f3f]">FAQ 일괄 등록 (검수 대기)</h3>
@@ -1282,7 +1286,7 @@ export default function MaeumChatbotManagement() {
 
             {/* Answer Test Modal */}
             {testOpen && (
-                <div className="fixed inset-0 z-[1100] bg-black/50 flex items-center justify-center p-4" onClick={() => setTestOpen(false)}>
+                <div className="fixed inset-0 z-[1100] bg-black/50 flex items-center justify-center p-4">
                     <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-3">
                         <div className="flex justify-between items-center border-b border-[#e8eef0] pb-3">
                             <h3 className="text-base font-bold text-[#122f3f]">연속 답변 테스트</h3>

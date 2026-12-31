@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { AdminIcon } from "./AdminIcons";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 export default function DataResetManagement() {
     const tableCounts = useQuery(api.dataManagement.getTableCounts);
@@ -13,6 +14,9 @@ export default function DataResetManagement() {
     const [selectedScope, setSelectedScope] = useState<"customers_and_retention" | "all_except_admin">("customers_and_retention");
     const [confirmText, setConfirmText] = useState("");
     const [isPurging, setIsPurging] = useState(false);
+    useEscapeKey(isModalOpen, () => {
+        if (!isPurging) setIsModalOpen(false);
+    });
     const [resultMessage, setResultMessage] = useState<string | null>(null);
 
     const isDev = typeof window !== "undefined" && (

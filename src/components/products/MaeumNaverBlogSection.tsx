@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 import type { NaverBlogPost } from "@/app/api/naver-blog/route";
 import type { BlogContentBlock } from "@/app/api/naver-blog/post/route";
 
@@ -94,22 +95,16 @@ export default function MaeumNaverBlogSection() {
         };
     }, []);
 
+    useEscapeKey(Boolean(selectedPost), () => setSelectedPost(null));
+
     useEffect(() => {
         if (!selectedPost) return;
 
         const prevOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
 
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") {
-                setSelectedPost(null);
-            }
-        };
-        window.addEventListener("keydown", handleKeyDown);
-
         return () => {
             document.body.style.overflow = prevOverflow;
-            window.removeEventListener("keydown", handleKeyDown);
         };
     }, [selectedPost]);
 
@@ -220,7 +215,6 @@ export default function MaeumNaverBlogSection() {
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="blog-modal-title"
-                    onClick={() => setSelectedPost(null)}
                 >
                     <div className="blog-modal" onClick={(e) => e.stopPropagation()}>
                         <div className="blog-modal-header">

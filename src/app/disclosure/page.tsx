@@ -2,12 +2,14 @@
 
 import React, { useState } from "react";
 import { Header, Footer } from "@/components/layout";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 type TabType = "info" | "care4" | "care5" | "happy450";
 
 export default function DisclosurePage() {
     const [activeTab, setActiveTab] = useState<TabType>("info");
     const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+    useEscapeKey(isLightboxOpen, () => setIsLightboxOpen(false));
 
     const images: Record<TabType, { url: string; title: string }> = {
         info: {
@@ -122,7 +124,6 @@ export default function DisclosurePage() {
             {isLightboxOpen && (
                 <div 
                     className="fixed inset-0 z-[9999] bg-sono-dark/95 backdrop-blur-md flex flex-col justify-center items-center p-4 md:p-8 animate-fade-in"
-                    onClick={() => setIsLightboxOpen(false)}
                 >
                     {/* Header within Lightbox */}
                     <div className="absolute top-4 left-6 right-6 flex justify-between items-center text-white z-10">
@@ -146,13 +147,12 @@ export default function DisclosurePage() {
                             src={images[activeTab].url}
                             alt={images[activeTab].title}
                             className="min-w-[800px] md:min-w-[1400px] max-w-[1600px] w-full h-auto object-contain rounded-none shadow-2xl"
-                            onClick={() => setIsLightboxOpen(false)}
                         />
                     </div>
 
                     {/* Bottom Help Text */}
                     <p className="absolute bottom-4 text-xs text-white/50 font-bold">
-                        여백을 클릭하거나 우측 상단 닫기 단추를 누르면 돌아갑니다.
+                        ESC 키를 누르거나 우측 상단 닫기 단추를 누르면 돌아갑니다.
                     </p>
                 </div>
             )}

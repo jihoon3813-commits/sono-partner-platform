@@ -4,6 +4,7 @@ import { api } from "../../../convex/_generated/api";
 import * as XLSX from "xlsx";
 import { Partner } from "@/lib/types";
 import { nowKST } from "../../../convex/utils";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 // 날짜 포맷 표준화 (Excel 시리얼 번호 및 다양한 포맷 지원)
 const normalizeDate = (val: string | number | undefined): string => {
@@ -70,6 +71,7 @@ const formatDateForDisplay = (val: string | number | undefined): string => {
         const addMemo = useMutation(api.retention.addRetentionMemo);
         const [content, setContent] = useState("");
         const [isSubmitting, setIsSubmitting] = useState(false);
+        useEscapeKey(true, onClose);
 
         const handleSubmit = async (e: React.FormEvent) => {
             e.preventDefault();

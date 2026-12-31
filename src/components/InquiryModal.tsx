@@ -5,6 +5,7 @@ import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import type { MaeumGiftItem } from "./products/MaeumGiftEventSection";
 import { getCurrentLandingContext } from "@/lib/landingInfo";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 import "./products/happy450-pass-inquiry.css";
 
 interface DaumPostcodeData {
@@ -554,19 +555,16 @@ export default function InquiryModal({
         }
     }, [isOpen, isMpTheme, isSubmitted]);
 
+    useEscapeKey(isOpen, () => handleClose());
+
     useEffect(() => {
         if (!isOpen || variant !== "drawer") return;
         const prevOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") onClose();
-        };
-        window.addEventListener("keydown", onKeyDown);
         return () => {
             document.body.style.overflow = prevOverflow;
-            window.removeEventListener("keydown", onKeyDown);
         };
-    }, [isOpen, variant, onClose]);
+    }, [isOpen, variant]);
 
     if (!isOpen) return null;
 
@@ -592,7 +590,6 @@ export default function InquiryModal({
                 aria-modal="true"
                 aria-labelledby={isSubmitted ? "mp-receiptTitle" : "mp-formHeading"}
                 aria-describedby={isSubmitted ? "mp-summary mp-receiptNote" : "mp-privacyNotice"}
-                onClick={handleClose}
             >
                 <aside
                     ref={mpDialogRef}
@@ -887,7 +884,6 @@ export default function InquiryModal({
                           ? "더 해피 450 ONE 빠른 상담 신청"
                           : "스마트케어 빠른 상담 신청"
                 }
-                onClick={handleClose}
             >
                 <aside
                     className="relative h-full w-full max-w-[min(540px,100%)] bg-[#f3f6fa] shadow-[-12px_0_60px_rgba(17,28,51,0.24)] border-l border-[#111c33]/10 flex flex-col overflow-hidden animate-drawer-slide text-[#111c33]"
@@ -1360,7 +1356,7 @@ export default function InquiryModal({
 
     return (
         <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-sono-dark/60 backdrop-blur-sm" onClick={handleClose} />
+            <div className="absolute inset-0 bg-sono-dark/60 backdrop-blur-sm" />
 
             <div className="relative bg-white rounded-none shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-slide-up no-scrollbar">
                 <div className="sticky top-0 bg-white/80 backdrop-blur-md px-4 sm:px-6 md:px-8 py-3.5 sm:py-5 flex items-center justify-between border-b border-gray-100 z-10">

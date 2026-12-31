@@ -25,6 +25,7 @@ import SheetSyncNotificationModal, {
 import SonoRegisterModal from "./SonoRegisterModal";
 import RecordingModal from "./RecordingModal";
 import { AdminIcon } from "./AdminIcons";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 import { getStatusBadgeProps } from "@/lib/statusUtils";
 import {
     getKSTDateString,
@@ -190,6 +191,7 @@ export default function CustomerManagement({
     const [selectedAppIds, setSelectedAppIds] = useState<string[]>([]);
     const [isDeleting, setIsDeleting] = useState(false);
     const [showStatusHelp, setShowStatusHelp] = useState(false);
+    useEscapeKey(showStatusHelp, () => setShowStatusHelp(false));
     const [checkingApp, setCheckingApp] = useState<Application | null>(null);
     const confirmDuplicate = useMutation(api.applications.confirmDuplicate);
     const confirmAdditional = useMutation(api.applications.confirmAdditional);
@@ -218,6 +220,9 @@ export default function CustomerManagement({
     const [bulkSmsTitle, setBulkSmsTitle] = useState("[소노아임레디] 안내");
     const [bulkSmsMessage, setBulkSmsMessage] = useState(DEFAULT_SMS_TEMPLATES[0].content);
     const [isSendingBulkSms, setIsSendingBulkSms] = useState(false);
+    useEscapeKey(Boolean(isSmsEnabled && isBulkSmsModalOpen), () => {
+        if (!isSendingBulkSms) setIsBulkSmsModalOpen(false);
+    });
 
     const handleSendEcontractSms = async (app: Application) => {
         if (!app?._id) return;
@@ -347,6 +352,7 @@ export default function CustomerManagement({
     const [landingFilter, setLandingFilter] = useState<string>("all");
     const [partnersFilter, setPartnersFilter] = useState<string>("all");
     const [landingModalApp, setLandingModalApp] = useState<Application | null>(null);
+    useEscapeKey(Boolean(landingModalApp), () => setLandingModalApp(null));
     const [_internalDateFilter, _setInternalDateFilter] = useState<string>("all");
     const [_internalCustomStartDate, _setInternalCustomStartDate] = useState("");
     const [_internalCustomEndDate, _setInternalCustomEndDate] = useState("");
@@ -2314,7 +2320,6 @@ export default function CustomerManagement({
                         role="dialog"
                         aria-modal="true"
                         aria-label="유입 랜딩 상세 정보"
-                        onClick={() => setLandingModalApp(null)}
                     >
                         <div
                             className="w-full max-w-[460px] rounded-2xl bg-white border border-[#d8e1ec] shadow-2xl overflow-hidden text-[#13294b]"
@@ -2587,7 +2592,6 @@ export default function CustomerManagement({
             {isSmsEnabled && isBulkSmsModalOpen && (
                 <div
                     className="fixed inset-0 bg-[#19312b]/35 backdrop-blur-[2px] z-[70] flex items-center justify-center p-4"
-                    onClick={() => !isSendingBulkSms && setIsBulkSmsModalOpen(false)}
                 >
                     <div
                         className="adm-panel w-full max-w-lg shadow-xl overflow-hidden"
@@ -2733,7 +2737,6 @@ export default function CustomerManagement({
             {showStatusHelp && (
                 <div
                     className="fixed inset-0 bg-[#19312b]/35 backdrop-blur-[2px] z-[60] flex items-center justify-center p-4"
-                    onClick={() => setShowStatusHelp(false)}
                 >
                     <div
                         className="adm-panel w-full max-w-sm shadow-xl"
@@ -2831,11 +2834,11 @@ function DuplicateCheckModal({
         customerPhone: (app.customerPhone || "").trim(),
         excludeApplicationNo: app.applicationNo,
     });
+    useEscapeKey(true, onClose);
 
     return (
         <div
             className="fixed inset-0 bg-[#19312b]/40 backdrop-blur-[2px] z-[100] flex items-center justify-center p-4"
-            onClick={onClose}
         >
             <div
                 className="adm-panel w-full max-w-md shadow-2xl"

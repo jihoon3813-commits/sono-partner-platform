@@ -9,6 +9,7 @@ import DaumPostcode from 'react-daum-postcode';
 import { useQuery } from "convex/react";
 import AdminDrawer from "./AdminDrawer";
 import { AdminIcon } from "./AdminIcons";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 import {
     maskPhoneForSheet,
     isValidMaskedPhone,
@@ -74,6 +75,7 @@ export default function CustomerRegistrationModal({ onClose, onSuccess, partner,
     const [stagedCustomers, setStagedCustomers] = useState<StagedCustomer[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isOpenPostcode, setIsOpenPostcode] = useState(false);
+    useEscapeKey(isOpenPostcode, () => setIsOpenPostcode(false));
     const [isCustomProduct, setIsCustomProduct] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -1102,7 +1104,7 @@ export default function CustomerRegistrationModal({ onClose, onSuccess, partner,
                     </div>
                     {/* Postcode Modal */}
                     {isOpenPostcode && (
-                        <div className="fixed inset-0 z-[210] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setIsOpenPostcode(false)}>
+                        <div className="fixed inset-0 z-[210] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
                             <div className="bg-white rounded-[14px] shadow-2xl w-full max-w-lg overflow-hidden relative border border-[#e1e7f0]" onClick={(e) => e.stopPropagation()}>
                                 <div className="flex justify-between items-center px-5 py-3.5 border-b border-[#e1e7f0] bg-[#f6f8fc]">
                                     <h3 className="font-bold text-[#162438] text-sm">주소 검색</h3>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 export interface MaeumGiftItem {
     _id: string;
@@ -513,6 +514,8 @@ export function MaeumGiftDetailModal({
     onClose,
     onApplyWithGift,
 }: MaeumGiftDetailModalProps) {
+    useEscapeKey(Boolean(gift), onClose);
+
     if (!gift) return null;
 
     const thumbs = getGiftThumbnails(gift);
@@ -524,7 +527,6 @@ export function MaeumGiftDetailModal({
             role="dialog"
             aria-modal="true"
             aria-label={`${gift.name} 상세 안내`}
-            onClick={onClose}
         >
             <div
                 className="w-full max-w-xl max-h-[90vh] bg-[#fbf6ee] text-[#2b2119] rounded-2xl overflow-hidden shadow-2xl border border-[#dccfbc] flex flex-col"

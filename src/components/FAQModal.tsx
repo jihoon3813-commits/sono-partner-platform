@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { faqData } from "@/data/faqData";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 interface FAQModalProps {
     isOpen: boolean;
@@ -13,6 +14,7 @@ export default function FAQModal({ isOpen, onClose }: FAQModalProps) {
     const [activeLargeCat, setActiveLargeCat] = useState<string>("");
     const [activeMediumCat, setActiveMediumCat] = useState<string>("전체");
     const [openIndex, setOpenIndex] = useState<number | null>(null);
+    useEscapeKey(isOpen, onClose);
 
     // Initialize activeLargeCat
     useEffect(() => {
@@ -59,7 +61,6 @@ export default function FAQModal({ isOpen, onClose }: FAQModalProps) {
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 md:p-6">
             <div 
                 className="absolute inset-0 bg-sono-dark/60 backdrop-blur-sm animate-fade-in" 
-                onClick={onClose}
             />
             
             <div className="relative w-full max-w-5xl bg-white rounded-[24px] md:rounded-[32px] shadow-2xl overflow-hidden flex flex-col md:flex-row h-[90vh] md:h-[800px] animate-slide-up">

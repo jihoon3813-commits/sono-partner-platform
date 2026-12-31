@@ -6,6 +6,7 @@ import { api } from "../../../convex/_generated/api";
 import { Id } from "../../../convex/_generated/dataModel";
 import { AdminIcon } from "./AdminIcons";
 import { formatDateTime } from "@/lib/dateUtils";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 export interface SheetSyncNotificationItem {
     _id: Id<"sheetSyncNotifications">;
@@ -80,6 +81,7 @@ export default function SheetSyncNotificationModal({
     );
     const [busyId, setBusyId] = useState<string | null>(null);
     const [markingAll, setMarkingAll] = useState(false);
+    useEscapeKey(isOpen, onClose);
 
     if (!isOpen) return null;
 
@@ -107,7 +109,6 @@ export default function SheetSyncNotificationModal({
     return (
         <div
             className="fixed inset-0 z-[95] flex items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4"
-            onClick={onClose}
         >
             <div
                 className="w-full max-w-3xl max-h-[85vh] flex flex-col rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden"

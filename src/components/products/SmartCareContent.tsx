@@ -17,6 +17,7 @@ import ImportantNotice from "@/components/common/ImportantNotice";
 import { cleanProductName } from "@/lib/productUtils";
 import AffiliateCardBenefit from "@/components/products/AffiliateCardBenefit";
 import { formatPhoneNumber, getRawPhoneNumber } from "@/lib/phoneUtils";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 interface HybridItem {
     name: string;
@@ -327,6 +328,8 @@ export default function SmartCareContent({
     const [detailModalAppliance, setDetailModalAppliance] = useState<Appliance | null>(null);
     const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
     const [selectedHybrid, setSelectedHybrid] = useState<string | null>(null);
+    useEscapeKey(isTransferModalOpen, () => setIsTransferModalOpen(false));
+    useEscapeKey(Boolean(selectedHybrid), () => setSelectedHybrid(null));
     const [hybridItems, setHybridItems] = useState<any[]>([]);
     const [isLoadingItems, setIsLoadingItems] = useState(false);
     const [hybridStatusFilter, setHybridStatusFilter] = useState<"전체" | "접수중" | "접수마감">("전체");
@@ -369,6 +372,7 @@ export default function SmartCareContent({
 
     const [selectedPlanId, setSelectedPlanId] = useState<string>("");
     const [showAllOverlay, setShowAllOverlay] = useState(false);
+    useEscapeKey(showAllOverlay, () => setShowAllOverlay(false));
     const [funeralPlanTab, setFuneralPlanTab] = useState<"smartcare5" | "smartcare4">("smartcare5");
 
     // Convex Query - Fetch and filter client-side for stability
@@ -2680,7 +2684,7 @@ export default function SmartCareContent({
                 const detail = hybridDetails[selectedHybrid];
                 if (!detail) return null;
                 return (
-                    <div className="fixed inset-0 z-[1000] flex items-center justify-center overflow-hidden bg-black/60 backdrop-blur-sm animate-fade-in" onClick={() => setSelectedHybrid(null)}>
+                    <div className="fixed inset-0 z-[1000] flex items-center justify-center overflow-hidden bg-black/60 backdrop-blur-sm animate-fade-in">
                         <div 
                             className="relative bg-white text-slate-900 w-[calc(100%-32px)] sm:w-[calc(100%-48px)] max-w-6xl max-h-[92vh] sm:max-h-[90vh] rounded-none sm:rounded overflow-hidden shadow-2xl flex flex-col border border-gray-200 z-10 mx-auto my-auto min-w-0 shrink-0"
                             onClick={(e) => e.stopPropagation()}
@@ -2997,7 +3001,7 @@ export default function SmartCareContent({
             {/* 자동이체 변경 안내 모달 (샤프한 직각 사각형 스타일) */}
             {isTransferModalOpen && (
                 <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-fade-in" onClick={() => setIsTransferModalOpen(false)}></div>
+                    <div className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-fade-in"></div>
                     <div className="relative bg-white w-full max-w-2xl rounded-none overflow-hidden shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto no-scrollbar">
                         <div className="p-8 md:p-10">
                             <div className="flex justify-between items-center mb-8 border-b border-slate-200 pb-4">

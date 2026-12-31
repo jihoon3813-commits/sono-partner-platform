@@ -14,6 +14,7 @@ import {
     useLandingGiftEvent,
 } from "./LandingGiftWidgets";
 import { formatPhoneNumber, getRawPhoneNumber } from "@/lib/phoneUtils";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 interface HybridItem {
     status?: string;
@@ -270,6 +271,7 @@ export default function Happy450Edition({
     const [isModalOpen, setIsModalOpen] = useState(false);
     const giftState = useLandingGiftEvent("happy450");
     const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
+    useEscapeKey(isTransferModalOpen, () => setIsTransferModalOpen(false));
 
     // 파트너 상담 대표번호 조회 (props 미전달 시 Convex 쿼리 자동 fallback)
     const partnerByCustomUrl = useQuery(
@@ -285,6 +287,7 @@ export default function Happy450Edition({
     const formattedPhone = formatPhoneNumber(effectivePhone);
     const rawPhone = getRawPhoneNumber(effectivePhone);
     const [selectedHybrid, setSelectedHybrid] = useState<string | null>(null);
+    useEscapeKey(Boolean(selectedHybrid), () => setSelectedHybrid(null));
     const [hybridItems, setHybridItems] = useState<any[]>([]);
     const [isLoadingItems, setIsLoadingItems] = useState(false);
     const [hybridStatusFilter, setHybridStatusFilter] = useState<"전체" | "접수중" | "접수마감">("전체");
@@ -2030,7 +2033,7 @@ export default function Happy450Edition({
                 const detail = hybridDetails[selectedHybrid];
                 if (!detail) return null;
                 return (
-                    <div className="fixed inset-0 z-[1000] flex items-center justify-center overflow-hidden bg-black/60 backdrop-blur-sm animate-fade-in" onClick={() => setSelectedHybrid(null)}>
+                    <div className="fixed inset-0 z-[1000] flex items-center justify-center overflow-hidden bg-black/60 backdrop-blur-sm animate-fade-in">
                         <div 
                             className="relative bg-white text-slate-900 w-[calc(100%-32px)] sm:w-[calc(100%-48px)] max-w-6xl max-h-[92vh] sm:max-h-[90vh] rounded-none sm:rounded overflow-hidden shadow-2xl flex flex-col border border-gray-200 z-10 mx-auto my-auto min-w-0 shrink-0"
                             onClick={(e) => e.stopPropagation()}
@@ -2322,7 +2325,7 @@ export default function Happy450Edition({
             {/* 자동이체 변경 안내 모달 (샤프한 직각 사각형 스타일) */}
             {isTransferModalOpen && (
                 <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-fade-in" onClick={() => setIsTransferModalOpen(false)}></div>
+                    <div className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-fade-in"></div>
                     <div className="relative bg-white w-full max-w-2xl rounded-none overflow-hidden shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto no-scrollbar">
                         <div className="p-8 md:p-10">
                             <div className="flex justify-between items-center mb-8 border-b border-slate-200 pb-4">

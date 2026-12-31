@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Footer } from "@/components/layout";
 import { getCurrentLandingContext } from "@/lib/landingInfo";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 import ImportantNotice from "@/components/common/ImportantNotice";
 import { hybridDetails } from "./Happy450Content";
 import Happy450MiliConsultDrawer, {
@@ -114,6 +115,7 @@ export default function Happy450MiliContent({
     const [isConsultDrawerOpen, setIsConsultDrawerOpen] = useState(false);
     const [drawerUnit, setDrawerUnit] = useState<Happy450MiliUnit>("2");
     const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+    useEscapeKey(isShareModalOpen, () => setIsShareModalOpen(false));
     const [shareCopied, setShareCopied] = useState(false);
 
     // Plan & Wealth-Tech Simulator State (1, 2, 3구좌 × 제휴카드 할인)
@@ -122,6 +124,7 @@ export default function Happy450MiliContent({
 
     // Hybrid Service Modal State
     const [selectedHybrid, setSelectedHybrid] = useState<string | null>(null);
+    useEscapeKey(Boolean(selectedHybrid), () => setSelectedHybrid(null));
     const [hybridItems, setHybridItems] = useState<any[]>([]);
     const [isLoadingItems, setIsLoadingItems] = useState(false);
     const [hybridStatusFilter, setHybridStatusFilter] = useState<"전체" | "접수중" | "접수마감">("전체");
@@ -989,7 +992,7 @@ export default function Happy450MiliContent({
                 });
                 return (
                     <div className="fixed inset-0 z-[1000] flex items-center justify-center p-2 sm:p-6">
-                        <div className="absolute inset-0 bg-[#0a1d22]/75 backdrop-blur-sm" onClick={() => setSelectedHybrid(null)} />
+                        <div className="absolute inset-0 bg-[#0a1d22]/75 backdrop-blur-sm" />
                         <div className="relative bg-white w-full max-w-5xl rounded-[19px] overflow-hidden shadow-2xl max-h-[90vh] flex flex-col text-[#172d35]">
                             <div className="bg-[#113c40] text-white px-5 py-4 flex justify-between items-center shrink-0">
                                 <div>
@@ -1091,7 +1094,7 @@ export default function Happy450MiliContent({
             {/* 가족 공유 모달 (hoon style) */}
             {isShareModalOpen && (
                 <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-[#0a1d22]/55 backdrop-blur-xs" onClick={() => setIsShareModalOpen(false)} />
+                    <div className="absolute inset-0 bg-[#0a1d22]/55 backdrop-blur-xs" />
                     <div className="relative bg-white w-full max-w-md rounded-[18px] p-6 shadow-2xl text-[#172d35]">
                         <div className="flex items-center justify-between mb-3">
                             <h2 className="text-xl font-bold">가족에게 보내기</h2>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { currentMaeumSource, maeumViewPath, observeMaeumVisit } from "@/lib/maeumInstagram";
 import MaeumEcontractDrawer from "./MaeumEcontractDrawer";
 import MaeumNaverBlogSection from "./MaeumNaverBlogSection";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 import { DIALOGUE_ALIASES } from "@/lib/maeum-v2/dialogue";
 import { MAEUM_CATEGORIES, MAEUM_PLAN } from "@/lib/maeum-v2/types";
 import {
@@ -509,6 +510,7 @@ export default function MaeumV2Landing({
 
     // AI Chat Modal State
     const [chatOpen, setChatOpen] = useState(false);
+    useEscapeKey(chatOpen, () => setChatOpen(false));
     const [chatInput, setChatInput] = useState("");
     const [chatLoading, setChatLoading] = useState(false);
     const [sessionToken, setSessionToken] = useState<string | null>(null);
@@ -654,6 +656,7 @@ export default function MaeumV2Landing({
 
     // Lead Form Modal State
     const [leadOpen, setLeadOpen] = useState(false);
+    useEscapeKey(leadOpen, () => setLeadOpen(false));
     const [leadFromChat, setLeadFromChat] = useState(false);
     const [shareSummary, setShareSummary] = useState(false); // 초기 미선택 필수
     const [leadWho, setLeadWho] = useState("부모님");
@@ -672,6 +675,7 @@ export default function MaeumV2Landing({
 
     // Hybrid Conversion Service Modal
     const [selectedHybrid, setSelectedHybrid] = useState<MaeumHybridCategory | null>(null);
+    useEscapeKey(Boolean(selectedHybrid), () => setSelectedHybrid(null));
     const [hybridItems, setHybridItems] = useState<MaeumHybridItem[]>([]);
     const [hybridLoading, setHybridLoading] = useState(false);
     const [hybridError, setHybridError] = useState("");
@@ -713,15 +717,9 @@ export default function MaeumV2Landing({
                 if (!controller.signal.aborted) setHybridLoading(false);
             });
 
-        const onKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setSelectedHybrid(null);
-        };
-        window.addEventListener("keydown", onKeyDown);
-
         return () => {
             controller.abort();
             document.body.style.overflow = prevOverflow;
-            window.removeEventListener("keydown", onKeyDown);
         };
     }, [selectedHybrid]);
 
@@ -1486,7 +1484,7 @@ export default function MaeumV2Landing({
 
             {/* AI Consultation Chat Modal */}
             {chatOpen && (
-                <div className="mv2-overlay" role="dialog" aria-modal="true" aria-label="마음든든 AI 상담" onClick={() => setChatOpen(false)}>
+                <div className="mv2-overlay" role="dialog" aria-modal="true" aria-label="마음든든 AI 상담">
                     <div className="mv2-modal" onClick={(e) => e.stopPropagation()}>
                         <div className="mv2-chatShell">
                             <div className="mv2-modal-banner">
@@ -1817,7 +1815,7 @@ export default function MaeumV2Landing({
 
             {/* Consultation Request Modal */}
             {leadOpen && (
-                <div className="mv2-overlay center" role="dialog" aria-modal="true" aria-label="전화 상담 신청" onClick={() => setLeadOpen(false)}>
+                <div className="mv2-overlay center" role="dialog" aria-modal="true" aria-label="전화 상담 신청">
                     <div className="mv2-modal lead" onClick={(e) => e.stopPropagation()}>
                         <div className="mv2-modal-banner lead-banner">
                             <div className="mv2-banner-char" aria-hidden="true">
@@ -1963,7 +1961,6 @@ export default function MaeumV2Landing({
                     role="dialog"
                     aria-modal="true"
                     aria-label={`${selectedHybrid.title} 전환서비스 상세`}
-                    onClick={() => setSelectedHybrid(null)}
                 >
                     <div className="mv2-modal mv2-hybrid-modal" onClick={(e) => e.stopPropagation()}>
                         <div className="mv2-hybrid-modal-head">

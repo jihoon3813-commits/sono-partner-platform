@@ -3,9 +3,11 @@
 import LectureViewer from "@/components/LectureViewer";
 import ImportantNotice from "@/components/common/ImportantNotice";
 import { useState } from "react";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 export default function Happy450LecturePage() {
     const [showPromoModal, setShowPromoModal] = useState(false);
+    useEscapeKey(showPromoModal, () => setShowPromoModal(false));
 
     const slides = [
         {
@@ -791,7 +793,6 @@ export default function Happy450LecturePage() {
             {showPromoModal && (
                 <div 
                     className="fixed inset-0 z-[110] flex items-center justify-center p-8 bg-black/80 backdrop-blur-xl"
-                    onClick={() => setShowPromoModal(false)}
                 >
                     <div 
                         className="max-w-[800px] w-full bg-[#2a2a2a] rounded-[48px] p-12 border border-white/10 shadow-2xl relative overflow-hidden"

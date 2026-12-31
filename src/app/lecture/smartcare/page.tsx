@@ -5,6 +5,7 @@ import LectureViewer from "@/components/LectureViewer";
 import ImportantNotice from "@/components/common/ImportantNotice";
 import { useQuery } from "convex/react";
 import { api } from "../../../../convex/_generated/api";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 interface Appliance {
     _id: string;
@@ -140,6 +141,7 @@ const ApplianceShortcutSlide = ({ allAppliances }: { allAppliances: Appliance[] 
 
 export default function SmartCareLecturePage() {
     const [showPromoModal, setShowPromoModal] = useState<boolean>(false);
+    useEscapeKey(showPromoModal, () => setShowPromoModal(false));
 
     const productsData = useQuery(api.products.get);
     const allAppliances = ((productsData || []) as Appliance[]).filter(p => p.isVisible !== false);
@@ -1239,7 +1241,6 @@ export default function SmartCareLecturePage() {
             {showPromoModal && (
                 <div 
                     className="fixed inset-0 z-[110] flex items-center justify-center p-8 bg-black/80 backdrop-blur-xl"
-                    onClick={() => setShowPromoModal(false)}
                 >
                     <div 
                         className="max-w-[800px] w-full bg-[#2a2a2a] rounded-[48px] p-12 border border-white/10 shadow-2xl relative overflow-hidden"

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import "./maeum-econtract.css";
 import type { MaeumGiftItem } from "./MaeumGiftEventSection";
 import { getCurrentLandingContext } from "@/lib/landingInfo";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 export type Happy450MiliUnit = "1" | "2" | "3" | "consult";
 
@@ -110,19 +111,16 @@ export default function Happy450MiliConsultDrawer({
         }
     }, [isOpen, initialUnit, gifts, selectedGiftId, onSelectGiftId]);
 
+    useEscapeKey(isOpen, () => handleClose());
+
     useEffect(() => {
         if (!isOpen) return;
         const prevOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") onClose();
-        };
-        window.addEventListener("keydown", handleKeyDown);
         return () => {
             document.body.style.overflow = prevOverflow;
-            window.removeEventListener("keydown", handleKeyDown);
         };
-    }, [isOpen, onClose]);
+    }, [isOpen]);
 
     if (!isOpen) return null;
 
@@ -219,7 +217,6 @@ export default function Happy450MiliConsultDrawer({
             role="dialog"
             aria-modal="true"
             aria-label="더 해피 450 ONE(밀리) 군장병 전용 상담 신청"
-            onClick={handleClose}
         >
             <aside className="ec-drawer theme-beige" onClick={(e) => e.stopPropagation()}>
                 {/* Topbar */}

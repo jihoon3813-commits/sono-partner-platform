@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import "./maeum-econtract.css";
 import type { MaeumGiftItem } from "./MaeumGiftEventSection";
 import { getCurrentLandingContext } from "@/lib/landingInfo";
+import { useEscapeKey } from "@/lib/useEscapeKey";
 
 interface MaeumConsultDrawerProps {
     isOpen: boolean;
@@ -85,19 +86,16 @@ export default function MaeumConsultDrawer({
         }
     }, [isOpen, initialPlan, initialTarget, gifts, selectedGiftId, onSelectGiftId]);
 
+    useEscapeKey(isOpen, () => handleClose());
+
     useEffect(() => {
         if (!isOpen) return;
         const prevOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === "Escape") onClose();
-        };
-        window.addEventListener("keydown", handleKeyDown);
         return () => {
             document.body.style.overflow = prevOverflow;
-            window.removeEventListener("keydown", handleKeyDown);
         };
-    }, [isOpen, onClose]);
+    }, [isOpen]);
 
     if (!isOpen) return null;
 
@@ -190,7 +188,6 @@ export default function MaeumConsultDrawer({
             role="dialog"
             aria-modal="true"
             aria-label="마음든든 빠른 상담 신청"
-            onClick={handleClose}
         >
             <aside className={`ec-drawer ${themeClass}`} onClick={(e) => e.stopPropagation()}>
                 {/* Topbar */}
