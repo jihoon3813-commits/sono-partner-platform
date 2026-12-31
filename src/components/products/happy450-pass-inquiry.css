@@ -1,0 +1,725 @@
+/* Scope this theme strictly to the Milipass happy450-pass inquiry surface. */
+.mpInquiryOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(2, 10, 27, 0.71);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.mpInquiry {
+  --mp-gold: #ffcf60;
+  --mp-muted: #b6c8e1;
+  --mp-border: #465d7b;
+  --mp-ink: #091934;
+  --mp-foil: linear-gradient(116deg, #f7c566, #ffe49a 38%, #ffd06c 78%, #f4bd59);
+  --w: 490px;
+  color-scheme: dark;
+  color: #fff;
+  background: #091730;
+  font-family: Pass, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  line-height: 1.48;
+  letter-spacing: -0.04em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  container-type: inline-size;
+  scrollbar-width: thin;
+  scrollbar-color: #647897 #0b1932;
+  width: min(100%, var(--w, 490px));
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 25px 25px 0 0;
+  max-height: 96vh;
+  max-height: 96dvh;
+  box-shadow: 0 -6px 56px #000d294d, 0 0 0 1px #d8b87148;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 16px 30px;
+}
+
+.mpInquiry,
+.mpInquiry *,
+.mpInquiry *::before,
+.mpInquiry *::after {
+  box-sizing: border-box;
+  font-family: Pass, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+
+.mpInquiry [hidden] {
+  display: none !important;
+}
+
+.mpInquiry :is(h2, p, form, fieldset, legend, button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mpInquiry button,
+.mpInquiry input {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+.mpInquiry button {
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mpInquiry button:focus-visible,
+.mpInquiry input:focus-visible {
+  outline: 2px solid #ffe096;
+  outline-offset: 3px;
+}
+
+.mpInquiry svg {
+  display: inline-block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+  flex-shrink: 0;
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.mpInquiry .drawer {
+  --pad-x: 5.5cqw;
+  --row-gap: clamp(14px, 4.35cqw, 20px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 2.8cqw var(--pad-x) max(4.3cqw, calc(env(safe-area-inset-bottom) + 8px));
+  background: radial-gradient(ellipse 95% 45% at 88% -6%, #304a71 0%, transparent 90%),
+    linear-gradient(162deg, #142b50 0%, #0b1c39 38%, #08152d 96%);
+}
+
+.mpInquiry .drawer::before,
+.mpInquiry .drawer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.mpInquiry .drawer::before {
+  width: 83cqw;
+  height: 52cqw;
+  right: -10cqw;
+  background: repeating-radial-gradient(
+    ellipse 80% 90% at 123% -11%,
+    transparent 0 4.2%,
+    #ffda8f52 4.4% 4.65%,
+    transparent 4.9% 6%
+  );
+  -webkit-mask-image: linear-gradient(223deg, #000 8%, transparent 61%);
+  mask-image: linear-gradient(223deg, #000 8%, transparent 61%);
+}
+
+.mpInquiry .drawer::after {
+  height: 1px;
+  left: 0;
+  right: 0;
+  background: linear-gradient(90deg, transparent, #ffe7adb5, transparent);
+}
+
+.mpInquiry :is(
+  .head,
+  .productMark,
+  .formsub,
+  .unitOptions button,
+  .accept,
+  .accept label,
+  .apply,
+  .note
+) {
+  display: flex;
+  align-items: center;
+}
+
+.mpInquiry .head {
+  justify-content: space-between;
+  min-height: 44px;
+}
+
+.mpInquiry .productMark {
+  color: #ffd980;
+  gap: 0.43em;
+  font-size: clamp(0.88rem, 3.7cqw, 1.05rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.mpInquiry .productMark svg {
+  width: 1.27em;
+  height: 1.27em;
+}
+
+.mpInquiry .mpDismiss {
+  width: 44px;
+  height: 44px;
+  border-radius: 100%;
+  margin-right: -9px;
+  color: #e3eaf6;
+  display: grid;
+  place-items: center;
+}
+
+.mpInquiry .mpDismiss svg {
+  height: 25px;
+  width: 25px;
+}
+
+.mpInquiry .mpDismiss:hover {
+  background: #ffffff10;
+}
+
+.mpInquiry h2 {
+  font-size: clamp(1.42rem, 6.6cqw, 1.95rem);
+  letter-spacing: -0.064em;
+  font-weight: 900;
+  line-height: 1.32;
+  color: #fff;
+}
+
+.mpInquiry h2 em {
+  color: var(--mp-gold);
+  font-style: normal;
+}
+
+.mpInquiry .formIntro {
+  padding: 1.2cqw 0 4.2cqw;
+  border-bottom: 1px solid #edc27345;
+}
+
+.mpInquiry .formsub {
+  font-size: clamp(0.9rem, 3.9cqw, 1.12rem);
+  margin-top: 1.8cqw;
+  line-height: 1.5;
+  color: #e2ebf9;
+}
+
+.mpInquiry .formsub b {
+  margin-left: 0.22em;
+  color: #ffda84;
+  font-weight: 700;
+}
+
+.mpInquiry .formsub svg {
+  margin-right: 0.4em;
+  color: var(--mp-gold);
+  width: 1.21em;
+  height: 1.21em;
+}
+
+.mpInquiry fieldset,
+.mpInquiry .fieldGroup {
+  margin-top: var(--row-gap);
+  min-inline-size: 0;
+}
+
+.mpInquiry legend,
+.mpInquiry .fields label {
+  font-size: clamp(0.94rem, 4.02cqw, 1.13rem);
+  letter-spacing: -0.04em;
+  font-weight: 700;
+  color: #f6f9ff;
+  line-height: 1.45;
+}
+
+.mpInquiry legend {
+  margin-bottom: 2cqw;
+}
+
+.mpInquiry legend small {
+  font-size: 0.89em;
+  color: var(--mp-gold);
+  margin-left: 0.18em;
+  font-weight: 500;
+}
+
+.mpInquiry .unitOptions,
+.mpInquiry .fields,
+.mpInquiry .mpSlots {
+  display: grid;
+  gap: 2.3cqw;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mpInquiry .unitOptions button,
+.mpInquiry .mpSlots button,
+.mpInquiry .fields input {
+  border: 1px solid var(--mp-border);
+  border-radius: clamp(10px, 2.9cqw, 14px);
+  background: #1c3151;
+}
+
+.mpInquiry .unitOptions button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(50px, 13.45cqw, 63px);
+  gap: 1.4cqw;
+  color: #e2ebf8;
+  font-size: clamp(0.82rem, 3.65cqw, 1.05rem);
+  padding: 1.6cqw 3.5cqw;
+}
+
+.mpInquiry .unitOptions b {
+  font-size: clamp(1rem, 4.53cqw, 1.3rem);
+  font-weight: 800;
+  line-height: 1.4;
+  color: #fff;
+}
+
+.mpInquiry .unitOptions svg {
+  margin-left: auto;
+  width: clamp(17px, 5.1cqw, 24px);
+  height: clamp(17px, 5.1cqw, 24px);
+  border-radius: 50%;
+  border: 1px solid #adc1db98;
+  color: transparent;
+  padding: 0.42cqw;
+  stroke-width: 3.25;
+}
+
+.mpInquiry .unitOptions button[aria-pressed="true"] {
+  background: var(--mp-foil);
+  color: #48320f;
+  border-color: #ffe6ac;
+  box-shadow: inset 0 1px #fff6, 0 3px 16px #efb34312;
+}
+
+.mpInquiry .unitOptions button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-radial-gradient(
+    ellipse 64% 108% at 110% 148%,
+    transparent 0 7%,
+    #81561848 7.4% 7.9%,
+    transparent 8.3% 10%
+  );
+  -webkit-mask-image: linear-gradient(130deg, transparent 56%, #000);
+  mask-image: linear-gradient(130deg, transparent 56%, #000);
+}
+
+.mpInquiry .unitOptions button[aria-pressed="true"] b {
+  color: var(--mp-ink);
+}
+
+.mpInquiry .unitOptions button[aria-pressed="true"] svg {
+  color: #ffdc80;
+  background: var(--mp-ink);
+  border-color: var(--mp-ink);
+}
+
+.mpInquiry .fields {
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.24fr);
+}
+
+.mpInquiry .fields input {
+  display: block;
+  color: #fff;
+  background: #0b1a33;
+  font-size: max(1rem, 3.8cqw);
+  font-weight: 400;
+  height: clamp(48px, 12.75cqw, 59px);
+  width: 100%;
+  min-width: 0;
+  letter-spacing: -0.026em;
+  margin-top: 2cqw;
+  padding-inline: 3cqw;
+  caret-color: var(--mp-gold);
+  scroll-margin-block: 12cqw;
+}
+
+.mpInquiry input::placeholder {
+  color: #a0b2cc;
+  opacity: 1;
+}
+
+.mpInquiry .fields input:focus {
+  outline: 0;
+  border-color: var(--mp-gold);
+  box-shadow: 0 0 0 3px #ffcd5f1c;
+}
+
+.mpInquiry .fields input:-webkit-autofill {
+  -webkit-text-fill-color: white;
+  -webkit-box-shadow: inset 0 0 0 55px #102647;
+}
+
+.mpInquiry .mpSlots {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.9cqw;
+}
+
+.mpInquiry .mpSlots button {
+  font-size: clamp(0.81rem, 3.52cqw, 1.01rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  min-height: clamp(44px, 11.65cqw, 55px);
+  letter-spacing: -0.025em;
+  color: #e5eefc;
+  background: #162b48;
+}
+
+.mpInquiry .mpSlots button[aria-pressed="true"] {
+  background: #ffda8230;
+  border-color: #ffd16a;
+  color: #ffdf90;
+  box-shadow: inset 0 0 0 0.65px #ffd16a;
+  font-weight: 800;
+}
+
+.mpInquiry .mpGifts {
+  display: grid;
+  gap: 2cqw;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mpInquiry .mpGifts.single {
+  grid-template-columns: 1fr;
+}
+
+.mpInquiry .mpGiftBtn {
+  display: flex;
+  align-items: center;
+  gap: 2.2cqw;
+  padding: 2cqw 2.4cqw;
+  border-radius: 12px;
+  border: 1px solid var(--mp-border);
+  background: #162b48;
+  color: #e5eefc;
+  text-align: left;
+  font-size: clamp(0.78rem, 3.2cqw, 0.92rem);
+}
+
+.mpInquiry .mpGiftBtn[aria-pressed="true"] {
+  background: #ffda8226;
+  border-color: #ffd16a;
+  color: #ffdf90;
+}
+
+.mpInquiry .mpGiftBtn img {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.mpInquiry .mpGiftNotice {
+  margin-top: 1.6cqw;
+  font-size: 0.78rem;
+  color: #d0def0;
+  background: #ffffff0a;
+  border: 1px solid #9db4d530;
+  border-radius: 9px;
+  padding: 2cqw 2.6cqw;
+  white-space: pre-line;
+}
+
+.mpInquiry .accept {
+  margin-top: 3cqw;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: clamp(0.86rem, 3.62cqw, 1.08rem);
+}
+
+.mpInquiry .accept label {
+  cursor: pointer;
+  color: #edf2fc;
+  gap: 2cqw;
+  min-height: 44px;
+}
+
+.mpInquiry .accept label b {
+  color: #ffda80;
+  font-weight: 500;
+}
+
+.mpInquiry .mpConsent {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border-radius: 6px;
+  border: 1px solid #889bb6;
+  background: #0c1b32;
+  cursor: pointer;
+  padding: 0;
+}
+
+.mpInquiry .mpConsent:checked {
+  background: #ffd063;
+  border-color: #ffd063;
+}
+
+.mpInquiry .mpConsent:checked::after {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 11px;
+  border: solid var(--mp-ink);
+  border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-1.5px) rotate(45deg);
+}
+
+.mpInquiry .mpTermsToggle {
+  min-width: 44px;
+  min-height: 44px;
+  color: #cfdef1;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: inherit;
+}
+
+.mpInquiry .mpPrivacy {
+  background: #ffffff09;
+  border: 1px solid #9db4d530;
+  border-radius: 11px;
+  margin: 1cqw 0 3cqw;
+  padding: 3.6cqw;
+  font-size: clamp(0.86rem, 3.56cqw, 1rem);
+  line-height: 1.7;
+  color: #d0def0;
+}
+
+.mpInquiry .fieldError:not(:empty) {
+  color: #ffbeac;
+  font-size: clamp(0.85rem, 3.64cqw, 1.05rem);
+  margin: 1.8cqw 0 0.5cqw;
+  font-weight: 500;
+}
+
+.mpInquiry .fields input[aria-invalid="true"],
+.mpInquiry .mpConsent[aria-invalid="true"] {
+  border-color: #ffaf96 !important;
+  box-shadow: 0 0 0 1px #ffaf9666;
+}
+
+.mpInquiry .apply {
+  width: 100%;
+  min-height: clamp(54px, 14.4cqw, 66px);
+  justify-content: center;
+  gap: 0.45em;
+  font-size: clamp(1.05rem, 4.72cqw, 1.36rem);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  margin-top: 2.5cqw;
+  padding: 0.67em 0.65em;
+  border-radius: clamp(13px, 3.7cqw, 17px);
+  background: linear-gradient(110deg, #ffcf50, #ffc232);
+  color: #101d37;
+  box-shadow: inset 0 1px 1px #fff6, 0 6px 18px #0002;
+}
+
+.mpInquiry .apply:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.mpInquiry .apply svg {
+  width: 1.16em;
+  height: 1.16em;
+  stroke-width: 2.1;
+}
+
+.mpInquiry .note {
+  justify-content: center;
+  gap: 0.46em;
+  margin-top: 3cqw;
+  text-align: center;
+  line-height: 1.5;
+  color: #b0c2dc;
+  font-size: clamp(0.75rem, 3.16cqw, 0.92rem);
+}
+
+.mpInquiry .note svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.mpInquiry .mpReceipt {
+  text-align: center;
+  padding: 4.4cqw 0 1cqw;
+}
+
+.mpInquiry .confirmMark {
+  display: grid;
+  place-items: center;
+  width: clamp(54px, 15.6cqw, 75px);
+  aspect-ratio: 1;
+  margin: 1.5cqw auto 6.8cqw;
+  color: var(--mp-ink);
+  background: var(--mp-foil);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2cqw #ffcd6110, 0 0 0 2.2cqw #ffcd6136, 0 0 42px #ffcf601c;
+}
+
+.mpInquiry .confirmMark svg {
+  width: 56%;
+  height: 56%;
+  stroke-width: 2.6;
+}
+
+.mpInquiry .mpSummary {
+  margin: 4.8cqw auto 4.2cqw;
+  border-block: 1px solid #edc27345;
+  color: #ffda87;
+  font-size: clamp(1rem, 4.3cqw, 1.25rem);
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+  padding: 4.6cqw 0;
+  font-weight: 700;
+}
+
+.mpInquiry .mpReceiptNote {
+  color: #cad8ec;
+  font-size: clamp(0.91rem, 3.82cqw, 1.09rem);
+  line-height: 1.65;
+  margin-bottom: 6cqw;
+}
+
+@media (max-width: 355px) {
+  .mpInquiry .drawer {
+    --pad-x: 4.7cqw;
+    --row-gap: 12px;
+  }
+  .mpInquiry .fields input {
+    padding-inline: 2.5cqw;
+  }
+  .mpInquiry .note {
+    font-size: 0.75rem;
+    letter-spacing: -0.045em;
+  }
+  .mpInquiry .unitOptions button {
+    padding-inline: 3cqw;
+  }
+  .mpInquiry .accept {
+    font-size: 0.825rem;
+  }
+}
+
+@media (max-height: 690px) {
+  .mpInquiry .drawer {
+    --row-gap: 11px;
+    padding-top: 6px;
+  }
+  .mpInquiry .formIntro {
+    padding-block: 0 10px;
+  }
+  .mpInquiry .formsub {
+    margin-top: 4px;
+  }
+  .mpInquiry .unitOptions button,
+  .mpInquiry .mpSlots button {
+    min-height: 44px;
+  }
+  .mpInquiry .fields input {
+    height: 45px;
+    margin-top: 5px;
+  }
+  .mpInquiry legend {
+    margin-bottom: 5px;
+  }
+  .mpInquiry .accept,
+  .mpInquiry .note,
+  .mpInquiry .apply {
+    margin-top: 6px;
+  }
+}
+
+@media (max-height: 595px) {
+  .mpInquiry {
+    max-height: 99vh;
+    max-height: 99dvh;
+  }
+  .mpInquiry .drawer {
+    padding-top: 2px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    --row-gap: 9px;
+  }
+  .mpInquiry .formIntro {
+    padding-bottom: 8px;
+  }
+  .mpInquiry .accept,
+  .mpInquiry .apply {
+    margin-top: 4px;
+  }
+  .mpInquiry .note {
+    font-size: 0.75rem;
+  }
+}
+
+@media (min-width: 560px) {
+  .mpInquiryOverlay {
+    align-items: center;
+    padding: 16px;
+  }
+  .mpInquiry {
+    --w: 540px;
+    border-radius: 24px;
+    max-height: 94dvh;
+  }
+  .mpInquiry .drawer {
+    padding-bottom: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mpInquiry {
+    animation: mpOpen 0.23s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .mpInquiry .confirmMark {
+    animation: mpConfirm 0.42s ease-out both;
+  }
+  @keyframes mpOpen {
+    from {
+      opacity: 0.3;
+      transform: translateY(31px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes mpConfirm {
+    from {
+      opacity: 0;
+      transform: scale(0.76);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .mpInquiry .mpConsent {
+    appearance: auto;
+  }
+  .mpInquiry button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}

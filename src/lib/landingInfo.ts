@@ -27,7 +27,13 @@ const LANDING_META: Record<
     "happy450-pass": {
         label: "더해피450 밀리패스",
         shortLabel: "밀리패스",
-        description: "밀리패스 전용 더 해피 450 ONE 랜딩",
+        description: "밀리패스 전용 더 해피 450 ONE 신규 랜딩",
+        tone: "amber",
+    },
+    "happy450-pass2": {
+        label: "더해피450 밀리패스(기존)",
+        shortLabel: "밀리패스2",
+        description: "밀리패스 전용 더 해피 450 ONE 기존 랜딩",
         tone: "amber",
     },
     "happy450-new": {
@@ -95,6 +101,7 @@ const LANDING_META: Record<
 export function inferLandingKeyFromPath(pathname?: string): string {
     const path = (pathname || "").toLowerCase();
     if (!path) return "";
+    if (path.includes("happy450-pass2")) return "happy450-pass2";
     if (path.includes("happy450-pass")) return "happy450-pass";
     if (path.includes("happy450-new")) return "happy450-new";
     if (path.includes("happy450-mili-new")) return "happy450-mili-new";
@@ -218,6 +225,7 @@ export function resolveLandingInfo(app: {
 export const LANDING_FILTER_OPTIONS: Array<{ value: string; label: string }> = [
     { value: "all", label: "전체 랜딩" },
     { value: "happy450-pass", label: "더해피450 밀리패스" },
+    { value: "happy450-pass2", label: "더해피450 밀리패스(기존)" },
     { value: "happy450-new", label: "더해피450 NEW" },
     { value: "happy450-mili", label: "더해피450 밀리" },
     { value: "happy450-mili-new", label: "더해피450 밀리 NEW" },

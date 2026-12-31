@@ -5,6 +5,7 @@ import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import type { MaeumGiftItem } from "./products/MaeumGiftEventSection";
 import { getCurrentLandingContext } from "@/lib/landingInfo";
+import "./products/happy450-pass-inquiry.css";
 
 interface DaumPostcodeData {
     address: string;
@@ -176,6 +177,101 @@ export default function InquiryModal({
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const isMpTheme = landingKey === "happy450-pass" && !isPremiumMallMode;
+    const [mpTermsOpen, setMpTermsOpen] = useState(false);
+    const [mpContactError, setMpContactError] = useState("");
+    const [mpTimeError, setMpTimeError] = useState("");
+    const [mpConsentError, setMpConsentError] = useState("");
+    const [mpSubmitError, setMpSubmitError] = useState("");
+    const mpDialogRef = useRef<HTMLElement>(null);
+    const mpDismissRef = useRef<HTMLButtonElement>(null);
+    const mpDoneRef = useRef<HTMLButtonElement>(null);
+    const mpNameRef = useRef<HTMLInputElement>(null);
+    const mpPhoneRef = useRef<HTMLInputElement>(null);
+    const mpFirstSlotRef = useRef<HTMLButtonElement>(null);
+    const mpConsentRef = useRef<HTMLInputElement>(null);
+    const mpPrivacyRef = useRef<HTMLDivElement>(null);
+
+    const clearMpErrors = () => {
+        setMpContactError("");
+        setMpTimeError("");
+        setMpConsentError("");
+        setMpSubmitError("");
+    };
+
+    const submitApplication = async (overrideUnit?: string) => {
+        setIsSubmitting(true);
+        try {
+            const selectedProd = formData.selectedProduct || productType;
+            let productName = selectedProd;
+            if (selectedProd === "happy450") productName = "더 해피 450 ONE";
+            if (selectedProd === "smartcare") productName = "스마트케어";
+
+            let calculatedPlanType = planType || "-";
+            let productsInfo = "";
+            const isSmartCareProduct = SMARTCARE_PRODUCT_TYPES.includes(selectedProd);
+            const isHappy450Product = ["happy450", "더 해피 450", "더 해피 450 ONE"].includes(selectedProd);
+            const unitToUse = overrideUnit ?? selectedUnit;
+
+            if (isSmartCareProduct) {
+                const currentPlan = careProducts?.find(cp => cp._id === selectedPlanId);
+                calculatedPlanType = currentPlan
+                    ? `${currentPlan.name} (${currentPlan.slotCount}구좌)`
+                    : `${unitToUse}구좌`;
+                productsInfo = selectedAppliance;
+            } else if (isHappy450Product) {
+                calculatedPlanType = `${unitToUse}구좌`;
+            }
+
+            const resolvedPartnerId = (partnerId || "").trim() || "ADMIN";
+            const resolvedPartnerName =
+                (partnerName || "").trim() ||
+                (resolvedPartnerId === "ADMIN" ? "본사 직접 신청" : "");
+            const resolvedProductType = (productName || "").trim() || "스마트케어";
+
+            const response = await fetch("/api/applications", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    partnerId: resolvedPartnerId,
+                    partnerName: resolvedPartnerName,
+                    productType: resolvedProductType,
+                    planType: calculatedPlanType,
+                    products: productsInfo,
+                    name: formData.name,
+                    phone: formData.phone,
+                    birthdate: formData.birthdate,
+                    gender: formData.gender || "-",
+                    email: "",
+                    zipcode: formData.zonecode,
+                    address: formData.address,
+                    addressDetail: formData.addressDetail,
+                    preferredTime: formData.preferredTime,
+                    inquiry: formData.inquiry,
+                    accessPath: "H",
+                    ...getCurrentLandingContext(landingKey || (isMilipassEvent ? "happy450-pass" : undefined)),
+                    selectedGift: activeGift?.name || "",
+                    selectedGiftId: activeGift?._id || "",
+                }),
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.success) {
+                setIsSubmitted(true);
+                return { ok: true as const };
+            }
+            return { ok: false as const, message: result.message || "신청 처리에 실패했습니다." };
+        } catch (error) {
+            console.error("Submission error:", error);
+            return {
+                ok: false as const,
+                message: error instanceof Error ? error.message : "신청 중 오류가 발생했습니다. 다시 시도해주세요.",
+            };
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
 
     useEffect(() => {
         if (productType) {
@@ -358,73 +454,54 @@ export default function InquiryModal({
             return;
         }
 
-        setIsSubmitting(true);
+        const result = await submitApplication();
+        if (!result.ok) {
+            alert(result.message);
+        }
+    };
 
-        try {
-            const selectedProd = formData.selectedProduct || productType;
-            let productName = selectedProd;
-            if (selectedProd === "happy450") productName = "더 해피 450 ONE";
-            if (selectedProd === "smartcare") productName = "스마트케어";
+    const handleMpSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+        clearMpErrors();
 
-            let calculatedPlanType = planType || "-";
-            let productsInfo = "";
-            const isSmartCareProduct = SMARTCARE_PRODUCT_TYPES.includes(selectedProd);
-            const isHappy450Product = ["happy450", "더 해피 450", "더 해피 450 ONE"].includes(selectedProd);
-
-            if (isSmartCareProduct) {
-                const currentPlan = careProducts?.find(cp => cp._id === selectedPlanId);
-                calculatedPlanType = currentPlan 
-                    ? `${currentPlan.name} (${currentPlan.slotCount}구좌)` 
-                    : `${selectedUnit}구좌`;
-                productsInfo = selectedAppliance;
-            } else if (isHappy450Product) {
-                calculatedPlanType = `${selectedUnit}구좌`;
+        const focusAndScroll = (el: HTMLElement | null) => {
+            if (!el) return;
+            el.focus({ preventScroll: true });
+            const dialog = mpDialogRef.current;
+            if (!dialog) return;
+            const bounds = dialog.getBoundingClientRect();
+            const rect = el.getBoundingClientRect();
+            if (rect.top < bounds.top + 12 || rect.bottom > bounds.bottom - 20) {
+                el.scrollIntoView({ block: "center" });
             }
+        };
 
-            const resolvedPartnerId = (partnerId || "").trim() || "ADMIN";
-            const resolvedPartnerName =
-                (partnerName || "").trim() ||
-                (resolvedPartnerId === "ADMIN" ? "본사 직접 신청" : "");
-            const resolvedProductType = (productName || "").trim() || "스마트케어";
+        if (!formData.name.trim()) {
+            setMpContactError("이름을 입력해 주세요.");
+            focusAndScroll(mpNameRef.current);
+            return;
+        }
+        if (!/^010-\d{4}-\d{4}$/.test(formData.phone)) {
+            setMpContactError("010으로 시작하는 11자리를 입력해 주세요.");
+            focusAndScroll(mpPhoneRef.current);
+            return;
+        }
+        if (!formData.preferredTime) {
+            setMpTimeError("통화 가능한 시간을 선택해 주세요.");
+            focusAndScroll(mpFirstSlotRef.current);
+            return;
+        }
+        if (!formData.privacyAgreed) {
+            setMpConsentError("개인정보 수집·이용 동의가 필요합니다.");
+            focusAndScroll(mpConsentRef.current);
+            return;
+        }
 
-            const response = await fetch("/api/applications", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    partnerId: resolvedPartnerId,
-                    partnerName: resolvedPartnerName,
-                    productType: resolvedProductType,
-                    planType: calculatedPlanType,
-                    products: productsInfo,
-                    name: formData.name,
-                    phone: formData.phone,
-                    birthdate: formData.birthdate,
-                    gender: formData.gender || "-",
-                    email: "",
-                    zipcode: formData.zonecode,
-                    address: formData.address,
-                    addressDetail: formData.addressDetail,
-                    preferredTime: formData.preferredTime,
-                    inquiry: formData.inquiry,
-                    accessPath: "H",
-                    ...getCurrentLandingContext(landingKey || (isMilipassEvent ? "happy450-pass" : undefined)),
-                    selectedGift: activeGift?.name || "",
-                    selectedGiftId: activeGift?._id || "",
-                }),
-            });
-
-            const result = await response.json();
-
-            if (response.ok && result.success) {
-                setIsSubmitted(true);
-            } else {
-                throw new Error(result.message || "신청 처리에 실패했습니다.");
-            }
-        } catch (error) {
-            console.error("Submission error:", error);
-            alert(error instanceof Error ? error.message : "신청 중 오류가 발생했습니다. 다시 시도해주세요.");
-        } finally {
-            setIsSubmitting(false);
+        const unitForSubmit = selectedUnit === "3" ? "3" : "1";
+        const result = await submitApplication(unitForSubmit);
+        if (!result.ok) {
+            setMpSubmitError(result.message);
         }
     };
 
@@ -443,8 +520,39 @@ export default function InquiryModal({
             privacyAgreed: false,
         });
         setIsSubmitted(false);
+        setMpTermsOpen(false);
+        clearMpErrors();
         onClose();
     };
+
+    useEffect(() => {
+        if (!isOpen || !isMpTheme) return;
+        setMpTermsOpen(false);
+        clearMpErrors();
+        const nextUnit = initialUnit === "3" ? "3" : "1";
+        setSelectedUnit(nextUnit);
+        setIsSubmitted(false);
+        setFormData(prev => ({
+            ...prev,
+            name: "",
+            phone: "",
+            preferredTime: "",
+            privacyAgreed: false,
+            selectedProduct: productType || "happy450",
+        }));
+        const raf = requestAnimationFrame(() => {
+            if (mpDialogRef.current) mpDialogRef.current.scrollTop = 0;
+            mpDismissRef.current?.focus({ preventScroll: true });
+        });
+        return () => cancelAnimationFrame(raf);
+    }, [isOpen, isMpTheme, initialUnit, productType]);
+
+    useEffect(() => {
+        if (isOpen && isMpTheme && isSubmitted) {
+            if (mpDialogRef.current) mpDialogRef.current.scrollTop = 0;
+            mpDoneRef.current?.focus({ preventScroll: true });
+        }
+    }, [isOpen, isMpTheme, isSubmitted]);
 
     useEffect(() => {
         if (!isOpen || variant !== "drawer") return;
@@ -474,6 +582,297 @@ export default function InquiryModal({
             { _id: "sc5_4", name: "스마트케어 5쿼드", slotCount: 4 },
         ];
     const selectedPlanObj = activeCareProducts.find(cp => cp._id === selectedPlanId);
+
+    if (isMpTheme) {
+        const mpUnit = selectedUnit === "3" ? "3" : "1";
+        return (
+            <div
+                className="mpInquiryOverlay"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={isSubmitted ? "mp-receiptTitle" : "mp-formHeading"}
+                aria-describedby={isSubmitted ? "mp-summary mp-receiptNote" : "mp-privacyNotice"}
+                onClick={handleClose}
+            >
+                <aside
+                    ref={mpDialogRef}
+                    className="mpInquiry"
+                    onClick={(e) => e.stopPropagation()}
+                >
+                    <div className="drawer">
+                        <div className="head">
+                            <span className="productMark">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5l8-3Z" fill="currentColor" stroke="none" />
+                                    <path d="m8.4 11.7 2.6 2.6 4.7-5.1" stroke="#0c1d3d" strokeWidth="2.1" />
+                                </svg>
+                                더 해피 450 ONE
+                            </span>
+                            <button
+                                ref={mpDismissRef}
+                                type="button"
+                                className="mpDismiss"
+                                aria-label="상담창 닫기"
+                                onClick={handleClose}
+                            >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m5 5 14 14m0-14L5 19" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        {!isSubmitted ? (
+                            <div id="mp-formArea">
+                                <div className="formIntro">
+                                    <h2 id="mp-formHeading">
+                                        밀리패스 <em>간편 상담 신청</em>
+                                    </h2>
+                                    <p className="formsub">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zm13 1h1.5a3 3 0 0 1 0 6h-1.8M8 6c2-2-2-2 0-4m4 4c2-2-2-2 0-4M2 21h18" />
+                                        </svg>
+                                        상담 완료 시 <b>커피 쿠폰</b>을 드려요.
+                                    </p>
+                                </div>
+
+                                <form id="mp-request" autoComplete="off" noValidate onSubmit={handleMpSubmit}>
+                                    <fieldset>
+                                        <legend>관심 구좌</legend>
+                                        <div className="unitOptions">
+                                            <button
+                                                type="button"
+                                                aria-pressed={mpUnit === "1"}
+                                                onClick={() => setSelectedUnit("1")}
+                                            >
+                                                <b>1구좌</b>
+                                                <span>기본형</span>
+                                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="m5 12 4.4 4.5L19 7" />
+                                                </svg>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                aria-pressed={mpUnit === "3"}
+                                                onClick={() => setSelectedUnit("3")}
+                                            >
+                                                <b>3구좌</b>
+                                                <span>가족형</span>
+                                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="m5 12 4.4 4.5L19 7" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </fieldset>
+
+                                    <div className="fieldGroup">
+                                        <div className="fields">
+                                            <label htmlFor="mp-fullName">
+                                                이름
+                                                <input
+                                                    ref={mpNameRef}
+                                                    id="mp-fullName"
+                                                    name="name"
+                                                    type="text"
+                                                    placeholder="홍길동"
+                                                    maxLength={25}
+                                                    enterKeyHint="next"
+                                                    value={formData.name}
+                                                    aria-invalid={mpContactError && !formData.name.trim() ? "true" : undefined}
+                                                    aria-describedby={mpContactError && !formData.name.trim() ? "mp-contactError" : undefined}
+                                                    onChange={(e) => {
+                                                        handleChange(e);
+                                                        if (mpContactError || mpSubmitError) clearMpErrors();
+                                                    }}
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                                                            e.preventDefault();
+                                                            mpPhoneRef.current?.focus();
+                                                        }
+                                                    }}
+                                                    required
+                                                />
+                                            </label>
+                                            <label htmlFor="mp-tel">
+                                                휴대폰 번호
+                                                <input
+                                                    ref={mpPhoneRef}
+                                                    id="mp-tel"
+                                                    name="phone"
+                                                    type="tel"
+                                                    inputMode="numeric"
+                                                    maxLength={13}
+                                                    placeholder="010-0000-0000"
+                                                    enterKeyHint="done"
+                                                    value={formData.phone}
+                                                    aria-invalid={mpContactError && formData.name.trim() && !/^010-\d{4}-\d{4}$/.test(formData.phone) ? "true" : undefined}
+                                                    aria-describedby={mpContactError && formData.name.trim() && !/^010-\d{4}-\d{4}$/.test(formData.phone) ? "mp-contactError" : undefined}
+                                                    onChange={(e) => {
+                                                        handlePhoneChange(e);
+                                                        if (mpContactError || mpSubmitError) clearMpErrors();
+                                                    }}
+                                                    required
+                                                />
+                                            </label>
+                                        </div>
+                                        <p className="fieldError" id="mp-contactError" role="alert">
+                                            {mpContactError}
+                                        </p>
+                                    </div>
+
+                                    <fieldset>
+                                        <legend>
+                                            통화 가능한 시간 <small>평일</small>
+                                        </legend>
+                                        <div className="mpSlots">
+                                            {TIME_SLOTS.map((slot, idx) => (
+                                                <button
+                                                    key={slot}
+                                                    ref={idx === 0 ? mpFirstSlotRef : undefined}
+                                                    type="button"
+                                                    aria-pressed={formData.preferredTime === slot}
+                                                    aria-invalid={idx === 0 && mpTimeError ? "true" : undefined}
+                                                    aria-describedby={idx === 0 && mpTimeError ? "mp-timeError" : undefined}
+                                                    onClick={() => {
+                                                        setFormData(prev => ({ ...prev, preferredTime: slot }));
+                                                        if (mpTimeError || mpSubmitError) clearMpErrors();
+                                                    }}
+                                                >
+                                                    {slot}
+                                                </button>
+                                            ))}
+                                        </div>
+                                        <p className="fieldError" id="mp-timeError" role="alert">
+                                            {mpTimeError}
+                                        </p>
+                                    </fieldset>
+
+                                    {gifts.length > 0 && (
+                                        <fieldset>
+                                            <legend>
+                                                사은품 선택 <small>{gifts.length === 1 ? "자동 선택됨" : "택 1"}</small>
+                                            </legend>
+                                            <div className={`mpGifts ${gifts.length === 1 ? "single" : ""}`}>
+                                                {gifts.map((g) => {
+                                                    const isSel = activeGift?._id === g._id;
+                                                    const thumb = g.resolvedThumbnailUrl || g.thumbnailUrl;
+                                                    return (
+                                                        <button
+                                                            key={g._id}
+                                                            type="button"
+                                                            className="mpGiftBtn"
+                                                            aria-pressed={isSel}
+                                                            onClick={() => {
+                                                                setInternalGiftId(g._id);
+                                                                onSelectGiftId?.(g._id);
+                                                            }}
+                                                        >
+                                                            {thumb && <img src={thumb} alt={g.name} />}
+                                                            <span>{g.name}</span>
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
+                                            {activeGift?.notice && (
+                                                <p className="mpGiftNotice">※ {activeGift.notice}</p>
+                                            )}
+                                        </fieldset>
+                                    )}
+
+                                    <div className="accept">
+                                        <label htmlFor="mp-consent">
+                                            <input
+                                                ref={mpConsentRef}
+                                                type="checkbox"
+                                                id="mp-consent"
+                                                name="privacyAgreed"
+                                                className="mpConsent"
+                                                checked={formData.privacyAgreed}
+                                                aria-invalid={mpConsentError ? "true" : undefined}
+                                                aria-describedby={mpConsentError ? "mp-consentError" : undefined}
+                                                onChange={(e) => {
+                                                    handleChange(e);
+                                                    if (mpConsentError || mpSubmitError) clearMpErrors();
+                                                }}
+                                                required
+                                            />
+                                            <span>
+                                                개인정보 수집·이용 동의 <b>(필수)</b>
+                                            </span>
+                                        </label>
+                                        <button
+                                            type="button"
+                                            className="mpTermsToggle"
+                                            aria-controls="mp-privacy"
+                                            aria-expanded={mpTermsOpen}
+                                            onClick={() => {
+                                                const next = !mpTermsOpen;
+                                                setMpTermsOpen(next);
+                                                if (next) {
+                                                    requestAnimationFrame(() => {
+                                                        mpPrivacyRef.current?.scrollIntoView({ block: "nearest" });
+                                                    });
+                                                }
+                                            }}
+                                        >
+                                            {mpTermsOpen ? "접기" : "보기"}
+                                        </button>
+                                    </div>
+                                    <p className="fieldError" id="mp-consentError" role="alert">
+                                        {mpConsentError}
+                                    </p>
+
+                                    <div id="mp-privacy" ref={mpPrivacyRef} className="mpPrivacy" hidden={!mpTermsOpen}>
+                                        ㈜소노스테이션은 더 해피 450 ONE의 상품 소개·상담 접수 및 계약 체결을 위해 성명, 연락처를 수집·이용합니다. 수집일부터 30일 또는 목적 달성 시까지 보관합니다. 위탁업체는 라이프앤조이, ㈜한국특수정보인증원, 한국보험금융㈜, ㈜효성ITX입니다. 동의를 거부할 수 있으며 거부 시 상담 신청이 제한됩니다.
+                                    </div>
+
+                                    <div id="mp-error" className="fieldError" role="alert">
+                                        {mpSubmitError}
+                                    </div>
+
+                                    <button className="apply" type="submit" disabled={isSubmitting}>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="m7 3 3 5-2.4 2a13 13 0 0 0 6.4 6.4l2-2.4 5 3-.8 3.2c-.5 2.8-8.2-.4-12.8-5S.1 3.9 3.8 3.3L7 3Z" />
+                                        </svg>
+                                        {isSubmitting ? "신청 접수 중..." : "상담 신청하기"}
+                                    </button>
+                                    <p id="mp-privacyNotice" className="note">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <rect x="4" y="10" width="16" height="12" rx="3" />
+                                            <path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2" />
+                                        </svg>
+                                        입력하신 정보는 상담 접수 목적으로만 안전하게 이용됩니다.
+                                    </p>
+                                </form>
+                            </div>
+                        ) : (
+                            <div id="mp-receipt" className="mpReceipt">
+                                <div className="confirmMark">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="m5 12 4.4 4.5L19 7" />
+                                    </svg>
+                                </div>
+                                <h2 id="mp-receiptTitle">
+                                    상담 신청이 <em>완료되었습니다</em>
+                                </h2>
+                                <p id="mp-summary" className="mpSummary" role="status">
+                                    {mpUnit}구좌 · 평일 {formData.preferredTime}
+                                    {activeGift ? ` · ${activeGift.name}` : ""}
+                                </p>
+                                <p id="mp-receiptNote" className="mpReceiptNote">
+                                    선택하신 통화 가능 시간에 전문 플래너가
+                                    <br />
+                                    순차적으로 연락드리겠습니다.
+                                </p>
+                                <button ref={mpDoneRef} type="button" className="apply" onClick={handleClose}>
+                                    확인
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </aside>
+            </div>
+        );
+    }
 
     if (variant === "drawer") {
         return (

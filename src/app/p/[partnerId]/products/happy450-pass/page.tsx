@@ -1,6 +1,6 @@
 "use client";
 
-import Happy450PassContent from "@/components/products/Happy450PassContent";
+import Happy450PassMilipassContent from "@/components/products/Happy450PassMilipassContent";
 import { useState, useEffect, use } from "react";
 
 interface PartnerData {
@@ -75,7 +75,8 @@ export default function PartnerHappy450PassPage({
     }
 
     return (
-        <Happy450PassContent
+        <Happy450PassMilipassContent
+            landingKey="happy450-pass"
             partnerMode={true}
             partnerUrl={partner?.customUrl || resolvedParams.partnerId}
             partnerName={partner?.name || ""}

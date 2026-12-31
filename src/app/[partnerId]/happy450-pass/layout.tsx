@@ -1,31 +1,30 @@
 import type { Metadata } from "next";
 
-const OG_IMAGE_URL =
-    "https://res.cloudinary.com/lyjyvy54/image/upload/v1796699927/%ED%95%A0%EB%A8%B8%EB%8B%88%EC%99%80_%EC%86%90%EC%9E%90%EC%9D%98_%EB%94%B0%EB%9C%BB%ED%95%9C_%ED%95%B4%EB%B3%80_%EC%82%B0%EC%B1%85_iek3zx.png";
+const OG_IMAGE_URL = "/images/happy450-pass-v2/leave.webp";
 
 export const metadata: Metadata = {
-    title: "소노아임레디 | 더 해피 450 ONE",
+    title: "군 간부를 위한 더 해피 450 ONE | 밀리패스 × 소노아임레디",
     description:
-        "군장병 전용 제휴 혜택! 소노호텔앤리조트 멤버십과 GC헬스케어 서비스를 이용하고도 만기 시 납입금 100% 환급 보장되는 더 해피 450 ONE.",
+        "부모님 장례와 결혼 준비, 소노호텔앤리조트 우대까지. 밀리패스 인증 군 간부를 위한 상조상품의 구좌별 납입금과 이용 조건을 확인해 보세요.",
     openGraph: {
-        title: "소노아임레디 | 더 해피 450 ONE",
+        title: "군 간부를 위한 더 해피 450 ONE | 밀리패스 × 소노아임레디",
         description:
-            "군장병 전용 제휴 혜택! 소노호텔앤리조트 멤버십과 GC헬스케어 서비스를 이용하고도 만기 시 납입금 100% 환급 보장되는 더 해피 450 ONE.",
+            "부모님 장례와 결혼 준비, 소노호텔앤리조트 우대까지. 밀리패스 인증 군 간부를 위한 상조상품의 구좌별 납입금과 이용 조건을 확인해 보세요.",
         images: [
             {
                 url: OG_IMAGE_URL,
-                width: 1200,
-                height: 630,
-                alt: "소노아임레디 | 더 해피 450 ONE",
+                width: 1122,
+                height: 1402,
+                alt: "군 간부를 위한 더 해피 450 ONE | 밀리패스 × 소노아임레디",
             },
         ],
         type: "website",
     },
     twitter: {
         card: "summary_large_image",
-        title: "소노아임레디 | 더 해피 450 ONE",
+        title: "군 간부를 위한 더 해피 450 ONE | 밀리패스 × 소노아임레디",
         description:
-            "군장병 전용 제휴 혜택! 소노호텔앤리조트 멤버십과 GC헬스케어 서비스를 이용하고도 만기 시 납입금 100% 환급 보장되는 더 해피 450 ONE.",
+            "부모님 장례와 결혼 준비, 소노호텔앤리조트 우대까지. 밀리패스 인증 군 간부를 위한 상조상품의 구좌별 납입금과 이용 조건을 확인해 보세요.",
         images: [OG_IMAGE_URL],
     },
 };

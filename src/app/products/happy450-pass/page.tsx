@@ -1,5 +1,5 @@
-import Happy450PassContent from "@/components/products/Happy450PassContent";
+import Happy450PassMilipassContent from "@/components/products/Happy450PassMilipassContent";
 
 export default function Happy450PassPage() {
-    return <Happy450PassContent />;
+    return <Happy450PassMilipassContent landingKey="happy450-pass" />;
 }

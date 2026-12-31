@@ -149,6 +149,7 @@ export default function PartnerDashboard() {
     const [copySuccessHappy450Mili, setCopySuccessHappy450Mili] = useState(false);
     const [copySuccessHappy450MiliNew, setCopySuccessHappy450MiliNew] = useState(false);
     const [copySuccessHappy450Pass, setCopySuccessHappy450Pass] = useState(false);
+    const [copySuccessHappy450Pass2, setCopySuccessHappy450Pass2] = useState(false);
     const [copySuccessHappy450New, setCopySuccessHappy450New] = useState(false);
     const [copySuccessInquiry, setCopySuccessInquiry] = useState(false);
     const [landingListCols, setLandingListCols] = useState<1 | 2>(1);
@@ -1233,6 +1234,23 @@ export default function PartnerDashboard() {
         {
             key: "happy450-pass",
             title: "더 해피 450 ONE(PASS)",
+            desc: "밀리패스 군 간부 전용 · 부모님 장례·웨딩, 1·3구좌 비교, 제휴카드 계산기",
+            price: "월 18,000원 (카드 시 월 6,000원)",
+            priceClass: "text-[#0f8f63]",
+            img: "/images/happy450-pass-v2/leave.webp",
+            pills: [
+                { label: "밀리패스 전용", tone: "teal" },
+                { label: "장례·웨딩 · 리조트", tone: "green" },
+            ],
+            adminPath: "/products/happy450-pass",
+            partnerSlug: "happy450-pass",
+            visible: isHappy450PassVisible,
+            copied: copySuccessHappy450Pass,
+            setCopied: setCopySuccessHappy450Pass,
+        },
+        {
+            key: "happy450-pass2",
+            title: "더 해피 450 ONE(PASS2 · 기존)",
             desc: "소노호텔앤리조트 멤버십 + GC헬스케어 · 만기 시 납입금 100% 환급",
             price: "월 18,000원 (카드 시 월 6,000원)",
             priceClass: "text-[#0f8f63]",
@@ -1241,11 +1259,11 @@ export default function PartnerDashboard() {
                 { label: "일반상조 · 환급", tone: "teal" },
                 { label: "GC헬스케어 · 리조트", tone: "green" },
             ],
-            adminPath: "/products/happy450-pass",
-            partnerSlug: "happy450-pass",
+            adminPath: "/products/happy450-pass2",
+            partnerSlug: "happy450-pass2",
             visible: isHappy450PassVisible,
-            copied: copySuccessHappy450Pass,
-            setCopied: setCopySuccessHappy450Pass,
+            copied: copySuccessHappy450Pass2,
+            setCopied: setCopySuccessHappy450Pass2,
         },
         {
             key: "happy450-new",
